@@ -67,7 +67,7 @@ export class MemStorage implements IStorage {
       category: item.category || null,
       subCategory: item.subCategory || null,
       dateAdded: new Date(),
-      tags: item.tags && Array.isArray(item.tags) ? item.tags : null,
+      tags: [],
       description: item.description || null,
       company: item.company || null,
       status: item.status || "Active",
@@ -99,7 +99,7 @@ export class MemStorage implements IStorage {
     const updated: KnowledgeItem = { 
       ...existing, 
       ...updates,
-      tags: updates.tags && Array.isArray(updates.tags) ? updates.tags : existing.tags
+      tags: existing.tags
     };
     this.knowledgeItems.set(id, updated);
     return updated;
@@ -139,10 +139,13 @@ export class MemStorage implements IStorage {
   async createYoutubeVideo(video: InsertYoutubeVideo): Promise<YoutubeVideo> {
     const id = this.currentYoutubeVideoId++;
     const youtubeVideo: YoutubeVideo = {
-      ...video,
       id,
+      url: video.url,
+      title: video.title || null,
+      summary: video.summary || null,
+      keywords: Array.isArray(video.keywords) ? video.keywords : null,
       dateAdded: new Date(),
-      keywords: video.keywords || [],
+      knowledgeItemId: video.knowledgeItemId || null,
     };
     this.youtubeVideos.set(id, youtubeVideo);
     return youtubeVideo;

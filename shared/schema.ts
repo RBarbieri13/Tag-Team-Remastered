@@ -15,7 +15,7 @@ export const knowledgeItems = pgTable("knowledge_items", {
   category: text("category"),
   subCategory: text("sub_category"),
   dateAdded: timestamp("date_added").defaultNow().notNull(),
-  tags: jsonb("tags").$type<string[]>(),
+  tags: jsonb("tags").$type<string[]>().default([]),
   description: text("description"),
   company: text("company"),
   status: text("status").default("Active").notNull(),
