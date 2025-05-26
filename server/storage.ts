@@ -143,7 +143,7 @@ export class MemStorage implements IStorage {
       url: video.url,
       title: video.title || null,
       summary: video.summary || null,
-      keywords: Array.isArray(video.keywords) ? video.keywords : null,
+      keywords: [],
       dateAdded: new Date(),
       knowledgeItemId: video.knowledgeItemId || null,
     };

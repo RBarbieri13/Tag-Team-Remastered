@@ -47,14 +47,14 @@ export function Sidebar({ categories, onCategoryFilter, selectedCategory }: Side
             return (
               <li key={item.href}>
                 <Link href={item.href}>
-                  <a className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                  <div className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
                     isActive 
                       ? "text-primary bg-primary/10" 
                       : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                   }`}>
                     <Icon className="mr-3 w-4 h-4" />
                     {item.label}
-                  </a>
+                  </div>
                 </Link>
               </li>
             );

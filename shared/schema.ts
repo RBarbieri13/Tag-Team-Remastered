@@ -29,7 +29,7 @@ export const youtubeVideos = pgTable("youtube_videos", {
   url: text("url").notNull().unique(),
   title: text("title"),
   summary: text("summary"),
-  keywords: jsonb("keywords").$type<string[]>().default([]),
+  keywords: jsonb("keywords").$type<string[]>(),
   dateAdded: timestamp("date_added").defaultNow().notNull(),
   knowledgeItemId: integer("knowledge_item_id").references(() => knowledgeItems.id),
 });
