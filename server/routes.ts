@@ -1,0 +1,214 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
+import { storage } from "./storage";
+import { processKnowledgeItem, searchKnowledgeItems, getKnowledgeItemStats, getCategories } from "./services/knowledgeService";
+import { addKnowledgeItemRequestSchema, searchKnowledgeRequestSchema } from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Knowledge Base API Routes
+  
+  // Get all knowledge items
+  app.get("/api/knowledge-items", async (req, res) => {
+    try {
+      const items = await storage.getAllKnowledgeItems();
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching knowledge items:", error);
+      res.status(500).json({ error: "Failed to fetch knowledge items" });
+    }
+  });
+
+  // Get knowledge item by ID
+  app.get("/api/knowledge-items/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const item = await storage.getKnowledgeItem(id);
+      
+      if (!item) {
+        return res.status(404).json({ error: "Knowledge item not found" });
+      }
+      
+      res.json(item);
+    } catch (error) {
+      console.error("Error fetching knowledge item:", error);
+      res.status(500).json({ error: "Failed to fetch knowledge item" });
+    }
+  });
+
+  // Add new knowledge item
+  app.post("/api/knowledge-items", async (req, res) => {
+    try {
+      const validatedData = addKnowledgeItemRequestSchema.parse(req.body);
+      
+      const knowledgeItem = await processKnowledgeItem(validatedData.url, {
+        name: validatedData.name,
+        category: validatedData.category,
+        subCategory: validatedData.subCategory,
+        description: validatedData.description,
+        company: validatedData.company,
+        tags: validatedData.tags,
+      });
+
+      // Broadcast to WebSocket clients
+      broadcastToClients({
+        type: "knowledge-item-added",
+        data: knowledgeItem
+      });
+
+      res.status(201).json(knowledgeItem);
+    } catch (error) {
+      console.error("Error adding knowledge item:", error);
+      res.status(400).json({ error: error instanceof Error ? error.message : "Unknown error" });
+    }
+  });
+
+  // Update knowledge item
+  app.patch("/api/knowledge-items/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      const updatedItem = await storage.updateKnowledgeItem(id, updates);
+      
+      if (!updatedItem) {
+        return res.status(404).json({ error: "Knowledge item not found" });
+      }
+
+      // Broadcast to WebSocket clients
+      broadcastToClients({
+        type: "knowledge-item-updated",
+        data: updatedItem
+      });
+
+      res.json(updatedItem);
+    } catch (error) {
+      console.error("Error updating knowledge item:", error);
+      res.status(500).json({ error: "Failed to update knowledge item" });
+    }
+  });
+
+  // Delete knowledge item
+  app.delete("/api/knowledge-items/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteKnowledgeItem(id);
+      
+      if (!success) {
+        return res.status(404).json({ error: "Knowledge item not found" });
+      }
+
+      // Broadcast to WebSocket clients
+      broadcastToClients({
+        type: "knowledge-item-deleted",
+        data: { id }
+      });
+
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting knowledge item:", error);
+      res.status(500).json({ error: "Failed to delete knowledge item" });
+    }
+  });
+
+  // Search knowledge items
+  app.post("/api/knowledge-items/search", async (req, res) => {
+    try {
+      const validatedData = searchKnowledgeRequestSchema.parse(req.body);
+      const results = await searchKnowledgeItems(validatedData.query);
+      res.json(results);
+    } catch (error) {
+      console.error("Error searching knowledge items:", error);
+      res.status(500).json({ error: "Failed to search knowledge items" });
+    }
+  });
+
+  // Get knowledge base stats
+  app.get("/api/knowledge-items/stats", async (req, res) => {
+    try {
+      const stats = await getKnowledgeItemStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching stats:", error);
+      res.status(500).json({ error: "Failed to fetch stats" });
+    }
+  });
+
+  // Get categories
+  app.get("/api/categories", async (req, res) => {
+    try {
+      const categories = await getCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+      res.status(500).json({ error: "Failed to fetch categories" });
+    }
+  });
+
+  // Filter by category
+  app.get("/api/knowledge-items/category/:category", async (req, res) => {
+    try {
+      const category = req.params.category;
+      const items = await storage.getKnowledgeItemsByCategory(category);
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching items by category:", error);
+      res.status(500).json({ error: "Failed to fetch items by category" });
+    }
+  });
+
+  // Filter by status
+  app.get("/api/knowledge-items/status/:status", async (req, res) => {
+    try {
+      const status = req.params.status;
+      const items = await storage.getKnowledgeItemsByStatus(status);
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching items by status:", error);
+      res.status(500).json({ error: "Failed to fetch items by status" });
+    }
+  });
+
+  // Get favorites
+  app.get("/api/knowledge-items/favorites", async (req, res) => {
+    try {
+      const items = await storage.getFavoriteKnowledgeItems();
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching favorite items:", error);
+      res.status(500).json({ error: "Failed to fetch favorite items" });
+    }
+  });
+
+  const httpServer = createServer(app);
+
+  // WebSocket setup
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  const clients = new Set<WebSocket>();
+
+  wss.on('connection', (ws: WebSocket) => {
+    clients.add(ws);
+    console.log('WebSocket client connected');
+
+    ws.on('close', () => {
+      clients.delete(ws);
+      console.log('WebSocket client disconnected');
+    });
+
+    ws.on('error', (error) => {
+      console.error('WebSocket error:', error);
+      clients.delete(ws);
+    });
+  });
+
+  function broadcastToClients(message: any) {
+    const messageStr = JSON.stringify(message);
+    clients.forEach(client => {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(messageStr);
+      }
+    });
+  }
+
+  return httpServer;
+}
