@@ -1,0 +1,49 @@
+Continue the development of the "TagTeam" Knowledge Hub application, building upon the existing progress visible in the shared Replit project and the UI screenshot. The primary goal is to refine the current implementation, enhance the Knowledge Base data table, and proceed with the next logical steps outlined in the comprehensive development guide (app_guide.txt).
+Primary Guidance Resource (CRITICAL):
+The attached file app_guide.txt (the 28-page detailed plan) remains the primary and authoritative guide for all development. The Replit Agent MUST cross-reference its actions and the existing codebase against the instructions, architectures, and phased approach detailed within app_guide.txt.
+Current Status Assessment (Based on Shared Replit Link & Screenshot):
+A basic Replit project structure is in place.
+A frontend UI for the "Knowledge Base" exists, displaying items in a table format with columns like Name & URL, Category, Sub-Category, Date Added, Status, Company, and Actions.
+Sidebar navigation includes "Knowledge Base," "YouTube Summarizer," "Semantic Search," and "Knowledge Web."
+Category filtering appears to be partially implemented on the sidebar.
+Basic "Add Item," "Edit," and "Delete" actions are present in the UI.
+Instructions for the Replit Agent (Utilizing app_guide.txt and Current State):
+Code Review & Alignment (Crucial First Step):
+Thoroughly review the existing codebase in the shared Replit project (https://replit.com/@rbarbieri13/TagTeam).
+Compare the current implementation (backend Python/FastAPI files, frontend React components, database models, API endpoints, etc.) against the detailed specifications for Phase 1 (Foundational Knowledge Base Backend) and Phase 2 (Foundational Knowledge Base Frontend) as outlined in app_guide.txt.
+Identify any discrepancies, missing functionalities, or areas that deviate from the plan in app_guide.txt. Prioritize bringing the existing code into full alignment with these foundational phases. For example, verify:
+SQLAlchemy models in backend/database.py match app_guide.txt.
+Pydantic models in backend/models.py are correct.
+backend/knowledge_services.py (or equivalent) correctly implements fetch_webpage_content, extract_and_categorize_with_llm, embedding generation, and ChromaDB interactions as specified.
+FastAPI endpoints in backend/main.py for CRUD operations, search, and WebSocket communication are fully implemented.
+Frontend App.js and components correctly handle state, API calls (Axios), and WebSocket connections for the Knowledge Base.
+Data Table Enhancement (Knowledge Base UI):
+Objective: Make the main Knowledge Base data table more concise, display more data per screen, and implement adjustable column widths and row heights for better user experience and data density.
+Guidance: The user has expressed interest in a more robust data grid solution, citing MUI X DataGrid (https://mui.com/x/react-data-grid/) as an example.
+Action:
+Evaluate feasibility: Assess if integrating MUI X DataGrid (or a similar powerful React data grid library like react-table) is appropriate at this stage. If so:
+Install the necessary package (npm install @mui/x-data-grid @mui/material @emotion/react @emotion/styled).
+Refactor the existing Knowledge Base table component in the React frontend to use MUI X DataGrid.
+Implement Features (using MUI X DataGrid or chosen library):
+Conciseness: Ensure the default row padding and cell content display allows for more rows to be visible.
+Adjustable Column Widths: Enable users to manually resize column widths by dragging column dividers.
+Adjustable Row Heights (or auto-height): Allow rows to adjust their height based on content, or provide a mechanism for users to control row density (e.g., compact, standard, comfortable views if the library supports it). Consider dynamic row height based on the length of the description or tags.
+Data Density: Ensure the grid displays all relevant columns from the KnowledgeItemOutput model as defined in app_guide.txt (Name, Link (as an icon/short text), Category, Sub-Category, Date Added, Tags (as compact pills), Description (potentially truncated with full view on hover/click), Company, Status, Favorite, Actions).
+Maintain existing functionalities like sorting for each column.
+Proceed with Master Plan (app_guide.txt):
+After code review and data table enhancements, identify the next unimplemented or partially implemented features from app_guide.txt (still within Phase 1 & 2 if necessary, or moving into subsequent backend/frontend refinements for the Knowledge Base). This might include:
+Full implementation of the GET /knowledge-base/categories-tags/ endpoint and its frontend integration for dynamic category/tag filtering in the sidebar.
+Robust implementation of the semantic search functionality (POST /knowledge-base/search/) and its UI.
+Ensuring the "Favorite" toggle and "Status" updates are fully functional with backend persistence.
+Comprehensive WebSocket integration for real-time updates across all relevant actions (add, update, delete).
+Do not yet proceed to Phase 3 (YouTube Summarizer Backend) until the core Knowledge Base (Phases 1 & 2, including UI refinements) is stable, robust, and fully aligned with app_guide.txt.
+Code Quality and Structure:
+Ensure all new and modified code adheres to good practices for Python (FastAPI) and React.
+Maintain the project structure as defined in app_guide.txt.
+Provide clear comments for complex logic.
+Agent's Primary Task:
+Your immediate focus is to:
+1. Align the current TagTeam Replit project with the foundational phases detailed in app_guide.txt.
+2. Significantly enhance the Knowledge Base data table for conciseness, data density, and user customizability (adjustable columns/rows), ideally using a library like MUI X DataGrid.
+3. Systematically continue implementing the features outlined in app_guide.txt, prioritizing the completion and refinement of the core Knowledge Base before moving to the YouTube Summarizer extension.
+Provide feedback to the user on discrepancies found during the code review and clearly state the next specific actions you will take.

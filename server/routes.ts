@@ -23,6 +23,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/knowledge-items/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      
+      // Handle stats endpoint specifically
+      if (req.params.id === "stats") {
+        const stats = await getKnowledgeItemStats();
+        return res.json(stats);
+      }
+      
       const item = await storage.getKnowledgeItem(id);
       
       if (!item) {
