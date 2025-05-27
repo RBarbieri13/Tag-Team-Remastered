@@ -1,0 +1,208 @@
+Elevate the "TagTeam" Knowledge Hub's data interaction capabilities by integrating AG Grid (https://www.ag-grid.com/) as the primary component for displaying and managing knowledge items. This will replace or significantly enhance the current enhanced-knowledge-table.tsx, providing users with a highly granular, configurable, and performant interface for complex data, intricate metrics, and tags, while ensuring cohesive interaction with the existing application architecture.
+Primary Guidance Resources (CRITICAL):
+app_guide.txt (Your 28-page Master Plan): This document provides the overall feature requirements for the Knowledge Base table, data fields, and user interactions.
+Project Export.md (Provided by User): This details the current implemented state, React/TypeScript frontend, Express/Node.js backend, Drizzle ORM schema (knowledgeItems table), existing API endpoints, and state management (React Query, WebSockets). The AG Grid integration MUST be compatible with this existing structure.
+AG Grid Documentation (https://www.ag-grid.com/react-data-grid/getting-started/): This will be essential for specific AG Grid implementation details, component props, and API usage.
+Analysis of Current Project (Based on Project Export.md):
+"TagTeam" has a functional React/TypeScript frontend with an enhanced-knowledge-table.tsx component. The backend provides data via API endpoints like GET /api/knowledge-items. State management is handled by React Query and real-time updates via WebSockets.
+Agent's Immediate Next Steps (Focus: AG Grid Implementation):
+Installation & Setup:
+Action: Install AG Grid packages for React.
+# In the client/ directory
+npm install --save ag-grid-community ag-grid-react
+# Or if using AG Grid Enterprise (requires license for production features)
+# npm install --save ag-grid-enterprise ag-grid-react
+Use code with caution.
+Bash
+Action: Import necessary AG Grid CSS themes into your main application styles (e.g., in client/src/index.css or client/src/App.tsx). Choose a theme like ag-theme-alpine or ag-theme-alpine-dark.
+/* Example for index.css or equivalent global stylesheet */
+@import 'ag-grid-community/styles/ag-grid.css';
+@import 'ag-grid-community/styles/ag-theme-alpine.css'; /* Or your chosen theme */
+Use code with caution.
+Css
+Refactor/Replace enhanced-knowledge-table.tsx:
+Action: Modify or create a new component (e.g., AgGridKnowledgeTable.tsx) that utilizes the <AgGridReact> component. This component will replace the functionality of the current enhanced-knowledge-table.tsx within the knowledge-base.tsx page.
+Props: This new component should accept similar props as the old one:
+interface AgGridKnowledgeTableProps {
+  items: KnowledgeItem[]; // Data from React Query (GET /api/knowledge-items)
+  onToggleFavorite: (id: number, favorite: boolean) => void;
+  onEdit: (item: KnowledgeItem) => void; // To open the edit modal
+  onDelete: (id: number) => void;
+  isLoading?: boolean;
+}
+Use code with caution.
+TypeScript
+Column Definitions (ColDef[]):
+Action: Define the column definitions for AG Grid. This is where you map your KnowledgeItem fields to grid columns and configure their behavior. Refer to the knowledgeItems Drizzle schema in Project Export.md and UI goals in app_guide.txt.
+Example Structure (to be expanded):
+import { ColDef, ValueFormatterParams, CellClickedEvent } from 'ag-grid-community';
+import { KnowledgeItem } from './types'; // Assuming you have this type
+
+const columnDefs: ColDef<KnowledgeItem>[] = [
+  {
+    headerName: '#', // Or use a checkbox for selection if needed later
+    valueGetter: (params) => params.node?.rowIndex !== undefined ? params.node.rowIndex + 1 : '',
+    width: 60,
+    pinned: 'left', // Pin the row number
+    suppressMenu: true,
+  },
+  {
+    headerName: 'Favorite',
+    field: 'favorite',
+    width: 80,
+    pinned: 'left',
+    cellRenderer: (params: { data: KnowledgeItem, value: boolean, context: { onToggleFavorite: Function } }) => {
+      // Custom renderer for a star icon button
+      const isFavorite = params.value;
+      const starIcon = isFavorite ? '★' : '☆'; // Use Heroicons here
+      return (
+        <button
+          onClick={() => params.context.onToggleFavorite(params.data.id, !isFavorite)}
+          title={isFavorite ? "Unfavorite" : "Favorite"}
+          className={`text-2xl ${isFavorite ? 'text-yellow-400' : 'text-gray-500 hover:text-yellow-400'}`}
+        >
+          {starIcon}
+        </button>
+      );
+    },
+    cellRendererParams: {
+        // Context will be passed from AgGridKnowledgeTableProps
+    },
+    suppressMenu: true,
+  },
+  {
+    headerName: 'Name & URL',
+    field: 'name',
+    cellRenderer: (params: { data: KnowledgeItem, value: string }) => (
+      // Custom renderer to show name and clickable URL
+      <div>
+        <div className="font-semibold">{params.value}</div>
+        <a href={params.data.url} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-500 hover:underline">
+          {params.data.url.length > 50 ? params.data.url.substring(0, 50) + '...' : params.data.url}
+          {/* Add external link icon from Heroicons */}
+        </a>
+      </div>
+    ),
+    filter: 'agTextColumnFilter', // Enable text filtering
+    sortable: true,
+    resizable: true,
+    minWidth: 250,
+  },
+  { headerName: 'Category', field: 'category', filter: 'agSetColumnFilter', sortable: true, resizable: true, width: 150 },
+  { headerName: 'Sub-Category', field: 'subCategory', filter: 'agSetColumnFilter', sortable: true, resizable: true, width: 150 },
+  {
+    headerName: 'Tags',
+    field: 'tags',
+    valueFormatter: (params: ValueFormatterParams<KnowledgeItem, string[]>) => params.value?.join(', '), // Basic display
+    cellRenderer: (params: { value: string[] }) => (
+      // Custom renderer for tag pills
+      <div className="flex flex-wrap gap-1">
+        {params.value?.map((tag, i) => (
+          <span key={i} className="bg-purple-600 text-white text-xs font-medium px-2 py-0.5 rounded-full">
+            {tag}
+          </span>
+        ))}
+      </div>
+    ),
+    filter: 'agSetColumnFilter', // Allows selecting multiple tags
+    filterParams: {
+      valueFormatter: (params: ValueFormatterParams) => params.value, // For set filter
+    },
+    sortable: false, // Sorting on array fields is complex, often disabled
+    resizable: true,
+    minWidth: 200,
+  },
+  { headerName: 'Description', field: 'description', resizable: true, width: 300, wrapText: true, autoHeight: true, filter: 'agTextColumnFilter' },
+  { headerName: 'Company', field: 'company', filter: 'agTextColumnFilter', sortable: true, resizable: true, width: 150 },
+  {
+    headerName: 'Date Added',
+    field: 'dateAdded',
+    valueFormatter: (params: ValueFormatterParams<KnowledgeItem, string>) =>
+      params.value ? new Date(params.value).toLocaleDateString() : '',
+    sortable: true,
+    filter: 'agDateColumnFilter',
+    resizable: true,
+    width: 120,
+  },
+  {
+    headerName: 'Status',
+    field: 'status',
+    cellRenderer: (params: { value: string }) => (
+      // Custom renderer for status badges (adapt from existing UI)
+      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+        params.value === 'Active' ? 'bg-green-100 text-green-800' :
+        params.value === 'Pending' ? 'bg-yellow-100 text-yellow-800' :
+        'bg-red-100 text-red-800' // Example
+      }`}>
+        {params.value}
+      </span>
+    ),
+    filter: 'agSetColumnFilter',
+    sortable: true,
+    resizable: true,
+    width: 100,
+  },
+  {
+    headerName: 'Actions',
+    width: 100,
+    pinned: 'right',
+    suppressMenu: true,
+    cellRenderer: (params: { data: KnowledgeItem, context: { onEdit: Function, onDelete: Function } }) => (
+      // Custom renderer for Edit/Delete icon buttons using Heroicons
+      <div className="flex space-x-2">
+        <button onClick={() => params.context.onEdit(params.data.id)} title="Edit"> {/* Edit Icon */} </button>
+        <button onClick={() => params.context.onDelete(params.data.id)} title="Delete"> {/* Delete Icon */} </button>
+      </div>
+    ),
+    cellRendererParams: {
+        // Context will be passed from AgGridKnowledgeTableProps
+    },
+  },
+];
+Use code with caution.
+TypeScript
+Ensure all fields from KnowledgeItem are considered for columns.
+Implement custom cell renderers for tags (pills), actions (buttons with icons), status (badges), and the combined Name/URL.
+Enable appropriate filters (agTextColumnFilter, agSetColumnFilter for categories/tags, agDateColumnFilter).
+Enable sortable: true and resizable: true for most columns.
+Utilize pinned: 'left' or pinned: 'right' for key columns like row number, favorite, and actions.
+AG Grid Component Implementation (AgGridKnowledgeTable.tsx):
+Action: Use the <AgGridReact> component, passing rowData={items}, columnDefs={columnDefs}.
+Default Grid Options (defaultColDef): Set default column properties like sortable, resizable, filter.
+Grid API & Column API: Get references to the grid's API (gridApi, columnApi) for programmatic control if needed (e.g., refreshing data, fitting columns).
+Row Data Updates: Ensure AG Grid efficiently handles updates to the items prop when data changes (e.g., from React Query refetching or WebSocket updates). AG Grid has mechanisms for this (e.g., deltaRowDataMode or simply re-passing the rowData).
+Context for Cell Renderers: Pass down callback functions (onToggleFavorite, onEdit, onDelete) to the grid's context so custom cell renderers for actions can invoke them.
+// Inside AgGridKnowledgeTable.tsx
+const gridContext = { onToggleFavorite, onEdit, onDelete };
+// ...
+<AgGridReact
+    rowData={items}
+    columnDefs={columnDefs}
+    context={gridContext}
+    // other props
+/>
+Use code with caution.
+TypeScript
+Styling: Ensure the grid fits well within your existing UI layout and theme.
+Loading State: Handle the isLoading prop to show a loading overlay or indicator on the grid.
+Row Height & Density:
+Explore AG Grid's rowHeight prop and getRowHeight callback for adjustable or dynamic row heights.
+Enable wrapText: true and autoHeight: true for columns like "Description" to allow text to wrap and rows to expand.
+Consider providing user controls for density if desired (compact, normal).
+Integration with Existing Logic:
+Data Fetching: The items prop will continue to be supplied by React Query via GET /api/knowledge-items.
+Mutations: The onEdit, onDelete, onToggleFavorite callbacks passed to the AG Grid component will trigger the existing React Query mutations that call the PUT/DELETE backend APIs.
+WebSockets: Ensure that when WebSocket events indicate data changes, React Query refetches the data, and the updated items array is passed to AG Grid, causing it to re-render efficiently.
+Advanced AG Grid Features (Progressive Enhancement):
+Once the basic grid is functional, explore and implement more advanced features as per user needs and app_guide.txt requirements:
+Column Grouping.
+Advanced Filtering UI (e.g., side bar filters).
+Saving/Loading Grid State (column order, filters, sort).
+Export to CSV/Excel.
+Agent's Output:
+Confirmation of AG Grid package installation.
+The complete code for the new/refactored AgGridKnowledgeTable.tsx component, including detailed column definitions and AG Grid setup.
+Instructions on how to integrate this new component into knowledge-base.tsx.
+Guidance on importing AG Grid CSS.
+A summary of how this integration maintains compatibility with existing data fetching (React Query) and real-time updates (WebSockets).
+Suggestions for the next AG Grid features to implement from the "Advanced AG Grid Features" list above, aligning with the overall project goals.
