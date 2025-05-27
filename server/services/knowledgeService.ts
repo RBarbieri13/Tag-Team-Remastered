@@ -1,5 +1,6 @@
 import { storage } from "../storage";
 import { analyzeWebContent, generateEmbedding } from "./openaiService";
+import { addToVectorDatabase, updateVectorDatabase, removeFromVectorDatabase, semanticSearch } from "./vectorService";
 import type { KnowledgeItem, InsertKnowledgeItem } from "@shared/schema";
 
 export async function fetchWebContent(url: string): Promise<string> {
