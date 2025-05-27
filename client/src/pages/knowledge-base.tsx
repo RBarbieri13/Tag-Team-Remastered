@@ -1,6 +1,8 @@
 import { useState, useCallback, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Search, Plus, Star } from "lucide-react";
+import { SparklesIcon, ChartBarIcon, BookOpenIcon, CubeIcon, BoltIcon, RocketLaunchIcon } from "@heroicons/react/24/outline";
+import { PlusIcon, MagnifyingGlassIcon } from "@heroicons/react/24/solid";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -242,20 +244,23 @@ export default function KnowledgeBase() {
             <div className="flex items-center space-x-4">
               {/* Search Bar */}
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Search className="w-4 h-4 text-slate-400" />
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <MagnifyingGlassIcon className="w-5 h-5 text-slate-400" />
                 </div>
                 <Input
                   type="text"
                   placeholder="Search knowledge base..."
-                  className="pl-10 w-80"
+                  className="pl-12 w-80 shadow-md border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-200"
                   onChange={(e) => handleSearch(e.target.value)}
                 />
               </div>
 
               {/* Add Knowledge Item Button */}
-              <Button onClick={() => setIsAddModalOpen(true)}>
-                <Plus className="w-4 h-4 mr-2" />
+              <Button 
+                onClick={() => setIsAddModalOpen(true)}
+                className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 text-white font-semibold px-6 py-2.5"
+              >
+                <PlusIcon className="w-5 h-5 mr-2" />
                 Add Item
               </Button>
             </div>
@@ -306,11 +311,23 @@ export default function KnowledgeBase() {
 
             {/* Stats */}
             {stats && (
-              <div className="flex items-center space-x-6 text-sm text-slate-600">
-                <span>Total: <strong>{stats.total}</strong></span>
-                <span>Active: <strong className="text-green-600">{stats.active}</strong></span>
-                <span>Pending: <strong className="text-yellow-600">{stats.pending}</strong></span>
-                <span>Favorites: <strong className="text-yellow-600">{stats.favorites}</strong></span>
+              <div className="flex items-center space-x-6">
+                <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-md border border-slate-200">
+                  <BookOpenIcon className="w-5 h-5 text-indigo-500" />
+                  <span className="text-sm text-slate-600">Total: <strong className="text-slate-900">{stats.total}</strong></span>
+                </div>
+                <div className="flex items-center gap-2 bg-green-50 px-4 py-2 rounded-lg shadow-md border border-green-200">
+                  <BoltIcon className="w-5 h-5 text-green-500" />
+                  <span className="text-sm text-slate-600">Active: <strong className="text-green-600">{stats.active}</strong></span>
+                </div>
+                <div className="flex items-center gap-2 bg-yellow-50 px-4 py-2 rounded-lg shadow-md border border-yellow-200">
+                  <ChartBarIcon className="w-5 h-5 text-yellow-500" />
+                  <span className="text-sm text-slate-600">Pending: <strong className="text-yellow-600">{stats.pending}</strong></span>
+                </div>
+                <div className="flex items-center gap-2 bg-amber-50 px-4 py-2 rounded-lg shadow-md border border-amber-200">
+                  <Star className="w-5 h-5 text-amber-500 fill-current" />
+                  <span className="text-sm text-slate-600">Favorites: <strong className="text-amber-600">{stats.favorites}</strong></span>
+                </div>
               </div>
             )}
           </div>
