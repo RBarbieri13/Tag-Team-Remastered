@@ -280,6 +280,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ML-Powered Recommendations API Routes
+  
+  // Get personalized content recommendations
+  app.get("/api/recommendations", async (req, res) => {
+    try {
+      const { generateContentRecommendations } = await import("./services/mlRecommendationService");
+      const limit = parseInt(req.query.limit as string) || 5;
+      const recommendations = await generateContentRecommendations(undefined, limit);
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Error generating recommendations:", error);
+      res.status(500).json({ error: "Failed to generate recommendations" });
+    }
+  });
+
+  // Get category-specific recommendations
+  app.get("/api/recommendations/category/:category", async (req, res) => {
+    try {
+      const { getCategoryRecommendations } = await import("./services/mlRecommendationService");
+      const category = req.params.category;
+      const limit = parseInt(req.query.limit as string) || 5;
+      const recommendations = await getCategoryRecommendations(category, limit);
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Error generating category recommendations:", error);
+      res.status(500).json({ error: "Failed to generate category recommendations" });
+    }
+  });
+
+  // Generate auto-tags for content
+  app.post("/api/auto-tags", async (req, res) => {
+    try {
+      const { generateAutoTags } = await import("./services/mlRecommendationService");
+      const { content, url, existingTags } = req.body;
+      const suggestions = await generateAutoTags(content, url, existingTags);
+      res.json(suggestions);
+    } catch (error) {
+      console.error("Error generating auto tags:", error);
+      res.status(500).json({ error: "Failed to generate auto tags" });
+    }
+  });
+
+  // Get trending tags
+  app.get("/api/trending-tags", async (req, res) => {
+    try {
+      const { getTrendingTags } = await import("./services/mlRecommendationService");
+      const limit = parseInt(req.query.limit as string) || 10;
+      const trendingTags = await getTrendingTags(limit);
+      res.json(trendingTags);
+    } catch (error) {
+      console.error("Error getting trending tags:", error);
+      res.status(500).json({ error: "Failed to get trending tags" });
+    }
+  });
+
   // Filter by category
   app.get("/api/knowledge-items/category/:category", async (req, res) => {
     try {
