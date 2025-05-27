@@ -3,9 +3,13 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { processKnowledgeItem, searchKnowledgeItems, getKnowledgeItemStats, getCategories } from "./services/knowledgeService";
+import { semanticSearch, initializeVectorDatabase, getVectorDatabaseStatus } from "./services/vectorService";
 import { addKnowledgeItemRequestSchema, searchKnowledgeRequestSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize vector database
+  await initializeVectorDatabase();
+  
   // Knowledge Base API Routes
   
   // Get all knowledge items
@@ -149,6 +153,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching categories:", error);
       res.status(500).json({ error: "Failed to fetch categories" });
+    }
+  });
+
+  // Semantic search endpoint
+  app.post("/api/knowledge-items/semantic-search", async (req, res) => {
+    try {
+      const { query, limit = 10 } = req.body;
+      
+      if (!query || typeof query !== 'string') {
+        return res.status(400).json({ error: "Query is required and must be a string" });
+      }
+
+      const searchResults = await semanticSearch(query, limit);
+      
+      // Get full knowledge items for the search results
+      const items = [];
+      for (const result of searchResults) {
+        const item = await storage.getKnowledgeItem(result.id);
+        if (item) {
+          items.push({
+            ...item,
+            similarityScore: result.score
+          });
+        }
+      }
+
+      res.json(items);
+    } catch (error) {
+      console.error("Error in semantic search:", error);
+      res.status(500).json({ error: "Failed to perform semantic search" });
+    }
+  });
+
+  // Vector database status endpoint
+  app.get("/api/vector-status", async (req, res) => {
+    try {
+      const status = await getVectorDatabaseStatus();
+      res.json(status);
+    } catch (error) {
+      console.error("Error getting vector status:", error);
+      res.status(500).json({ error: "Failed to get vector database status" });
     }
   });
 

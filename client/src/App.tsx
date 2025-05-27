@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import KnowledgeBase from "@/pages/knowledge-base";
+import SemanticSearch from "@/pages/semantic-search";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -11,7 +12,7 @@ function Router() {
     <Switch>
       <Route path="/" component={KnowledgeBase} />
       <Route path="/youtube" component={() => <div className="p-8">YouTube Summarizer - Coming Soon</div>} />
-      <Route path="/search" component={() => <div className="p-8">Semantic Search - Coming Soon</div>} />
+      <Route path="/search" component={SemanticSearch} />
       <Route path="/knowledge-web" component={() => <div className="p-8">Knowledge Web - Coming Soon</div>} />
       <Route component={NotFound} />
     </Switch>
