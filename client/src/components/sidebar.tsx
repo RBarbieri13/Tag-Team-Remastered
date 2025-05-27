@@ -16,9 +16,15 @@ import {
   ShareIcon as ShareIconSolid
 } from "@heroicons/react/24/solid";
 
+interface SubCategory {
+  name: string;
+  count: number;
+}
+
 interface Category {
   name: string;
   count: number;
+  subCategories?: SubCategory[];
 }
 
 interface SidebarProps {

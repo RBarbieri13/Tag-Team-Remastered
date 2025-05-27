@@ -5,38 +5,40 @@ import { ColDef, ValueFormatterParams, GridOptions, GridReadyEvent, ModuleRegist
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-// Custom TagTeam theme using AG Grid's modern Theming API - based on your specifications
+// Custom TagTeam theme using AG Grid's modern Theming API - matching your example exactly
 const tagTeamTheme = themeQuartz
   .withPart(iconSetQuartzLight)
   .withParams({
     accentColor: "#6795FF",
     backgroundColor: "#ffffff",
-    borderColor: "#00000087",
+    borderColor: "#e0e0e0",
     browserColorScheme: "light",
     cellFontFamily: {
       googleFont: "Open Sans"
     },
-    cellHorizontalPadding: 19,
+
+    cellHorizontalPadding: 16,
     columnBorder: true,
     fontFamily: {
       googleFont: "Open Sans"
     },
-    fontSize: 16,
-    foregroundColor: "#000000",
-    headerBackgroundColor: "#0A0A0DD1", // Dark header like example
+    fontSize: 14, // Base font size
+    foregroundColor: "#333333",
+    headerBackgroundColor: "#2c3e50", // Darker professional header
     headerColumnBorder: true,
     headerColumnResizeHandleColor: "#FFFFFF",
-    headerFontSize: 18,
+    headerFontSize: 14,
     headerFontWeight: 600,
-    headerHeight: 39,
-    headerTextColor: "#FFFFFF", // White text on dark header
-    iconSize: 17,
-    oddRowBackgroundColor: "#D6DCE9", // Zebra striping
-    rowBorder: false,
+    headerHeight: 44, // Taller header for better proportions
+    headerTextColor: "#FFFFFF",
+    iconSize: 16,
+    oddRowBackgroundColor: "#f8f9fa", // Subtle alternating rows
+    rowBorder: true,
+    rowHeight: 48, // Taller rows for better text display
     sidePanelBorder: true,
-    spacing: 8,
-    wrapperBorder: false,
-    wrapperBorderRadius: 0
+    spacing: 12,
+    wrapperBorder: true,
+    wrapperBorderRadius: 4
   });
 import { StarIcon, PencilIcon, TrashIcon, ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
@@ -243,7 +245,7 @@ export function AgGridKnowledgeTable({
     onUpdateField
   }), [onToggleFavorite, onEdit, onDelete, onUpdateField]);
 
-  // Column definitions
+  // Column definitions with proper formatting
   const columnDefs = useMemo<ColDef<KnowledgeItem>[]>(() => [
     {
       headerName: 'Rating',
@@ -254,7 +256,7 @@ export function AgGridKnowledgeTable({
       suppressHeaderMenuButton: true,
       sortable: true,
       resizable: false,
-      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }
+      cellClass: 'flex items-center justify-center'
     },
     {
       headerName: 'Name & URL',
@@ -265,7 +267,7 @@ export function AgGridKnowledgeTable({
       resizable: true,
       minWidth: 300,
       flex: 2,
-      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }
+      cellClass: 'text-center font-medium text-sm'
     },
     {
       headerName: 'Category',
@@ -274,7 +276,8 @@ export function AgGridKnowledgeTable({
       sortable: true,
       resizable: true,
       width: 140,
-      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '500' }
+      rowDrag: true, // Enable drag and drop
+      cellClass: 'text-center font-medium text-sm'
     },
     {
       headerName: 'Sub-Category',
@@ -283,21 +286,18 @@ export function AgGridKnowledgeTable({
       sortable: true,
       resizable: true,
       width: 140,
-      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }
+      cellClass: 'text-center text-sm'
     },
     {
       headerName: 'Tags',
       field: 'tags',
       cellRenderer: TagsCellRenderer,
       filter: 'agTextColumnFilter',
-      filterParams: {
-        valueFormatter: (params: ValueFormatterParams) => params.value?.join(', ') || '',
-      },
       sortable: false,
       resizable: true,
       minWidth: 200,
       flex: 1,
-      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }
+      cellClass: 'flex items-center justify-center'
     },
     {
       headerName: 'Description',
@@ -307,7 +307,9 @@ export function AgGridKnowledgeTable({
       resizable: true,
       minWidth: 250,
       flex: 1,
-      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }
+      cellClass: 'text-center text-sm p-2',
+      wrapText: true,
+      autoHeight: true
     },
     {
       headerName: 'Company',
@@ -316,7 +318,7 @@ export function AgGridKnowledgeTable({
       sortable: true,
       resizable: true,
       width: 120,
-      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '500' }
+      cellClass: 'text-center font-medium text-sm'
     },
     {
       headerName: 'Date Added',
@@ -327,7 +329,7 @@ export function AgGridKnowledgeTable({
       filter: 'agDateColumnFilter',
       resizable: true,
       width: 110,
-      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }
+      cellClass: 'text-center text-sm'
     },
     {
       headerName: 'Actions',
@@ -337,7 +339,7 @@ export function AgGridKnowledgeTable({
       sortable: false,
       resizable: false,
       cellRenderer: ActionsCellRenderer,
-      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }
+      cellClass: 'flex items-center justify-center'
     }
   ], []);
 
@@ -349,19 +351,23 @@ export function AgGridKnowledgeTable({
     floatingFilter: false,
   }), []);
 
-  // Grid options with custom theme and consistent row heights
+  // Grid options with enhanced functionality and proper theming
   const gridOptions = useMemo<GridOptions>(() => ({
-    theme: tagTeamTheme, // Use our custom theme
+    theme: tagTeamTheme,
     pagination: true,
     paginationPageSize: 25,
     paginationPageSizeSelector: [10, 25, 50, 100],
-    rowHeight: 55, // Fixed consistent height for standardized formatting
+    rowHeight: 60, // Larger for better readability
     rowSelection: { mode: 'singleRow', enableClickSelection: false },
     animateRows: true,
     enableCellTextSelection: true,
     suppressCellFocus: false,
     onCellValueChanged: handleCellValueChanged,
-    // Enable floating filters like in the AG Grid example
+    // Enable drag and drop functionality
+    rowDragManaged: true,
+    rowDragEntireRow: true,
+    rowDragMultiRow: false,
+    // Enhanced filtering
     floatingFilter: true,
     sideBar: {
       toolPanels: [
