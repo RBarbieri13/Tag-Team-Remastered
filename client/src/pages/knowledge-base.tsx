@@ -309,24 +309,12 @@ export default function KnowledgeBase() {
               </Button>
             </div>
 
-            {/* Stats */}
+            {/* Total Items Count Only */}
             {stats && (
-              <div className="flex items-center space-x-6">
+              <div className="flex items-center">
                 <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-md border border-slate-200">
                   <BookOpenIcon className="w-5 h-5 text-indigo-500" />
-                  <span className="text-sm text-slate-600">Total: <strong className="text-slate-900">{stats.total}</strong></span>
-                </div>
-                <div className="flex items-center gap-2 bg-green-50 px-4 py-2 rounded-lg shadow-md border border-green-200">
-                  <BoltIcon className="w-5 h-5 text-green-500" />
-                  <span className="text-sm text-slate-600">Active: <strong className="text-green-600">{stats.active}</strong></span>
-                </div>
-                <div className="flex items-center gap-2 bg-yellow-50 px-4 py-2 rounded-lg shadow-md border border-yellow-200">
-                  <ChartBarIcon className="w-5 h-5 text-yellow-500" />
-                  <span className="text-sm text-slate-600">Pending: <strong className="text-yellow-600">{stats.pending}</strong></span>
-                </div>
-                <div className="flex items-center gap-2 bg-amber-50 px-4 py-2 rounded-lg shadow-md border border-amber-200">
-                  <Star className="w-5 h-5 text-amber-500 fill-current" />
-                  <span className="text-sm text-slate-600">Favorites: <strong className="text-amber-600">{stats.favorites}</strong></span>
+                  <span className="text-sm text-slate-600">Total Items: <strong className="text-slate-900">{stats.total}</strong></span>
                 </div>
               </div>
             )}

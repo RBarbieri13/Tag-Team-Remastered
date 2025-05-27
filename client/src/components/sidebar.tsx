@@ -53,13 +53,7 @@ export function Sidebar({ categories, onCategoryFilter, selectedCategory }: Side
       iconSolid: VideoCameraIconSolid,
       gradient: "from-red-500 to-pink-600"
     },
-    { 
-      href: "/search", 
-      label: "Semantic Search", 
-      icon: MagnifyingGlassIcon,
-      iconSolid: MagnifyingGlassIconSolid,
-      gradient: "from-blue-500 to-cyan-600"
-    },
+
     { 
       href: "/knowledge-web", 
       label: "Knowledge Web", 

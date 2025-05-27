@@ -307,9 +307,7 @@ export function AgGridKnowledgeTable({
       resizable: true,
       minWidth: 250,
       flex: 1,
-      cellClass: 'text-center text-sm p-2',
-      wrapText: true,
-      autoHeight: true
+      cellClass: 'text-center text-sm overflow-hidden text-ellipsis whitespace-nowrap'
     },
     {
       headerName: 'Company',
@@ -351,36 +349,21 @@ export function AgGridKnowledgeTable({
     floatingFilter: false,
   }), []);
 
-  // Grid options with enhanced functionality and proper theming
+  // Grid options with standardized row heights and clean data table appearance
   const gridOptions = useMemo<GridOptions>(() => ({
     theme: tagTeamTheme,
     pagination: true,
     paginationPageSize: 25,
     paginationPageSizeSelector: [10, 25, 50, 100],
-    rowHeight: 60, // Larger for better readability
+    rowHeight: 50, // Fixed standardized height for all rows
     rowSelection: { mode: 'singleRow', enableClickSelection: false },
     animateRows: true,
     enableCellTextSelection: true,
     suppressCellFocus: false,
     onCellValueChanged: handleCellValueChanged,
-    // Enable drag and drop functionality
-    rowDragManaged: true,
-    rowDragEntireRow: true,
-    rowDragMultiRow: false,
-    // Enhanced filtering
-    floatingFilter: true,
-    sideBar: {
-      toolPanels: [
-        {
-          id: 'filters',
-          labelDefault: 'Filters',
-          labelKey: 'filters',
-          iconKey: 'filter',
-          toolPanel: 'agFiltersToolPanel',
-        },
-      ],
-      defaultToolPanel: 'filters',
-    },
+    // Disable dynamic row sizing to maintain uniformity
+    suppressAutoSize: true,
+    suppressSizeToFit: false,
   }), [handleCellValueChanged]);
 
   // Handle grid ready
