@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import KnowledgeBase from "@/pages/knowledge-base";
 import SemanticSearch from "@/pages/semantic-search";
 import YouTubeSummarizer from "@/pages/youtube-summarizer";
+import KnowledgeWeb from "@/pages/knowledge-web";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -14,7 +15,7 @@ function Router() {
       <Route path="/" component={KnowledgeBase} />
       <Route path="/youtube" component={YouTubeSummarizer} />
       <Route path="/search" component={SemanticSearch} />
-      <Route path="/knowledge-web" component={() => <div className="p-8">Knowledge Web - Coming Soon</div>} />
+      <Route path="/knowledge-web" component={KnowledgeWeb} />
       <Route component={NotFound} />
     </Switch>
   );

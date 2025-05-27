@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { processKnowledgeItem, searchKnowledgeItems, getKnowledgeItemStats, getCategories } from "./services/knowledgeService";
 import { semanticSearch, initializeVectorDatabase, getVectorDatabaseStatus } from "./services/vectorService";
 import { processYouTubeVideo, processBatchYouTubeVideos } from "./services/youtubeService";
+import { generateKnowledgeWebData, getFocusedKnowledgeWeb } from "./services/knowledgeWebService";
 import { addKnowledgeItemRequestSchema, searchKnowledgeRequestSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -249,6 +250,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error processing YouTube batch:", error);
       res.status(500).json({ error: "Failed to process YouTube videos" });
+    }
+  });
+
+  // Knowledge Web API Routes
+  
+  // Get complete knowledge web data
+  app.get("/api/knowledge-web/data", async (req, res) => {
+    try {
+      const webData = await generateKnowledgeWebData();
+      res.json(webData);
+    } catch (error) {
+      console.error("Error generating knowledge web:", error);
+      res.status(500).json({ error: "Failed to generate knowledge web data" });
+    }
+  });
+
+  // Get focused knowledge web around specific node
+  app.get("/api/knowledge-web/focus/:nodeId", async (req, res) => {
+    try {
+      const { nodeId } = req.params;
+      const depth = parseInt(req.query.depth as string) || 2;
+      
+      const focusedData = await getFocusedKnowledgeWeb(nodeId, depth);
+      res.json(focusedData);
+    } catch (error) {
+      console.error("Error generating focused knowledge web:", error);
+      res.status(500).json({ error: "Failed to generate focused knowledge web" });
     }
   });
 
