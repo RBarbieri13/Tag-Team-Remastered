@@ -188,10 +188,10 @@ export function EnhancedKnowledgeTable({
                 className="cursor-pointer hover:bg-gray-100 min-w-[300px]"
                 onClick={() => handleSort("name")}
               >
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-2">
                   Name & URL
                   {sortField === "name" && (
-                    sortDirection === "asc" ? <ChevronUp size={16} /> : <ChevronDown size={16} />
+                    sortDirection === "asc" ? <ChevronUpIcon className="w-4 h-4 text-indigo-600" /> : <ChevronDownIcon className="w-4 h-4 text-indigo-600" />
                   )}
                 </div>
               </TableHead>
@@ -199,10 +199,10 @@ export function EnhancedKnowledgeTable({
                 className="cursor-pointer hover:bg-gray-100 w-32"
                 onClick={() => handleSort("category")}
               >
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-2">
                   Category
                   {sortField === "category" && (
-                    sortDirection === "asc" ? <ChevronUp size={16} /> : <ChevronDown size={16} />
+                    sortDirection === "asc" ? <ChevronUpIcon className="w-4 h-4 text-indigo-600" /> : <ChevronDownIcon className="w-4 h-4 text-indigo-600" />
                   )}
                 </div>
               </TableHead>
@@ -320,22 +320,22 @@ export function EnhancedKnowledgeTable({
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-2">
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => onEdit(item)}
-                      className="p-1 h-8 w-8"
+                      className="p-2 h-9 w-9 hover:bg-blue-50 hover:shadow-md transition-all duration-200 rounded-lg"
                     >
-                      <Edit size={14} />
+                      <PencilIcon className="w-4 h-4 text-blue-600" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => onDelete(item.id)}
-                      className="p-1 h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-50"
+                      className="p-2 h-9 w-9 text-red-600 hover:text-red-700 hover:bg-red-50 hover:shadow-md transition-all duration-200 rounded-lg"
                     >
-                      <Delete size={14} />
+                      <TrashIcon className="w-4 h-4" />
                     </Button>
                   </div>
                 </TableCell>
