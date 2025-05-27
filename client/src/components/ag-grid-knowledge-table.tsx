@@ -1,9 +1,43 @@
 import { useMemo, useCallback, useState } from 'react';
 import { AgGridReact } from 'ag-grid-react';
-import { ColDef, ValueFormatterParams, GridOptions, GridReadyEvent, ModuleRegistry, AllCommunityModule, GridApi, CellValueChangedEvent } from 'ag-grid-community';
+import { ColDef, ValueFormatterParams, GridOptions, GridReadyEvent, ModuleRegistry, AllCommunityModule, GridApi, CellValueChangedEvent, themeQuartz, iconSetQuartzLight } from 'ag-grid-community';
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
+
+// Custom TagTeam theme using AG Grid's modern Theming API
+const tagTeamTheme = themeQuartz
+  .withPart(iconSetQuartzLight)
+  .withParams({
+    accentColor: "#6366f1", // Indigo accent matching your app
+    backgroundColor: "#ffffff",
+    borderColor: "#e2e8f0", // Subtle borders
+    browserColorScheme: "light",
+    cellFontFamily: {
+      googleFont: "Inter"
+    },
+    cellHorizontalPadding: 16,
+    columnBorder: false,
+    fontFamily: {
+      googleFont: "Inter"
+    },
+    fontSize: 14,
+    foregroundColor: "#1e293b",
+    headerBackgroundColor: "#f8fafc", // Light gray header
+    headerColumnBorder: false,
+    headerColumnResizeHandleColor: "#6366f1",
+    headerFontSize: 14,
+    headerFontWeight: 600,
+    headerHeight: 48,
+    headerTextColor: "#374151",
+    iconSize: 16,
+    oddRowBackgroundColor: "#f8fafc", // Subtle zebra striping
+    rowBorder: false,
+    sidePanelBorder: false,
+    spacing: 12,
+    wrapperBorder: true,
+    wrapperBorderRadius: 8
+  });
 import { StarIcon, PencilIcon, TrashIcon, ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import type { KnowledgeItem } from '@shared/schema';
@@ -333,18 +367,18 @@ export function AgGridKnowledgeTable({
     floatingFilter: false,
   }), []);
 
-  // Grid options
+  // Grid options with custom theme
   const gridOptions = useMemo<GridOptions>(() => ({
-    theme: 'legacy', // Fix theming conflict
+    theme: tagTeamTheme, // Use our custom theme
     pagination: true,
     paginationPageSize: 25,
     paginationPageSizeSelector: [10, 25, 50, 100],
-    rowHeight: 75,
+    rowHeight: 80,
     getRowHeight: (params) => {
       // Dynamic row height based on content
       const hasLongDescription = params.data?.description && params.data.description.length > 100;
       const hasManyTags = params.data?.tags && params.data.tags.length > 3;
-      return hasLongDescription || hasManyTags ? 95 : 75;
+      return hasLongDescription || hasManyTags ? 100 : 80;
     },
     rowSelection: { mode: 'singleRow', enableClickSelection: false },
     animateRows: true,
@@ -361,9 +395,9 @@ export function AgGridKnowledgeTable({
 
   return (
     <div className="w-full">
-      {/* Grid Container */}
+      {/* Grid Container with Custom Theme */}
       <div 
-        className="ag-theme-alpine"
+        className="ag-grid-custom-theme shadow-lg rounded-lg overflow-hidden border border-gray-200"
         style={{ height: '600px', width: '100%' }}
       >
         <AgGridReact

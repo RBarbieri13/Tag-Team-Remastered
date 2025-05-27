@@ -78,10 +78,9 @@ export function Sidebar({ categories, onCategoryFilter, selectedCategory }: Side
           </div>
         </div>
       </div>
-
       {/* Navigation */}
       <nav className="flex-1 p-4">
-        <ul className="space-y-2">
+        <ul className="space-y-2 text-[18px] font-semibold">
           {navItems.map((item) => {
             const Icon = item.icon;
             const IconSolid = item.iconSolid;
@@ -148,7 +147,6 @@ export function Sidebar({ categories, onCategoryFilter, selectedCategory }: Side
           </ul>
         </div>
       </nav>
-
       {/* User Profile */}
       <div className="p-4 border-t border-slate-200">
         <div className="flex items-center space-x-3">
