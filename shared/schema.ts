@@ -20,6 +20,7 @@ export const knowledgeItems = pgTable("knowledge_items", {
   company: text("company"),
   status: text("status").default("Active").notNull(),
   favorite: boolean("favorite").default(false).notNull(),
+  rating: integer("rating").default(0).notNull(), // 5-star rating system
   embedding: jsonb("embedding").$type<number[]>(),
   processingStatus: text("processing_status").default("pending"),
 });

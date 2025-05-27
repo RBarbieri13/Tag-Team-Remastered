@@ -5,38 +5,38 @@ import { ColDef, ValueFormatterParams, GridOptions, GridReadyEvent, ModuleRegist
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-// Custom TagTeam theme using AG Grid's modern Theming API
+// Custom TagTeam theme using AG Grid's modern Theming API - based on your specifications
 const tagTeamTheme = themeQuartz
   .withPart(iconSetQuartzLight)
   .withParams({
-    accentColor: "#6366f1", // Indigo accent matching your app
+    accentColor: "#6795FF",
     backgroundColor: "#ffffff",
-    borderColor: "#e2e8f0", // Subtle borders
+    borderColor: "#00000087",
     browserColorScheme: "light",
     cellFontFamily: {
-      googleFont: "Inter"
+      googleFont: "Open Sans"
     },
-    cellHorizontalPadding: 16,
-    columnBorder: false,
+    cellHorizontalPadding: 19,
+    columnBorder: true,
     fontFamily: {
-      googleFont: "Inter"
+      googleFont: "Open Sans"
     },
-    fontSize: 14,
-    foregroundColor: "#1e293b",
-    headerBackgroundColor: "#f8fafc", // Light gray header
-    headerColumnBorder: false,
-    headerColumnResizeHandleColor: "#6366f1",
-    headerFontSize: 14,
+    fontSize: 16,
+    foregroundColor: "#000000",
+    headerBackgroundColor: "#0A0A0DD1", // Dark header like example
+    headerColumnBorder: true,
+    headerColumnResizeHandleColor: "#FFFFFF",
+    headerFontSize: 18,
     headerFontWeight: 600,
-    headerHeight: 48,
-    headerTextColor: "#374151",
-    iconSize: 16,
-    oddRowBackgroundColor: "#f8fafc", // Subtle zebra striping
+    headerHeight: 39,
+    headerTextColor: "#FFFFFF", // White text on dark header
+    iconSize: 17,
+    oddRowBackgroundColor: "#D6DCE9", // Zebra striping
     rowBorder: false,
-    sidePanelBorder: false,
-    spacing: 12,
-    wrapperBorder: true,
-    wrapperBorderRadius: 8
+    sidePanelBorder: true,
+    spacing: 8,
+    wrapperBorder: false,
+    wrapperBorderRadius: 0
   });
 import { StarIcon, PencilIcon, TrashIcon, ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
@@ -68,28 +68,36 @@ const getTagColor = (tag: string): { background: string; text: string } => {
   };
 };
 
-// Custom cell renderer for favorite star - ENHANCED
-const FavoriteCellRenderer = (props: any) => {
+// 5-Star Rating System - Enhanced
+const StarRatingCellRenderer = (props: any) => {
   const { data, context } = props;
-  const isFavorite = data.favorite;
+  const [hoveredRating, setHoveredRating] = useState(0);
+  const currentRating = data.rating || 0; // Assuming we'll add rating field to schema
+  
+  const handleRatingClick = (rating: number) => {
+    if (context.onUpdateField) {
+      context.onUpdateField(data.id, 'rating', rating);
+    }
+  };
   
   return (
-    <div className="flex items-center justify-center h-full">
-      <button
-        onClick={() => context.onToggleFavorite(data.id, !isFavorite)}
-        className={`p-2 rounded-full transition-all duration-200 transform hover:scale-110 ${
-          isFavorite 
-            ? 'text-yellow-500 hover:text-yellow-600 bg-yellow-50 hover:bg-yellow-100' 
-            : 'text-gray-400 hover:text-yellow-500 hover:bg-yellow-50'
-        }`}
-        title={isFavorite ? "Remove from favorites" : "Add to favorites"}
-      >
-        {isFavorite ? (
-          <StarIconSolid className="w-6 h-6" />
-        ) : (
-          <StarIcon className="w-6 h-6" />
-        )}
-      </button>
+    <div className="flex items-center justify-center h-full gap-1">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <button
+          key={star}
+          onClick={() => handleRatingClick(star)}
+          onMouseEnter={() => setHoveredRating(star)}
+          onMouseLeave={() => setHoveredRating(0)}
+          className="transition-all duration-200 transform hover:scale-110"
+          title={`Rate ${star} star${star > 1 ? 's' : ''}`}
+        >
+          {(hoveredRating >= star || currentRating >= star) ? (
+            <StarIconSolid className="w-4 h-4 text-yellow-500" />
+          ) : (
+            <StarIcon className="w-4 h-4 text-gray-300" />
+          )}
+        </button>
+      ))}
     </div>
   );
 };
@@ -238,25 +246,15 @@ export function AgGridKnowledgeTable({
   // Column definitions
   const columnDefs = useMemo<ColDef<KnowledgeItem>[]>(() => [
     {
-      headerName: '#',
-      valueGetter: (params) => (params.node?.rowIndex ?? 0) + 1,
-      width: 60,
+      headerName: 'Rating',
+      field: 'rating',
+      width: 140,
       pinned: 'left',
-      suppressMenu: true,
-      sortable: false,
-      resizable: false,
-      cellClass: 'text-center text-gray-500 text-sm'
-    },
-    {
-      headerName: '',
-      field: 'favorite',
-      width: 50,
-      pinned: 'left',
-      cellRenderer: FavoriteCellRenderer,
-      suppressMenu: true,
+      cellRenderer: StarRatingCellRenderer,
+      suppressHeaderMenuButton: true,
       sortable: true,
       resizable: false,
-      cellClass: 'flex items-center justify-center'
+      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }
     },
     {
       headerName: 'Name & URL',
@@ -267,33 +265,31 @@ export function AgGridKnowledgeTable({
       resizable: true,
       minWidth: 300,
       flex: 2,
-      wrapText: false,
-      autoHeight: true,
-      cellClass: 'py-2'
+      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }
     },
     {
       headerName: 'Category',
       field: 'category',
-      filter: 'agSetColumnFilter',
+      filter: 'agTextColumnFilter',
       sortable: true,
       resizable: true,
       width: 140,
-      cellClass: 'font-medium text-gray-700'
+      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '500' }
     },
     {
       headerName: 'Sub-Category',
       field: 'subCategory',
-      filter: 'agSetColumnFilter',
+      filter: 'agTextColumnFilter',
       sortable: true,
       resizable: true,
       width: 140,
-      cellClass: 'text-gray-600'
+      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }
     },
     {
       headerName: 'Tags',
       field: 'tags',
       cellRenderer: TagsCellRenderer,
-      filter: 'agSetColumnFilter',
+      filter: 'agTextColumnFilter',
       filterParams: {
         valueFormatter: (params: ValueFormatterParams) => params.value?.join(', ') || '',
       },
@@ -301,8 +297,7 @@ export function AgGridKnowledgeTable({
       resizable: true,
       minWidth: 200,
       flex: 1,
-      autoHeight: true,
-      cellClass: 'py-1'
+      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }
     },
     {
       headerName: 'Description',
@@ -312,10 +307,7 @@ export function AgGridKnowledgeTable({
       resizable: true,
       minWidth: 250,
       flex: 1,
-      wrapText: true,
-      autoHeight: true,
-      cellClass: 'text-sm text-gray-600 py-2',
-      cellStyle: { lineHeight: '1.4' }
+      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }
     },
     {
       headerName: 'Company',
@@ -324,7 +316,7 @@ export function AgGridKnowledgeTable({
       sortable: true,
       resizable: true,
       width: 120,
-      cellClass: 'font-medium text-gray-700'
+      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '500' }
     },
     {
       headerName: 'Date Added',
@@ -335,27 +327,17 @@ export function AgGridKnowledgeTable({
       filter: 'agDateColumnFilter',
       resizable: true,
       width: 110,
-      cellClass: 'text-sm text-gray-600'
-    },
-    {
-      headerName: 'Status',
-      field: 'status',
-      cellRenderer: StatusCellRenderer,
-      filter: 'agSetColumnFilter',
-      sortable: true,
-      resizable: true,
-      width: 100,
-      cellClass: 'flex items-center'
+      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }
     },
     {
       headerName: 'Actions',
       width: 90,
       pinned: 'right',
-      suppressMenu: true,
+      suppressHeaderMenuButton: true,
       sortable: false,
       resizable: false,
       cellRenderer: ActionsCellRenderer,
-      cellClass: 'flex items-center justify-center'
+      cellStyle: { textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }
     }
   ], []);
 
@@ -367,24 +349,32 @@ export function AgGridKnowledgeTable({
     floatingFilter: false,
   }), []);
 
-  // Grid options with custom theme
+  // Grid options with custom theme and consistent row heights
   const gridOptions = useMemo<GridOptions>(() => ({
     theme: tagTeamTheme, // Use our custom theme
     pagination: true,
     paginationPageSize: 25,
     paginationPageSizeSelector: [10, 25, 50, 100],
-    rowHeight: 80,
-    getRowHeight: (params) => {
-      // Dynamic row height based on content
-      const hasLongDescription = params.data?.description && params.data.description.length > 100;
-      const hasManyTags = params.data?.tags && params.data.tags.length > 3;
-      return hasLongDescription || hasManyTags ? 100 : 80;
-    },
+    rowHeight: 55, // Fixed consistent height for standardized formatting
     rowSelection: { mode: 'singleRow', enableClickSelection: false },
     animateRows: true,
     enableCellTextSelection: true,
     suppressCellFocus: false,
     onCellValueChanged: handleCellValueChanged,
+    // Enable floating filters like in the AG Grid example
+    floatingFilter: true,
+    sideBar: {
+      toolPanels: [
+        {
+          id: 'filters',
+          labelDefault: 'Filters',
+          labelKey: 'filters',
+          iconKey: 'filter',
+          toolPanel: 'agFiltersToolPanel',
+        },
+      ],
+      defaultToolPanel: 'filters',
+    },
   }), [handleCellValueChanged]);
 
   // Handle grid ready
