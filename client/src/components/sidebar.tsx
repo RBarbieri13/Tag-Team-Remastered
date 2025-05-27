@@ -1,4 +1,5 @@
 import { Link, useLocation } from "wouter";
+import { useState } from "react";
 import { Star } from "lucide-react";
 import { 
   HomeIcon, 
@@ -35,6 +36,7 @@ interface SidebarProps {
 
 export function Sidebar({ categories, onCategoryFilter, selectedCategory }: SidebarProps) {
   const [location] = useLocation();
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
 
   const navItems = [
     { 
