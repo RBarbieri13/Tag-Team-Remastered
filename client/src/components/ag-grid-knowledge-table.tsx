@@ -267,7 +267,14 @@ export function AgGridKnowledgeTable({
       resizable: true,
       minWidth: 300,
       flex: 2,
-      cellClass: 'text-center font-medium text-sm'
+      editable: true,
+      cellStyle: { 
+        display: 'flex', 
+        alignItems: 'center', 
+        justifyContent: 'flex-start',
+        fontWeight: '500',
+        fontSize: '14px'
+      }
     },
     {
       headerName: 'Category',
@@ -276,8 +283,18 @@ export function AgGridKnowledgeTable({
       sortable: true,
       resizable: true,
       width: 140,
-      rowDrag: true, // Enable drag and drop
-      cellClass: 'text-center font-medium text-sm'
+      editable: true,
+      cellEditor: 'agSelectCellEditor',
+      cellEditorParams: {
+        values: ['AI Tools', 'Design Tools', 'Community', 'Programming', 'Other']
+      },
+      cellStyle: { 
+        display: 'flex', 
+        alignItems: 'center', 
+        justifyContent: 'center',
+        fontWeight: '500',
+        fontSize: '14px'
+      }
     },
     {
       headerName: 'Sub-Category',
@@ -286,7 +303,13 @@ export function AgGridKnowledgeTable({
       sortable: true,
       resizable: true,
       width: 140,
-      cellClass: 'text-center text-sm'
+      editable: true,
+      cellStyle: { 
+        display: 'flex', 
+        alignItems: 'center', 
+        justifyContent: 'center',
+        fontSize: '14px'
+      }
     },
     {
       headerName: 'Tags',
@@ -316,7 +339,14 @@ export function AgGridKnowledgeTable({
       sortable: true,
       resizable: true,
       width: 120,
-      cellClass: 'text-center font-medium text-sm'
+      editable: true,
+      cellStyle: { 
+        display: 'flex', 
+        alignItems: 'center', 
+        justifyContent: 'center',
+        fontWeight: '500',
+        fontSize: '14px'
+      }
     },
     {
       headerName: 'Date Added',
