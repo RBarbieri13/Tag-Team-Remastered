@@ -1,6 +1,6 @@
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useState } from 'react';
 import { AgGridReact } from 'ag-grid-react';
-import { ColDef, ValueFormatterParams, GridOptions, GridReadyEvent, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
+import { ColDef, ValueFormatterParams, GridOptions, GridReadyEvent, ModuleRegistry, AllCommunityModule, GridApi, CellValueChangedEvent } from 'ag-grid-community';
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -13,30 +13,50 @@ interface AgGridKnowledgeTableProps {
   onToggleFavorite: (id: number, favorite: boolean) => void;
   onEdit: (item: KnowledgeItem) => void;
   onDelete: (id: number) => void;
+  onUpdateField?: (id: number, field: string, value: any) => void;
   isLoading?: boolean;
 }
 
-// Custom cell renderer for favorite star
+// Generate consistent colors for tags
+const getTagColor = (tag: string): { background: string; text: string } => {
+  let hash = 0;
+  for (let i = 0; i < tag.length; i++) {
+    hash = tag.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  
+  const hue = Math.abs(hash) % 360;
+  const saturation = 65 + (Math.abs(hash) % 20); // 65-85%
+  const lightness = 85 + (Math.abs(hash) % 10); // 85-95%
+  
+  return {
+    background: `hsl(${hue}, ${saturation}%, ${lightness}%)`,
+    text: `hsl(${hue}, ${saturation}%, 25%)` // Much darker for contrast
+  };
+};
+
+// Custom cell renderer for favorite star - ENHANCED
 const FavoriteCellRenderer = (props: any) => {
   const { data, context } = props;
   const isFavorite = data.favorite;
   
   return (
-    <button
-      onClick={() => context.onToggleFavorite(data.id, !isFavorite)}
-      className={`p-1 rounded transition-colors ${
-        isFavorite 
-          ? 'text-yellow-500 hover:text-yellow-600' 
-          : 'text-gray-400 hover:text-yellow-500'
-      }`}
-      title={isFavorite ? "Remove from favorites" : "Add to favorites"}
-    >
-      {isFavorite ? (
-        <StarIconSolid className="w-4 h-4" />
-      ) : (
-        <StarIcon className="w-4 h-4" />
-      )}
-    </button>
+    <div className="flex items-center justify-center h-full">
+      <button
+        onClick={() => context.onToggleFavorite(data.id, !isFavorite)}
+        className={`p-2 rounded-full transition-all duration-200 transform hover:scale-110 ${
+          isFavorite 
+            ? 'text-yellow-500 hover:text-yellow-600 bg-yellow-50 hover:bg-yellow-100' 
+            : 'text-gray-400 hover:text-yellow-500 hover:bg-yellow-50'
+        }`}
+        title={isFavorite ? "Remove from favorites" : "Add to favorites"}
+      >
+        {isFavorite ? (
+          <StarIconSolid className="w-6 h-6" />
+        ) : (
+          <StarIcon className="w-6 h-6" />
+        )}
+      </button>
+    </div>
   );
 };
 
@@ -67,26 +87,41 @@ const NameUrlCellRenderer = (props: any) => {
   );
 };
 
-// Custom cell renderer for tags
+// Custom cell renderer for tags - ENHANCED with color-coding
 const TagsCellRenderer = (props: any) => {
   const { value } = props;
   
   if (!value || value.length === 0) {
-    return <span className="text-gray-400 text-xs">No tags</span>;
+    return (
+      <div className="flex items-center justify-center h-full">
+        <span className="text-gray-400 text-xs italic">No tags</span>
+      </div>
+    );
   }
   
   return (
-    <div className="flex flex-wrap gap-1 py-1">
-      {value.slice(0, 4).map((tag: string, index: number) => (
-        <span 
-          key={index}
-          className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800"
-        >
-          {tag}
+    <div className="flex flex-wrap gap-1.5 py-2 items-center">
+      {value.slice(0, 5).map((tag: string, index: number) => {
+        const colors = getTagColor(tag);
+        return (
+          <span 
+            key={index}
+            className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border shadow-sm transition-all hover:shadow-md"
+            style={{
+              backgroundColor: colors.background,
+              color: colors.text,
+              borderColor: colors.text + '20' // Add transparency to border
+            }}
+            title={tag}
+          >
+            {tag}
+          </span>
+        );
+      })}
+      {value.length > 5 && (
+        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 border">
+          +{value.length - 5} more
         </span>
-      ))}
-      {value.length > 4 && (
-        <span className="text-xs text-gray-500">+{value.length - 4} more</span>
       )}
     </div>
   );
@@ -116,25 +151,25 @@ const StatusCellRenderer = (props: any) => {
   );
 };
 
-// Custom cell renderer for actions
+// Custom cell renderer for actions - ENHANCED
 const ActionsCellRenderer = (props: any) => {
   const { data, context } = props;
   
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center justify-center gap-2 h-full">
       <button
         onClick={() => context.onEdit(data)}
-        className="p-1 text-gray-400 hover:text-blue-600 transition-colors rounded"
+        className="p-2 text-gray-400 hover:text-blue-600 transition-all duration-200 rounded-lg hover:bg-blue-50 transform hover:scale-110"
         title="Edit item"
       >
-        <PencilIcon className="w-4 h-4" />
+        <PencilIcon className="w-5 h-5" />
       </button>
       <button
         onClick={() => context.onDelete(data.id)}
-        className="p-1 text-gray-400 hover:text-red-600 transition-colors rounded"
+        className="p-2 text-gray-400 hover:text-red-600 transition-all duration-200 rounded-lg hover:bg-red-50 transform hover:scale-110"
         title="Delete item"
       >
-        <TrashIcon className="w-4 h-4" />
+        <TrashIcon className="w-5 h-5" />
       </button>
     </div>
   );
@@ -145,15 +180,26 @@ export function AgGridKnowledgeTable({
   onToggleFavorite, 
   onEdit, 
   onDelete, 
+  onUpdateField,
   isLoading 
 }: AgGridKnowledgeTableProps) {
+  
+  const [gridApi, setGridApi] = useState<GridApi | null>(null);
+  
+  // Handle cell value changes for in-grid editing
+  const handleCellValueChanged = useCallback((event: CellValueChangedEvent) => {
+    if (onUpdateField && event.newValue !== event.oldValue) {
+      onUpdateField(event.data.id, event.colDef.field!, event.newValue);
+    }
+  }, [onUpdateField]);
   
   // Grid context for passing callbacks to cell renderers
   const gridContext = useMemo(() => ({
     onToggleFavorite,
     onEdit,
-    onDelete
-  }), [onToggleFavorite, onEdit, onDelete]);
+    onDelete,
+    onUpdateField
+  }), [onToggleFavorite, onEdit, onDelete, onUpdateField]);
 
   // Column definitions
   const columnDefs = useMemo<ColDef<KnowledgeItem>[]>(() => [
@@ -289,22 +335,23 @@ export function AgGridKnowledgeTable({
 
   // Grid options
   const gridOptions = useMemo<GridOptions>(() => ({
+    theme: 'legacy', // Fix theming conflict
     pagination: true,
     paginationPageSize: 25,
     paginationPageSizeSelector: [10, 25, 50, 100],
-    rowHeight: 65,
+    rowHeight: 75,
     getRowHeight: (params) => {
       // Dynamic row height based on content
       const hasLongDescription = params.data?.description && params.data.description.length > 100;
       const hasManyTags = params.data?.tags && params.data.tags.length > 3;
-      return hasLongDescription || hasManyTags ? 85 : 65;
+      return hasLongDescription || hasManyTags ? 95 : 75;
     },
-    suppressRowClickSelection: true,
-    rowSelection: 'single',
+    rowSelection: { mode: 'singleRow', enableClickSelection: false },
     animateRows: true,
     enableCellTextSelection: true,
-    suppressCellFocus: true,
-  }), []);
+    suppressCellFocus: false,
+    onCellValueChanged: handleCellValueChanged,
+  }), [handleCellValueChanged]);
 
   // Handle grid ready
   const onGridReady = useCallback((params: GridReadyEvent) => {
