@@ -1,5 +1,20 @@
 import { Link, useLocation } from "wouter";
-import { Database, Youtube, Search, Network, Star } from "lucide-react";
+import { Star } from "lucide-react";
+import { 
+  HomeIcon, 
+  MagnifyingGlassIcon, 
+  VideoCameraIcon, 
+  ShareIcon,
+  SparklesIcon,
+  CubeIcon,
+  DocumentTextIcon
+} from "@heroicons/react/24/outline";
+import { 
+  HomeIcon as HomeIconSolid,
+  MagnifyingGlassIcon as MagnifyingGlassIconSolid,
+  VideoCameraIcon as VideoCameraIconSolid,
+  ShareIcon as ShareIconSolid
+} from "@heroicons/react/24/solid";
 
 interface Category {
   name: string;
@@ -16,23 +31,50 @@ export function Sidebar({ categories, onCategoryFilter, selectedCategory }: Side
   const [location] = useLocation();
 
   const navItems = [
-    { href: "/", label: "Knowledge Base", icon: Database },
-    { href: "/youtube", label: "YouTube Summarizer", icon: Youtube },
-    { href: "/search", label: "Semantic Search", icon: Search },
-    { href: "/knowledge-web", label: "Knowledge Web", icon: Network },
+    { 
+      href: "/", 
+      label: "Knowledge Base", 
+      icon: HomeIcon,
+      iconSolid: HomeIconSolid,
+      gradient: "from-indigo-500 to-purple-600"
+    },
+    { 
+      href: "/youtube", 
+      label: "YouTube Summarizer", 
+      icon: VideoCameraIcon,
+      iconSolid: VideoCameraIconSolid,
+      gradient: "from-red-500 to-pink-600"
+    },
+    { 
+      href: "/search", 
+      label: "Semantic Search", 
+      icon: MagnifyingGlassIcon,
+      iconSolid: MagnifyingGlassIconSolid,
+      gradient: "from-blue-500 to-cyan-600"
+    },
+    { 
+      href: "/knowledge-web", 
+      label: "Knowledge Web", 
+      icon: ShareIcon,
+      iconSolid: ShareIconSolid,
+      gradient: "from-green-500 to-emerald-600"
+    },
   ];
 
   return (
     <aside className="w-64 bg-white border-r border-slate-200 flex flex-col">
       {/* Logo Section */}
-      <div className="p-6 border-b border-slate-200">
+      <div className="p-6 border-b border-slate-200 bg-gradient-to-br from-white to-gray-50">
         <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center">
-            <Network className="text-white w-4 h-4" />
+          <div className="w-10 h-10 bg-gradient-to-br from-indigo-600 to-purple-700 rounded-xl flex items-center justify-center shadow-lg">
+            <CubeIcon className="text-white w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">TagTeam</h1>
-            <p className="text-sm text-slate-500">Knowledge Base</p>
+            <h1 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">TagTeam</h1>
+            <p className="text-sm text-slate-500 flex items-center gap-1">
+              <SparklesIcon className="w-3 h-3 text-indigo-500" />
+              Knowledge Hub
+            </p>
           </div>
         </div>
       </div>
@@ -42,18 +84,25 @@ export function Sidebar({ categories, onCategoryFilter, selectedCategory }: Side
         <ul className="space-y-2">
           {navItems.map((item) => {
             const Icon = item.icon;
+            const IconSolid = item.iconSolid;
             const isActive = location === item.href;
             
             return (
               <li key={item.href}>
                 <Link href={item.href}>
-                  <div className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+                  <div className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-200 cursor-pointer ${
                     isActive 
-                      ? "text-primary bg-primary/10" 
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                      ? `text-white bg-gradient-to-r ${item.gradient} shadow-lg transform scale-105` 
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 hover:shadow-md hover:scale-102"
                   }`}>
-                    <Icon className="mr-3 w-4 h-4" />
-                    {item.label}
+                    <div className={`p-1 rounded-lg mr-3 ${isActive ? 'bg-white/20' : 'bg-slate-100'}`}>
+                      {isActive ? (
+                        <IconSolid className="w-5 h-5" />
+                      ) : (
+                        <Icon className="w-5 h-5" />
+                      )}
+                    </div>
+                    <span className="font-medium">{item.label}</span>
                   </div>
                 </Link>
               </li>

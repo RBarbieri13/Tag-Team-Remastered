@@ -1,5 +1,17 @@
 import { useState, useMemo } from "react";
 import { Star, Edit, Delete, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
+import { 
+  StarIcon as StarOutline,
+  PencilIcon,
+  TrashIcon,
+  ArrowTopRightOnSquareIcon,
+  MagnifyingGlassIcon,
+  ChevronUpIcon,
+  ChevronDownIcon
+} from "@heroicons/react/24/outline";
+import { 
+  StarIcon as StarSolid 
+} from "@heroicons/react/24/solid";
 import { format } from "date-fns";
 import type { KnowledgeItem } from "@shared/schema";
 import { Button } from "@/components/ui/button";
@@ -132,31 +144,36 @@ export function EnhancedKnowledgeTable({
   return (
     <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
       {/* Table Controls */}
-      <div className="p-4 border-b border-gray-200 bg-gray-50">
+      <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-          <div className="flex-1 max-w-md">
+          <div className="flex-1 max-w-md relative">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <MagnifyingGlassIcon className="w-5 h-5 text-gray-400" />
+            </div>
             <Input
               placeholder="Search knowledge items..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full"
+              className="w-full pl-12 shadow-md border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-200"
             />
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">Show:</span>
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-gray-600 font-medium">Show:</span>
             <select
               value={itemsPerPage}
               onChange={(e) => setItemsPerPage(Number(e.target.value))}
-              className="border border-gray-300 rounded px-3 py-1 text-sm"
+              className="border border-gray-300 rounded-lg px-4 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-200"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>
               <option value={50}>50</option>
               <option value={100}>100</option>
             </select>
-            <span className="text-sm text-gray-600">
-              {filteredAndSortedItems.length} items
-            </span>
+            <div className="bg-white px-4 py-2 rounded-lg shadow-md border border-gray-200">
+              <span className="text-sm text-gray-600 font-medium">
+                {filteredAndSortedItems.length} items
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -235,12 +252,13 @@ export function EnhancedKnowledgeTable({
                     variant="ghost"
                     size="sm"
                     onClick={() => onToggleFavorite(item.id, !item.favorite)}
-                    className="p-1 h-8 w-8"
+                    className="p-2 h-9 w-9 hover:bg-yellow-50 hover:shadow-md transition-all duration-200 rounded-lg"
                   >
-                    <Star 
-                      size={16} 
-                      className={item.favorite ? "fill-yellow-400 text-yellow-400" : "text-gray-400"} 
-                    />
+                    {item.favorite ? (
+                      <StarSolid className="w-5 h-5 text-yellow-500" />
+                    ) : (
+                      <StarOutline className="w-5 h-5 text-gray-400 hover:text-yellow-500" />
+                    )}
                   </Button>
                 </TableCell>
                 <TableCell className="py-3">
@@ -248,16 +266,16 @@ export function EnhancedKnowledgeTable({
                     <div className="font-medium text-sm text-gray-900">
                       {item.name || "Untitled"}
                     </div>
-                    <div className="flex items-center gap-1 text-xs text-indigo-600">
+                    <div className="flex items-center gap-2 text-xs text-indigo-600">
                       <a 
                         href={item.url} 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="hover:underline truncate max-w-[250px]"
+                        className="hover:underline truncate max-w-[250px] flex items-center gap-1"
                       >
                         {item.url}
+                        <ArrowTopRightOnSquareIcon className="w-3 h-3" />
                       </a>
-                      <ExternalLink size={12} />
                     </div>
                     {item.description && (
                       <div className="text-xs text-gray-600 line-clamp-2 max-w-[300px]">
