@@ -224,6 +224,54 @@ export default function KnowledgeBase() {
     }
   };
 
+  // Drag and drop handlers
+  const handleDragOver = (event: DragOverEvent) => {
+    const { over } = event;
+    if (over && over.id && typeof over.id === 'string' && over.id.startsWith('category-')) {
+      const category = over.id.replace('category-', '');
+      setDragOverCategory(category);
+    } else {
+      setDragOverCategory(null);
+    }
+  };
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event;
+    setDragOverCategory(null);
+    
+    if (!over) return;
+    
+    // Handle row drag to category
+    if (over.id && typeof over.id === 'string' && over.id.startsWith('category-')) {
+      const newCategory = over.id.replace('category-', '');
+      const itemId = active.id as number;
+      
+      try {
+        await fetch(`/api/knowledge-items/${itemId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category: newCategory })
+        });
+        queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items'] });
+        
+        toast({
+          title: "Category Updated",
+          description: `Item moved to ${newCategory} category successfully.`,
+        });
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to update item category.",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
+  const handleFiltersChange = (filters: any[]) => {
+    setDragFilters(filters);
+  };
+
   return (
     <div className="min-h-screen flex bg-slate-50">
       <Sidebar
