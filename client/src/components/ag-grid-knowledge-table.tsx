@@ -245,8 +245,18 @@ export function AgGridKnowledgeTable({
     onUpdateField
   }), [onToggleFavorite, onEdit, onDelete, onUpdateField]);
 
-  // Column definitions with proper formatting
+  // Column definitions with drag handle and proper formatting
   const columnDefs = useMemo<ColDef<KnowledgeItem>[]>(() => [
+    {
+      headerName: '↕',
+      width: 40,
+      pinned: 'left',
+      rowDrag: true,
+      suppressHeaderMenuButton: true,
+      sortable: false,
+      resizable: false,
+      cellClass: 'flex items-center justify-center cursor-grab'
+    },
     {
       headerName: 'Rating',
       field: 'rating',

@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
+import { useDroppable } from '@dnd-kit/core';
 import { Star } from "lucide-react";
 import { 
   HomeIcon, 

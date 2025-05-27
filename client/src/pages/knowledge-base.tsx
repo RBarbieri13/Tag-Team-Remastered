@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Search, Plus, Star } from "lucide-react";
 import { SparklesIcon, ChartBarIcon, BookOpenIcon, CubeIcon, BoltIcon, RocketLaunchIcon } from "@heroicons/react/24/outline";
 import { PlusIcon, MagnifyingGlassIcon } from "@heroicons/react/24/solid";
+import { DndContext, DragEndEvent, DragOverEvent } from '@dnd-kit/core';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -11,6 +12,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Sidebar } from "@/components/sidebar";
 import { AgGridKnowledgeTable } from "@/components/ag-grid-knowledge-table";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
+import { DragDropFilters } from "@/components/drag-drop-filters";
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
 import type { KnowledgeItem } from "@shared/schema";
 
@@ -33,6 +35,8 @@ export default function KnowledgeBase() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [dragFilters, setDragFilters] = useState<any[]>([]);
+  const [dragOverCategory, setDragOverCategory] = useState<string | null>(null);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
