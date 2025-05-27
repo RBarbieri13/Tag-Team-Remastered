@@ -1,0 +1,53 @@
+Phase 1: YouTube Summarizer Implementation (Referencing app_guide.txt for logic, Project Export.md for tech stack integration)
+Backend Development (Node.js/Express, TypeScript):
+New Service (youtubeService.ts):
+Implement functions to fetch YouTube video transcripts (e.g., using a library like youtube-transcript or by calling the YouTube Data API v3 if preferred for more metadata – requires API key setup as per app_guide.txt).
+Implement a function to summarize transcripts and extract keywords using the OpenAI API (openaiService.ts can be leveraged). Adapt the LLM prompting strategies from app_guide.txt (originally for Python) to fit the Node.js/TypeScript context for YouTube content.
+API Endpoints (in routes.ts):
+POST /api/youtube/summarize: Accepts an array of YouTube URLs.
+This endpoint should process each URL asynchronously (e.g., using Promises, async/await).
+For each video: fetch transcript, summarize, extract keywords.
+Crucial Integration with Knowledge Base:
+Store the summary and keywords. Consider if a new PostgreSQL table youtube_summaries linked to knowledge_items is needed, or if YouTube summaries can be a KnowledgeItem with a specific category (e.g., "YouTube Video"). The app_guide.txt likely has guidance here; adapt it to the Drizzle ORM schema.
+Generate a vector embedding for the YouTube summary (title + summary + keywords) using vectorService.ts and add it to the existing ChromaDB collection. This makes YouTube content discoverable via semantic search and part of the Knowledge Web.
+Send real-time updates via existing WebSockets about the processing status of each video.
+Database Schema Update (Drizzle ORM):
+If a new table for YouTube summaries is decided, define it using Drizzle ORM syntax, similar to the knowledgeItems table. Ensure appropriate relations if linking to knowledge_items.
+Update storage.ts or relevant data access layers.
+Frontend Development (React/TypeScript):
+New Page/Component (youtube-summarizer.tsx or integrate into existing knowledge-base.tsx):
+Create a UI section for users to input multiple YouTube URLs.
+Implement logic to call the new /api/youtube/summarize backend endpoint.
+Display real-time processing status received via WebSockets.
+Display the resulting summaries and keywords for each video.
+Ensure these new YouTube summary "knowledge items" appear correctly in the enhanced-knowledge-table.tsx when the "All Categories" or a "YouTube Videos" filter is active.
+Phase 2: Knowledge Web Visualization - Initial Steps (Referencing app_guide.txt for concept)
+Backend Preparation (Node.js/Express):
+New API Endpoint (in routes.ts):
+GET /api/knowledge-web/data: This endpoint will need to prepare data suitable for a graph visualization library.
+Nodes: All knowledge_items (including YouTube summaries).
+Edges (Links): Determine how to define relationships. Initial ideas:
+Semantic Similarity: For a selected node, find its N most similar items from ChromaDB (via vectorService.ts). These become linked nodes.
+Shared Tags/Categories: Items sharing significant tags or the same sub-category could be linked.
+The endpoint should return data in a format consumable by a frontend graph library (e.g., { nodes: [...], links: [...] }).
+Frontend Development (React/TypeScript):
+New Page/Component (knowledge-web.tsx):
+Select and install a suitable React graph visualization library (e.g., react-force-graph, vis-network, cytoscape.js with a React wrapper).
+Fetch data from /api/knowledge-web/data.
+Render the initial graph.
+Implement basic interactivity (e.g., clicking a node shows its details or highlights connections).
+Phase 3: Addressing Technical Debt & Enhancements (Referencing Project Export.md)
+TypeScript Warnings: Identify and fix any reported TypeScript warnings.
+Error Handling: Review critical backend services and API endpoints; implement more comprehensive try/catch blocks and return standardized error responses to the frontend. Frontend should gracefully handle these errors.
+Unit/Integration Tests (Low Priority for Agent, but Good for User to Note): While the Agent might not write extensive tests, acknowledge this as an area for future manual improvement. The Agent could be asked to write a simple unit test for a specific utility function if well-defined.
+Data Table Refinements (Building on existing "Enhanced Data Table"):
+The Project Export.md mentions "Advanced Search: Real-time filtering across all fields" and "Pagination: Configurable items per page." Verify these are fully implemented and robust in enhanced-knowledge-table.tsx.
+Adjustable Column Widths & Row Heights: While the UI screenshot looks good, Project Export.md doesn't explicitly state if columns/rows are user-adjustable. If not, and if this is still desired (as per the user's previous request with MUI X DataGrid example), implement this. Many advanced table libraries offer this. If you're using a custom table, this will require more manual implementation.
+Agent's Output:
+Acknowledge the advanced state of the project based on Project Export.md.
+Outline the plan to tackle YouTube Summarizer integration first.
+Provide specific code changes/additions for youtubeService.ts, new API endpoints in routes.ts, and any Drizzle ORM schema modifications.
+Describe the frontend components needed for the YouTube summarizer.
+Subsequently, outline the initial steps for the Knowledge Web data endpoint and frontend component.
+Address one or two high-priority technical debt items (e.g., a specific TypeScript warning, or enhancing error handling in a key API endpoint).
+Clearly state any new dependencies to be installed.

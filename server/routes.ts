@@ -4,6 +4,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { processKnowledgeItem, searchKnowledgeItems, getKnowledgeItemStats, getCategories } from "./services/knowledgeService";
 import { semanticSearch, initializeVectorDatabase, getVectorDatabaseStatus } from "./services/vectorService";
+import { processYouTubeVideo, processBatchYouTubeVideos } from "./services/youtubeService";
 import { addKnowledgeItemRequestSchema, searchKnowledgeRequestSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -194,6 +195,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error getting vector status:", error);
       res.status(500).json({ error: "Failed to get vector database status" });
+    }
+  });
+
+  // YouTube Summarizer API Routes
+  
+  // Process single YouTube video
+  app.post("/api/youtube/process", async (req, res) => {
+    try {
+      const { url } = req.body;
+      
+      if (!url || typeof url !== 'string') {
+        return res.status(400).json({ error: "YouTube URL is required" });
+      }
+
+      const item = await processYouTubeVideo(url);
+      
+      // Broadcast update to connected clients
+      broadcastToClients({
+        type: 'youtube_processing_started',
+        data: item
+      });
+
+      res.status(201).json(item);
+    } catch (error) {
+      console.error("Error processing YouTube video:", error);
+      res.status(500).json({ error: "Failed to process YouTube video" });
+    }
+  });
+
+  // Process multiple YouTube videos
+  app.post("/api/youtube/batch", async (req, res) => {
+    try {
+      const { urls } = req.body;
+      
+      if (!urls || !Array.isArray(urls) || urls.length === 0) {
+        return res.status(400).json({ error: "Array of YouTube URLs is required" });
+      }
+
+      if (urls.length > 10) {
+        return res.status(400).json({ error: "Maximum 10 URLs allowed per batch" });
+      }
+
+      const items = await processBatchYouTubeVideos(urls);
+      
+      // Broadcast batch processing started
+      broadcastToClients({
+        type: 'youtube_batch_started',
+        data: { count: items.length, items }
+      });
+
+      res.status(201).json(items);
+    } catch (error) {
+      console.error("Error processing YouTube batch:", error);
+      res.status(500).json({ error: "Failed to process YouTube videos" });
     }
   });
 
