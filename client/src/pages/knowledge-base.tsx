@@ -9,10 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Sidebar } from "@/components/sidebar";
-import { AdvancedKnowledgeTable } from "@/components/advanced-knowledge-table";
+import { EnhancedSidebar } from "@/components/enhanced-sidebar";
+import { EnhancedKnowledgeGrid } from "@/components/enhanced-knowledge-grid";
+import { AdvancedToolbar } from "@/components/advanced-toolbar";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
-import { DragDropFilters } from "@/components/drag-drop-filters";
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
 import type { KnowledgeItem } from "@shared/schema";
 
@@ -35,8 +35,13 @@ export default function KnowledgeBase() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
-  const [dragFilters, setDragFilters] = useState<any[]>([]);
-  const [dragOverCategory, setDragOverCategory] = useState<string | null>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [selectedItems, setSelectedItems] = useState<number[]>([]);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [visibleColumns, setVisibleColumns] = useState<string[]>([
+    'name', 'category', 'url', 'tags', 'rating', 'dateAdded', 'status'
+  ]);
+  const [activeFilters, setActiveFilters] = useState<any[]>([]);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -224,60 +229,63 @@ export default function KnowledgeBase() {
     }
   };
 
-  // Drag and drop handlers
-  const handleDragOver = (event: DragOverEvent) => {
-    const { over } = event;
-    if (over && over.id && typeof over.id === 'string' && over.id.startsWith('category-')) {
-      const category = over.id.replace('category-', '');
-      setDragOverCategory(category);
-    } else {
-      setDragOverCategory(null);
-    }
-  };
 
-  const handleDragEnd = async (event: DragEndEvent) => {
-    const { active, over } = event;
-    setDragOverCategory(null);
-    
-    if (!over) return;
-    
-    // Handle row drag to category
-    if (over.id && typeof over.id === 'string' && over.id.startsWith('category-')) {
-      const newCategory = over.id.replace('category-', '');
-      const itemId = active.id as number;
-      
-      try {
-        await fetch(`/api/knowledge-items/${itemId}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ category: newCategory })
-        });
-        queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items'] });
-        
-        toast({
-          title: "Category Updated",
-          description: `Item moved to ${newCategory} category successfully.`,
-        });
-      } catch (error) {
-        toast({
-          title: "Error",
-          description: "Failed to update item category.",
-          variant: "destructive",
-        });
+
+  // Enhanced handlers for new functionality
+  const handleBulkAction = async (action: string, items: number[]) => {
+    try {
+      switch (action) {
+        case 'favorite':
+          // Bulk favorite logic
+          for (const id of items) {
+            await toggleFavoriteMutation.mutateAsync({ id, favorite: true });
+          }
+          toast({ title: "Success", description: `${items.length} items added to favorites` });
+          break;
+        case 'delete':
+          if (confirm(`Delete ${items.length} selected items?`)) {
+            for (const id of items) {
+              await deleteKnowledgeItemMutation.mutateAsync(id);
+            }
+            toast({ title: "Success", description: `${items.length} items deleted` });
+          }
+          break;
+        case 'clear':
+          setSelectedItems([]);
+          break;
       }
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to perform bulk action", variant: "destructive" });
     }
   };
 
-  const handleFiltersChange = (filters: any[]) => {
-    setDragFilters(filters);
+  const handleExport = (format: string) => {
+    toast({ title: "Export Started", description: `Exporting data as ${format.toUpperCase()}...` });
+    // Export logic will be handled by the grid component
+  };
+
+  const handleColumnToggle = (column: string) => {
+    setVisibleColumns(prev => 
+      prev.includes(column) 
+        ? prev.filter(c => c !== column)
+        : [...prev, column]
+    );
+  };
+
+  const handleQuickSearch = (query: string) => {
+    setSearchQuery(query);
   };
 
   return (
     <div className="min-h-screen flex bg-slate-50">
-      <Sidebar
+      <EnhancedSidebar
         categories={categories}
         onCategoryFilter={setSelectedCategory}
         selectedCategory={selectedCategory}
+        stats={stats}
+        onQuickSearch={handleQuickSearch}
+        isCollapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
       />
 
       <main className="flex-1 flex flex-col overflow-hidden">
@@ -373,14 +381,39 @@ export default function KnowledgeBase() {
           </div>
         </header>
 
-        {/* Knowledge Base Table */}
-        <div className="flex-1 overflow-auto p-6">
-          <AdvancedKnowledgeTable
+        {/* Advanced Toolbar */}
+        <AdvancedToolbar
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          selectedItems={selectedItems}
+          totalItems={filteredItems.length}
+          onBulkAction={handleBulkAction}
+          onExport={handleExport}
+          onAddNew={() => setIsAddModalOpen(true)}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          availableColumns={['name', 'category', 'subCategory', 'description', 'url', 'company', 'tags', 'rating', 'dateAdded', 'status']}
+          visibleColumns={visibleColumns}
+          onColumnToggle={handleColumnToggle}
+          filters={activeFilters}
+          onFilterChange={setActiveFilters}
+        />
+
+        {/* Enhanced Knowledge Grid */}
+        <div className="flex-1 overflow-hidden">
+          <EnhancedKnowledgeGrid
             items={filteredItems}
             onToggleFavorite={handleToggleFavorite}
             onEdit={handleEditItem}
             onDelete={handleDeleteItem}
+            onBulkAction={handleBulkAction}
+            onExport={handleExport}
+            selectedItems={selectedItems}
+            onSelectionChange={setSelectedItems}
             isLoading={isLoadingItems}
+            enableGrouping={true}
+            enableFiltering={true}
+            enableColumnReordering={true}
           />
         </div>
       </main>
