@@ -64,7 +64,7 @@ const getCompanyLogo = (url: string, company: string) => {
   }
 };
 
-// Professional Name Cell Renderer with Real Logos
+// Professional Name Cell Renderer with Real Logos and Clickable Links
 const NameCellRenderer = (params: ICellRendererParams) => {
   const { data, node } = params;
   
@@ -94,9 +94,15 @@ const NameCellRenderer = (params: ICellRendererParams) => {
         </Avatar>
       )}
       <div className="flex-1 min-w-0">
-        <div className="font-medium text-gray-900 truncate text-sm">
+        <a 
+          href={data.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-blue-600 hover:text-blue-800 hover:underline truncate text-sm block"
+          onClick={(e) => e.stopPropagation()}
+        >
           {data.name || 'Untitled Knowledge Item'}
-        </div>
+        </a>
       </div>
     </div>
   );
@@ -220,6 +226,23 @@ const TagsCellRenderer = (params: ICellRendererParams) => {
           +{tags.length - 3}
         </Badge>
       )}
+    </div>
+  );
+};
+
+// AI-Generated Description Cell Renderer
+const DescriptionCellRenderer = (params: ICellRendererParams) => {
+  const { data, node } = params;
+  
+  if (node.group) return null;
+  
+  const description = data.description || 'AI analysis pending...';
+  
+  return (
+    <div className="flex items-center h-full py-1 px-1">
+      <span className="text-sm text-gray-700 truncate" title={description}>
+        {description}
+      </span>
     </div>
   );
 };
@@ -397,6 +420,14 @@ export function AdvancedKnowledgeTable({
       field: 'subCategory',
       width: 140,
       cellClass: 'text-sm text-gray-700',
+      suppressHeaderMenuButton: true,
+      resizable: true
+    },
+    {
+      headerName: 'Description',
+      field: 'description',
+      width: 250,
+      cellRenderer: DescriptionCellRenderer,
       suppressHeaderMenuButton: true,
       resizable: true
     },
