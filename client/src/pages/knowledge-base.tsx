@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Sidebar } from "@/components/sidebar";
-import { AgGridKnowledgeTable } from "@/components/ag-grid-knowledge-table";
+import { AdvancedKnowledgeTable } from "@/components/advanced-knowledge-table";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { DragDropFilters } from "@/components/drag-drop-filters";
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
@@ -375,7 +375,7 @@ export default function KnowledgeBase() {
 
         {/* Knowledge Base Table */}
         <div className="flex-1 overflow-auto p-6">
-          <AgGridKnowledgeTable
+          <AdvancedKnowledgeTable
             items={filteredItems}
             onToggleFavorite={handleToggleFavorite}
             onEdit={handleEditItem}

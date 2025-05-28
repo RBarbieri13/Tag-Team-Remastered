@@ -1,0 +1,423 @@
+import { useMemo, useCallback, useState } from 'react';
+import { AgGridReact } from 'ag-grid-react';
+import { ColDef, GridOptions, GridReadyEvent, ModuleRegistry, AllCommunityModule, GridApi, ICellRendererParams } from 'ag-grid-community';
+
+// Register AG Grid modules
+ModuleRegistry.registerModules([AllCommunityModule]);
+
+import 'ag-grid-community/styles/ag-grid.css';
+import 'ag-grid-community/styles/ag-theme-quartz.css';
+import { StarIcon, PencilIcon, TrashIcon, ArrowTopRightOnSquareIcon, ChevronRightIcon, ChevronDownIcon, FolderIcon, DocumentTextIcon, BuildingOfficeIcon, TagIcon } from '@heroicons/react/24/outline';
+import { StarIcon as StarIconSolid, FolderIcon as FolderIconSolid } from '@heroicons/react/24/solid';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import type { KnowledgeItem } from '@shared/schema';
+
+interface AdvancedKnowledgeTableProps {
+  items: KnowledgeItem[];
+  onToggleFavorite: (id: number, favorite: boolean) => void;
+  onEdit: (item: KnowledgeItem) => void;
+  onDelete: (id: number) => void;
+  onUpdateField?: (id: number, field: string, value: any) => void;
+  isLoading?: boolean;
+}
+
+// Enhanced HR-style Group Cell Renderer
+const GroupCellRenderer = (params: ICellRendererParams) => {
+  const { node, data } = params;
+  const isExpanded = node.expanded;
+  
+  return (
+    <div className="flex items-center gap-3 h-full py-2 px-2">
+      <button
+        onClick={() => node.setExpanded(!isExpanded)}
+        className="text-gray-600 hover:text-gray-800 transition-colors p-1 rounded hover:bg-gray-100"
+      >
+        {isExpanded ? (
+          <ChevronDownIcon className="w-4 h-4" />
+        ) : (
+          <ChevronRightIcon className="w-4 h-4" />
+        )}
+      </button>
+      <div className="flex items-center gap-2">
+        <FolderIconSolid className="w-5 h-5 text-blue-500" />
+        <span className="font-semibold text-gray-900 text-sm">{data.category}</span>
+      </div>
+      <Badge variant="outline" className="ml-auto text-xs bg-blue-50 text-blue-700 border-blue-200">
+        {node.allChildrenCount || 0} items
+      </Badge>
+    </div>
+  );
+};
+
+// Professional Employee-style Cell Renderer
+const EmployeeCellRenderer = (params: ICellRendererParams) => {
+  const { data, node } = params;
+  
+  if (node.group) return <GroupCellRenderer {...params} />;
+  
+  const initials = data.name ? data.name.substring(0, 2).toUpperCase() : 'KI';
+  let domain = '';
+  try {
+    domain = data.url ? new URL(data.url).hostname.replace('www.', '') : '';
+  } catch {
+    domain = data.company || 'Unknown';
+  }
+  
+  return (
+    <div className="flex items-center gap-3 h-full py-2 px-2">
+      <Avatar className="w-9 h-9 flex-shrink-0">
+        <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-xs font-semibold">
+          {initials}
+        </AvatarFallback>
+      </Avatar>
+      <div className="flex-1 min-w-0">
+        <div className="font-medium text-gray-900 truncate text-sm">
+          {data.name || 'Untitled Knowledge Item'}
+        </div>
+        <div className="text-xs text-gray-500 truncate">
+          {data.subCategory || data.category || 'General'}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Department/Category Cell Renderer
+const DepartmentCellRenderer = (params: ICellRendererParams) => {
+  const { data, node } = params;
+  
+  if (node.group) return null;
+  
+  return (
+    <div className="flex items-center gap-2 h-full py-2">
+      <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+      <span className="text-sm text-gray-700">{data.category}</span>
+    </div>
+  );
+};
+
+// Employment Type / Status Cell Renderer
+const StatusCellRenderer = (params: ICellRendererParams) => {
+  const { data, node } = params;
+  
+  if (node.group) return null;
+  
+  const status = data.status || 'pending';
+  const statusConfig: Record<string, { color: string; label: string }> = {
+    'active': { color: 'bg-green-100 text-green-800 border-green-200', label: 'Active' },
+    'pending': { color: 'bg-yellow-100 text-yellow-800 border-yellow-200', label: 'Pending' },
+    'archived': { color: 'bg-gray-100 text-gray-800 border-gray-200', label: 'Archived' }
+  };
+  
+  const config = statusConfig[status] || statusConfig.pending;
+  
+  return (
+    <div className="flex items-center justify-center h-full">
+      <Badge className={`${config.color} text-xs font-medium px-2 py-1`}>
+        {config.label}
+      </Badge>
+    </div>
+  );
+};
+
+// Location/Company Cell Renderer
+const LocationCellRenderer = (params: ICellRendererParams) => {
+  const { data, node } = params;
+  
+  if (node.group) return null;
+  
+  let domain = '';
+  try {
+    domain = data.url ? new URL(data.url).hostname.replace('www.', '') : '';
+  } catch {
+    domain = data.company || '';
+  }
+  
+  return (
+    <div className="flex items-center gap-2 h-full py-2">
+      <BuildingOfficeIcon className="w-4 h-4 text-gray-500" />
+      <span className="text-sm text-gray-700 truncate">{domain}</span>
+    </div>
+  );
+};
+
+// Date Cell Renderer
+const DateCellRenderer = (params: ICellRendererParams) => {
+  const { data, node } = params;
+  
+  if (node.group) return null;
+  
+  const date = new Date(data.dateAdded);
+  const formattedDate = date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  });
+  
+  return (
+    <div className="flex items-center h-full py-2">
+      <span className="text-sm text-gray-700">{formattedDate}</span>
+    </div>
+  );
+};
+
+// Rating Cell Renderer
+const RatingCellRenderer = (params: ICellRendererParams) => {
+  const { data, node } = params;
+  
+  if (node.group) return null;
+  
+  const rating = data.rating || 0;
+  
+  return (
+    <div className="flex items-center gap-1 h-full py-2">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <button
+          key={star}
+          onClick={() => params.context?.onUpdateField?.(data.id, 'rating', star)}
+          className="text-yellow-400 hover:text-yellow-500 transition-colors"
+        >
+          {star <= rating ? (
+            <StarIconSolid className="w-4 h-4" />
+          ) : (
+            <StarIcon className="w-4 h-4" />
+          )}
+        </button>
+      ))}
+    </div>
+  );
+};
+
+// Actions Cell Renderer
+const ActionsCellRenderer = (params: ICellRendererParams) => {
+  const { data, node } = params;
+  
+  if (node.group) return null;
+  
+  return (
+    <div className="flex items-center gap-1 h-full py-2">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => window.open(data.url, '_blank')}
+        className="h-8 w-8 p-0 text-gray-500 hover:text-blue-500"
+        title="Open link"
+      >
+        <ArrowTopRightOnSquareIcon className="w-4 h-4" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => params.context?.onEdit?.(data)}
+        className="h-8 w-8 p-0 text-gray-500 hover:text-green-500"
+        title="Edit"
+      >
+        <PencilIcon className="w-4 h-4" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => params.context?.onDelete?.(data.id)}
+        className="h-8 w-8 p-0 text-gray-500 hover:text-red-500"
+        title="Delete"
+      >
+        <TrashIcon className="w-4 h-4" />
+      </Button>
+    </div>
+  );
+};
+
+export function AdvancedKnowledgeTable({ 
+  items, 
+  onToggleFavorite, 
+  onEdit, 
+  onDelete, 
+  onUpdateField,
+  isLoading 
+}: AdvancedKnowledgeTableProps) {
+  const [gridApi, setGridApi] = useState<GridApi | null>(null);
+
+  // Transform data into hierarchical structure
+  const hierarchicalData = useMemo(() => {
+    const groupedData = items.reduce((acc, item) => {
+      const category = item.category || 'Uncategorized';
+      if (!acc[category]) {
+        acc[category] = [];
+      }
+      acc[category].push(item);
+      return acc;
+    }, {} as Record<string, KnowledgeItem[]>);
+
+    const result: any[] = [];
+    Object.entries(groupedData).forEach(([category, categoryItems]) => {
+      result.push({
+        category,
+        _isGroup: true,
+        children: categoryItems
+      });
+    });
+
+    return result;
+  }, [items]);
+
+  // Context for cell renderers
+  const gridContext = useMemo(() => ({
+    onToggleFavorite,
+    onEdit,
+    onDelete,
+    onUpdateField
+  }), [onToggleFavorite, onEdit, onDelete, onUpdateField]);
+
+  // Column definitions matching the HR demo structure
+  const columnDefs = useMemo<ColDef[]>(() => [
+    {
+      headerName: 'EMPLOYEE',
+      field: 'name',
+      width: 280,
+      pinned: 'left',
+      cellRenderer: EmployeeCellRenderer,
+      showRowGroup: true,
+      cellClass: 'ag-cell-wrap-text',
+      autoHeight: false,
+      suppressHeaderMenuButton: true,
+      resizable: true
+    },
+    {
+      headerName: 'ID',
+      field: 'id',
+      width: 80,
+      cellClass: 'text-center text-sm text-gray-600',
+      suppressHeaderMenuButton: true,
+      hide: true
+    },
+    {
+      headerName: 'DEPARTMENT',
+      field: 'category',
+      width: 140,
+      cellRenderer: DepartmentCellRenderer,
+      suppressHeaderMenuButton: true,
+      resizable: true
+    },
+    {
+      headerName: 'EMPLOYMENT TYPE',
+      field: 'status',
+      width: 150,
+      cellRenderer: StatusCellRenderer,
+      suppressHeaderMenuButton: true,
+      resizable: true
+    },
+    {
+      headerName: 'LOCATION',
+      field: 'company',
+      width: 140,
+      cellRenderer: LocationCellRenderer,
+      suppressHeaderMenuButton: true,
+      resizable: true
+    },
+    {
+      headerName: 'JOIN DATE',
+      field: 'dateAdded',
+      width: 120,
+      cellRenderer: DateCellRenderer,
+      suppressHeaderMenuButton: true,
+      resizable: true
+    },
+    {
+      headerName: 'RATING',
+      field: 'rating',
+      width: 120,
+      cellRenderer: RatingCellRenderer,
+      suppressHeaderMenuButton: true,
+      resizable: true
+    },
+    {
+      headerName: 'PAYMENT METHOD',
+      field: 'processingStatus',
+      width: 140,
+      cellClass: 'text-center text-sm',
+      suppressHeaderMenuButton: true,
+      hide: true
+    },
+    {
+      headerName: 'STATUS',
+      field: 'status',
+      width: 100,
+      cellRenderer: StatusCellRenderer,
+      suppressHeaderMenuButton: true,
+      hide: true
+    },
+    {
+      headerName: 'CONTACT',
+      field: 'actions',
+      width: 120,
+      cellRenderer: ActionsCellRenderer,
+      pinned: 'right',
+      suppressHeaderMenuButton: true,
+      sortable: false,
+      filter: false,
+      resizable: false
+    }
+  ], []);
+
+  const gridOptions = useMemo<GridOptions>(() => ({
+    columnDefs,
+    rowData: hierarchicalData,
+    context: gridContext,
+    animateRows: true,
+    enableCellTextSelection: true,
+    groupDefaultExpanded: 1,
+    getDataPath: (data: any) => data._isGroup ? [data.category] : [data.category, data.id],
+    treeData: true,
+    autoGroupColumnDef: {
+      headerName: 'CATEGORY',
+      minWidth: 200,
+      cellRenderer: 'agGroupCellRenderer',
+      cellRendererParams: {
+        suppressCount: true,
+        innerRenderer: GroupCellRenderer
+      }
+    },
+    defaultColDef: {
+      sortable: true,
+      filter: true,
+      resizable: true,
+      cellClass: 'flex items-center',
+      autoHeight: false
+    },
+    rowHeight: 56,
+    headerHeight: 48,
+    suppressRowClickSelection: true,
+    rowSelection: 'multiple',
+    suppressCellFocus: true,
+    className: 'ag-theme-quartz'
+  }), [columnDefs, hierarchicalData, gridContext]);
+
+  const onGridReady = useCallback((params: GridReadyEvent) => {
+    setGridApi(params.api);
+    params.api.sizeColumnsToFit();
+  }, []);
+
+  return (
+    <div className="w-full h-full">
+      <div 
+        className="ag-theme-quartz" 
+        style={{ 
+          height: '600px', 
+          width: '100%',
+          '--ag-header-background-color': '#1a1a2e',
+          '--ag-header-foreground-color': '#ffffff',
+          '--ag-border-color': '#e5e7eb',
+          '--ag-row-hover-color': '#f8fafc'
+        } as any}
+      >
+        <AgGridReact
+          {...gridOptions}
+          onGridReady={onGridReady}
+          loading={isLoading}
+        />
+      </div>
+    </div>
+  );
+}

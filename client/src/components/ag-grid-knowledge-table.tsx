@@ -40,8 +40,11 @@ const tagTeamTheme = themeQuartz
     wrapperBorder: true,
     wrapperBorderRadius: 4
   });
-import { StarIcon, PencilIcon, TrashIcon, ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
-import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
+import { StarIcon, PencilIcon, TrashIcon, ArrowTopRightOnSquareIcon, ChevronRightIcon, ChevronDownIcon, FolderIcon, DocumentTextIcon, BuildingOfficeIcon, TagIcon } from '@heroicons/react/24/outline';
+import { StarIcon as StarIconSolid, FolderIcon as FolderIconSolid } from '@heroicons/react/24/solid';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { KnowledgeItem } from '@shared/schema';
 
 interface AgGridKnowledgeTableProps {
@@ -104,16 +107,6 @@ const StarRatingCellRenderer = (props: any) => {
   );
 };
 
-// Custom cell renderer for name and URL
-const NameUrlCellRenderer = (props: any) => {
-  const { data } = props;
-  
-  return (
-    <div className="py-1">
-      <div className="font-semibold text-gray-900 text-sm leading-tight">
-        {data.name || 'Untitled'}
-      </div>
-      <div className="flex items-center gap-1 mt-1">
         <a 
           href={data.url} 
           target="_blank" 
