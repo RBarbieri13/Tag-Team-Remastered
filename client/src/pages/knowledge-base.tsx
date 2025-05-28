@@ -12,6 +12,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { EnhancedSidebar } from "@/components/enhanced-sidebar";
 import { EnhancedKnowledgeGrid } from "@/components/enhanced-knowledge-grid";
 import { AdvancedToolbar } from "@/components/advanced-toolbar";
+import { AnalyticsDashboard } from "@/components/analytics-dashboard";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
 import type { KnowledgeItem } from "@shared/schema";
@@ -42,6 +43,7 @@ export default function KnowledgeBase() {
     'name', 'category', 'url', 'tags', 'rating', 'dateAdded', 'status'
   ]);
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
+  const [currentView, setCurrentView] = useState<'grid' | 'analytics'>('grid');
   
   const { toast } = useToast();
   const queryClient = useQueryClient();

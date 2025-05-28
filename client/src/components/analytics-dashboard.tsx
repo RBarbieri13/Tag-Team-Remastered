@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { 
   ChartBarIcon, 
-  TrendingUpIcon, 
+  ArrowTrendingUpIcon, 
   CalendarIcon, 
   TagIcon,
   StarIcon,
@@ -73,10 +73,10 @@ export function AnalyticsDashboard({ items, stats }: AnalyticsDashboardProps) {
       recentItems,
       recentItemsCount,
       topCategories: Object.entries(categoryStats)
-        .sort(([,a], [,b]) => b - a)
+        .sort(([,a], [,b]) => (b as number) - (a as number))
         .slice(0, 5),
       topTags: Object.entries(tagStats)
-        .sort(([,a], [,b]) => b - a)
+        .sort(([,a], [,b]) => (b as number) - (a as number))
         .slice(0, 8),
       averageRating: items.reduce((sum, item) => sum + (item.rating || 0), 0) / items.length
     };
@@ -168,12 +168,12 @@ export function AnalyticsDashboard({ items, stats }: AnalyticsDashboardProps) {
           </CardHeader>
           <CardContent className="space-y-4">
             {analytics.topCategories.map(([category, count]) => {
-              const percentage = (count / stats.total) * 100;
+              const percentage = ((count as number) / stats.total) * 100;
               return (
                 <div key={category} className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="font-medium">{category}</span>
-                    <span className="text-gray-500">{count} items</span>
+                    <span className="text-gray-500">{count as number} items</span>
                   </div>
                   <Progress value={percentage} className="h-2" />
                 </div>
@@ -196,7 +196,7 @@ export function AnalyticsDashboard({ items, stats }: AnalyticsDashboardProps) {
                 <Badge key={tag} variant="secondary" className="flex items-center gap-1">
                   {tag}
                   <span className="text-xs bg-gray-200 text-gray-700 px-1 rounded">
-                    {count}
+                    {String(count)}
                   </span>
                 </Badge>
               ))}
