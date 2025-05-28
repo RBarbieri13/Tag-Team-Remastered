@@ -51,33 +51,51 @@ const GroupCellRenderer = (params: ICellRendererParams) => {
   );
 };
 
-// Professional Employee-style Cell Renderer
-const EmployeeCellRenderer = (params: ICellRendererParams) => {
+// Company Logo Renderer (gets actual favicons/logos)
+const getCompanyLogo = (url: string, company: string) => {
+  if (!url) return null;
+  
+  try {
+    const domain = new URL(url).hostname;
+    // Use Google's favicon service for real logos
+    return `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
+  } catch {
+    return null;
+  }
+};
+
+// Professional Name Cell Renderer with Real Logos
+const NameCellRenderer = (params: ICellRendererParams) => {
   const { data, node } = params;
   
   if (node.group) return <GroupCellRenderer {...params} />;
   
+  const logoUrl = getCompanyLogo(data.url, data.company);
   const initials = data.name ? data.name.substring(0, 2).toUpperCase() : 'KI';
-  let domain = '';
-  try {
-    domain = data.url ? new URL(data.url).hostname.replace('www.', '') : '';
-  } catch {
-    domain = data.company || 'Unknown';
-  }
   
   return (
-    <div className="flex items-center gap-3 h-full py-2 px-2">
-      <Avatar className="w-9 h-9 flex-shrink-0">
-        <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-xs font-semibold">
-          {initials}
-        </AvatarFallback>
-      </Avatar>
+    <div className="flex items-center gap-2 h-full py-1 px-2">
+      {logoUrl ? (
+        <img 
+          src={logoUrl} 
+          alt={data.company || 'Logo'} 
+          className="w-5 h-5 rounded flex-shrink-0"
+          onError={(e) => {
+            // Fallback to initials if logo fails to load
+            const target = e.currentTarget as HTMLImageElement;
+            target.style.display = 'none';
+          }}
+        />
+      ) : (
+        <Avatar className="w-5 h-5 flex-shrink-0">
+          <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-xs font-semibold">
+            {initials}
+          </AvatarFallback>
+        </Avatar>
+      )}
       <div className="flex-1 min-w-0">
         <div className="font-medium text-gray-900 truncate text-sm">
           {data.name || 'Untitled Knowledge Item'}
-        </div>
-        <div className="text-xs text-gray-500 truncate">
-          {data.subCategory || data.category || 'General'}
         </div>
       </div>
     </div>
@@ -122,7 +140,7 @@ const StatusCellRenderer = (params: ICellRendererParams) => {
   );
 };
 
-// URL Cell Renderer
+// URL Cell Renderer with Big Clickable Icon
 const URLCellRenderer = (params: ICellRendererParams) => {
   const { data, node } = params;
   
@@ -131,13 +149,22 @@ const URLCellRenderer = (params: ICellRendererParams) => {
   const displayUrl = data.url ? data.url.replace(/^https?:\/\//, '').replace(/^www\./, '') : '';
   
   return (
-    <div className="flex items-center gap-2 h-full py-2">
-      <ArrowTopRightOnSquareIcon className="w-3 h-3 text-gray-400" />
+    <div className="flex items-center gap-2 h-full py-1">
       <a 
         href={data.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-sm text-blue-600 hover:text-blue-800 hover:underline truncate"
+        className="text-blue-600 hover:text-blue-800 transition-colors p-1 rounded hover:bg-blue-50"
+        onClick={(e) => e.stopPropagation()}
+        title="Open link"
+      >
+        <ArrowTopRightOnSquareIcon className="w-5 h-5" />
+      </a>
+      <a 
+        href={data.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-sm text-blue-600 hover:text-blue-800 hover:underline truncate flex-1"
         onClick={(e) => e.stopPropagation()}
       >
         {displayUrl}
@@ -345,40 +372,54 @@ export function AdvancedKnowledgeTable({
     onUpdateField
   }), [onToggleFavorite, onEdit, onDelete, onUpdateField]);
 
-  // Column definitions matching your original knowledge base structure with performance demo styling
+  // Column definitions matching the performance demo layout exactly
   const columnDefs = useMemo<ColDef[]>(() => [
     {
       headerName: 'Name',
       field: 'name',
-      width: 280,
+      width: 200,
       pinned: 'left',
-      cellRenderer: EmployeeCellRenderer,
-      showRowGroup: true,
+      cellRenderer: NameCellRenderer,
       cellClass: 'ag-cell-wrap-text',
-      autoHeight: false,
       suppressHeaderMenuButton: true,
       resizable: true
     },
     {
       headerName: 'Category',
       field: 'category',
-      width: 140,
+      width: 120,
       cellRenderer: DepartmentCellRenderer,
+      suppressHeaderMenuButton: true,
+      resizable: true
+    },
+    {
+      headerName: 'Sub Category',
+      field: 'subCategory',
+      width: 140,
+      cellClass: 'text-sm text-gray-700',
       suppressHeaderMenuButton: true,
       resizable: true
     },
     {
       headerName: 'URL',
       field: 'url',
-      width: 200,
+      width: 180,
       cellRenderer: URLCellRenderer,
+      suppressHeaderMenuButton: true,
+      resizable: true
+    },
+    {
+      headerName: 'Company',
+      field: 'company',
+      width: 120,
+      cellClass: 'text-sm text-gray-700',
       suppressHeaderMenuButton: true,
       resizable: true
     },
     {
       headerName: 'Tags',
       field: 'tags',
-      width: 180,
+      width: 160,
       cellRenderer: TagsCellRenderer,
       suppressHeaderMenuButton: true,
       resizable: true
@@ -386,7 +427,7 @@ export function AdvancedKnowledgeTable({
     {
       headerName: 'Rating',
       field: 'rating',
-      width: 120,
+      width: 100,
       cellRenderer: RatingCellRenderer,
       suppressHeaderMenuButton: true,
       resizable: true
@@ -394,7 +435,7 @@ export function AdvancedKnowledgeTable({
     {
       headerName: 'Date Added',
       field: 'dateAdded',
-      width: 130,
+      width: 110,
       cellRenderer: DateCellRenderer,
       suppressHeaderMenuButton: true,
       resizable: true
@@ -402,23 +443,15 @@ export function AdvancedKnowledgeTable({
     {
       headerName: 'Status',
       field: 'status',
-      width: 110,
+      width: 90,
       cellRenderer: StatusCellRenderer,
-      suppressHeaderMenuButton: true,
-      resizable: true
-    },
-    {
-      headerName: 'Company',
-      field: 'company',
-      width: 140,
-      cellClass: 'text-center text-sm text-gray-600',
       suppressHeaderMenuButton: true,
       resizable: true
     },
     {
       headerName: 'Actions',
       field: 'actions',
-      width: 120,
+      width: 100,
       cellRenderer: ActionsCellRenderer,
       pinned: 'right',
       suppressHeaderMenuButton: true,
@@ -453,8 +486,8 @@ export function AdvancedKnowledgeTable({
       cellClass: 'flex items-center',
       autoHeight: false
     },
-    rowHeight: 56,
-    headerHeight: 48,
+    rowHeight: 32,
+    headerHeight: 40,
     suppressRowClickSelection: true,
     rowSelection: 'multiple',
     suppressCellFocus: true,
