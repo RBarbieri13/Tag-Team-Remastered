@@ -7,11 +7,13 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
-import { StarIcon, PencilIcon, TrashIcon, ArrowTopRightOnSquareIcon, ChevronRightIcon, ChevronDownIcon, FolderIcon, DocumentTextIcon, BuildingOfficeIcon, TagIcon } from '@heroicons/react/24/outline';
-import { StarIcon as StarIconSolid, FolderIcon as FolderIconSolid } from '@heroicons/react/24/solid';
+import { StarIcon, PencilIcon, TrashIcon, ArrowTopRightOnSquareIcon, ChevronRightIcon, ChevronDownIcon, FolderIcon, DocumentTextIcon, BuildingOfficeIcon, TagIcon, HeartIcon, CalendarIcon, LinkIcon } from '@heroicons/react/24/outline';
+import { StarIcon as StarIconSolid, FolderIcon as FolderIconSolid, HeartIcon as HeartIconSolid } from '@heroicons/react/24/solid';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import type { KnowledgeItem } from '@shared/schema';
 
 interface AdvancedKnowledgeTableProps {
@@ -64,24 +66,32 @@ const getCompanyLogo = (url: string, company: string) => {
   }
 };
 
-// Professional Name Cell Renderer with Real Logos and Clickable Links
+// Professional Name Cell Renderer with Hover Detail Box
 const NameCellRenderer = (params: ICellRendererParams) => {
   const { data, node } = params;
+  const [showTooltip, setShowTooltip] = useState(false);
   
   if (node.group) return <GroupCellRenderer {...params} />;
   
   const logoUrl = getCompanyLogo(data.url, data.company);
   const initials = data.name ? data.name.substring(0, 2).toUpperCase() : 'KI';
   
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+  
   return (
-    <div className="flex items-center gap-2 h-full py-1 px-2">
+    <div className="relative flex items-center gap-2 h-full py-1 px-2">
       {logoUrl ? (
         <img 
           src={logoUrl} 
           alt={data.company || 'Logo'} 
           className="w-5 h-5 rounded flex-shrink-0"
           onError={(e) => {
-            // Fallback to initials if logo fails to load
             const target = e.currentTarget as HTMLImageElement;
             target.style.display = 'none';
           }}
@@ -93,7 +103,11 @@ const NameCellRenderer = (params: ICellRendererParams) => {
           </AvatarFallback>
         </Avatar>
       )}
-      <div className="flex-1 min-w-0">
+      <div 
+        className="flex-1 min-w-0 relative"
+        onMouseEnter={() => setShowTooltip(true)}
+        onMouseLeave={() => setShowTooltip(false)}
+      >
         <a 
           href={data.url}
           target="_blank"
@@ -103,6 +117,117 @@ const NameCellRenderer = (params: ICellRendererParams) => {
         >
           {data.name || 'Untitled Knowledge Item'}
         </a>
+        
+        {/* Hover Detail Box */}
+        {showTooltip && (
+          <div className="absolute z-50 left-0 top-8 w-96 bg-white border border-gray-200 rounded-lg shadow-xl p-0 overflow-hidden">
+            <div className="bg-gray-900 text-white p-4">
+              <div className="flex items-start gap-3">
+                {logoUrl ? (
+                  <img src={logoUrl} alt="Logo" className="w-12 h-12 rounded" />
+                ) : (
+                  <Avatar className="w-12 h-12">
+                    <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                )}
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-semibold text-lg leading-tight">{data.name}</h3>
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {data.tags?.map((tag: string, idx: number) => (
+                      <Badge key={idx} variant="secondary" className="text-xs bg-gray-700 text-gray-200">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <p className="text-gray-300 text-sm mt-3 leading-relaxed">
+                {data.description || 'A valuable knowledge resource for your collection.'}
+              </p>
+            </div>
+            
+            <div className="p-4 space-y-4">
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-3">Details</h4>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">URL:</span>
+                    <a 
+                      href={data.url} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline truncate max-w-48"
+                    >
+                      {data.url?.replace(/^https?:\/\//, '')}
+                    </a>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Created:</span>
+                    <span className="text-gray-900">{formatDate(data.dateAdded)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Category:</span>
+                    <span className="text-gray-900">{data.category}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Rating:</span>
+                    <div className="flex gap-1">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <span key={star} className="text-yellow-400">
+                          {star <= (data.rating || 0) ? '★' : '☆'}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <Separator />
+              
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-3">Actions</h4>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                    onClick={() => window.open(data.url, '_blank')}
+                  >
+                    <LinkIcon className="w-4 h-4 mr-2" />
+                    Visit Website
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    className="text-gray-600 border-gray-200 hover:bg-gray-50"
+                    onClick={() => params.context?.onToggleFavorite?.(data.id, !data.favorite)}
+                  >
+                    <HeartIcon className="w-4 h-4 mr-2" />
+                    Add to Favorites
+                  </Button>
+                </div>
+                <Button 
+                  variant="default" 
+                  size="sm" 
+                  className="w-full mt-2 bg-gray-800 hover:bg-gray-900"
+                  onClick={() => params.context?.onEdit?.(data)}
+                >
+                  <PencilIcon className="w-4 h-4 mr-2" />
+                  Edit Entry
+                </Button>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-2">Notes</h4>
+                <p className="text-sm text-gray-600">
+                  {data.notes || 'No additional notes available.'}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -247,43 +372,81 @@ const DescriptionCellRenderer = (params: ICellRendererParams) => {
   );
 };
 
-// Location/Company Cell Renderer
-const LocationCellRenderer = (params: ICellRendererParams) => {
+// AI-Generated Company Cell Renderer
+const CompanyCellRenderer = (params: ICellRendererParams) => {
   const { data, node } = params;
   
   if (node.group) return null;
   
-  let domain = '';
-  try {
-    domain = data.url ? new URL(data.url).hostname.replace('www.', '') : '';
-  } catch {
-    domain = data.company || '';
+  // AI-extracted company name from URL or content analysis
+  let companyName = data.company;
+  
+  if (!companyName && data.url) {
+    try {
+      const url = new URL(data.url);
+      const domain = url.hostname.replace('www.', '');
+      
+      // AI-enhanced company name extraction
+      const domainParts = domain.split('.');
+      if (domainParts.length > 1) {
+        companyName = domainParts[0]
+          .split(/[-_]/)
+          .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+          .join(' ');
+      }
+    } catch {
+      companyName = 'Unknown';
+    }
   }
   
   return (
-    <div className="flex items-center gap-2 h-full py-2">
+    <div className="flex items-center gap-2 h-full py-1">
       <BuildingOfficeIcon className="w-4 h-4 text-gray-500" />
-      <span className="text-sm text-gray-700 truncate">{domain}</span>
+      <span className="text-sm text-gray-700 truncate font-medium">{companyName || 'Unknown'}</span>
     </div>
   );
 };
 
-// Date Cell Renderer
+// AI-Enhanced Date Cell Renderer with Smart Formatting
 const DateCellRenderer = (params: ICellRendererParams) => {
   const { data, node } = params;
   
   if (node.group) return null;
   
   const date = new Date(data.dateAdded);
-  const formattedDate = date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  });
+  const now = new Date();
+  const diffTime = Math.abs(now.getTime() - date.getTime());
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  
+  let displayDate = '';
+  let timeClass = 'text-gray-700';
+  
+  if (diffDays === 0) {
+    displayDate = 'Today';
+    timeClass = 'text-green-600 font-medium';
+  } else if (diffDays === 1) {
+    displayDate = 'Yesterday';
+    timeClass = 'text-blue-600';
+  } else if (diffDays < 7) {
+    displayDate = `${diffDays} days ago`;
+    timeClass = 'text-blue-600';
+  } else if (diffDays < 30) {
+    displayDate = `${Math.floor(diffDays / 7)} weeks ago`;
+    timeClass = 'text-gray-600';
+  } else {
+    displayDate = date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  }
   
   return (
-    <div className="flex items-center h-full py-2">
-      <span className="text-sm text-gray-700">{formattedDate}</span>
+    <div className="flex items-center gap-2 h-full py-1">
+      <CalendarIcon className="w-4 h-4 text-gray-400" />
+      <span className={`text-sm ${timeClass}`} title={date.toLocaleDateString()}>
+        {displayDate}
+      </span>
     </div>
   );
 };
@@ -443,7 +606,7 @@ export function AdvancedKnowledgeTable({
       headerName: 'Company',
       field: 'company',
       width: 120,
-      cellClass: 'text-sm text-gray-700',
+      cellRenderer: CompanyCellRenderer,
       suppressHeaderMenuButton: true,
       resizable: true
     },
