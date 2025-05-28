@@ -122,6 +122,81 @@ const StatusCellRenderer = (params: ICellRendererParams) => {
   );
 };
 
+// URL Cell Renderer
+const URLCellRenderer = (params: ICellRendererParams) => {
+  const { data, node } = params;
+  
+  if (node.group) return null;
+  
+  const displayUrl = data.url ? data.url.replace(/^https?:\/\//, '').replace(/^www\./, '') : '';
+  
+  return (
+    <div className="flex items-center gap-2 h-full py-2">
+      <ArrowTopRightOnSquareIcon className="w-3 h-3 text-gray-400" />
+      <a 
+        href={data.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-sm text-blue-600 hover:text-blue-800 hover:underline truncate"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {displayUrl}
+      </a>
+    </div>
+  );
+};
+
+// Tags Cell Renderer
+const TagsCellRenderer = (params: ICellRendererParams) => {
+  const { data, node } = params;
+  
+  if (node.group) return null;
+  
+  const tags = data.tags || [];
+  
+  // Generate consistent colors for tags
+  const getTagColor = (tag: string): { background: string; text: string } => {
+    let hash = 0;
+    for (let i = 0; i < tag.length; i++) {
+      hash = tag.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    
+    const hue = Math.abs(hash) % 360;
+    const saturation = 65 + (Math.abs(hash) % 20);
+    const lightness = 85 + (Math.abs(hash) % 10);
+    
+    return {
+      background: `hsl(${hue}, ${saturation}%, ${lightness}%)`,
+      text: `hsl(${hue}, ${saturation}%, 25%)`
+    };
+  };
+  
+  return (
+    <div className="flex items-center gap-1 h-full py-1 overflow-hidden">
+      {tags.slice(0, 3).map((tag: string, index: number) => {
+        const colors = getTagColor(tag);
+        return (
+          <Badge 
+            key={index}
+            className="text-xs px-2 py-0.5 border-0"
+            style={{ 
+              backgroundColor: colors.background, 
+              color: colors.text 
+            }}
+          >
+            {tag}
+          </Badge>
+        );
+      })}
+      {tags.length > 3 && (
+        <Badge variant="outline" className="text-xs">
+          +{tags.length - 3}
+        </Badge>
+      )}
+    </div>
+  );
+};
+
 // Location/Company Cell Renderer
 const LocationCellRenderer = (params: ICellRendererParams) => {
   const { data, node } = params;
@@ -270,10 +345,10 @@ export function AdvancedKnowledgeTable({
     onUpdateField
   }), [onToggleFavorite, onEdit, onDelete, onUpdateField]);
 
-  // Column definitions matching the HR demo structure
+  // Column definitions matching your original knowledge base structure with performance demo styling
   const columnDefs = useMemo<ColDef[]>(() => [
     {
-      headerName: 'EMPLOYEE',
+      headerName: 'Name',
       field: 'name',
       width: 280,
       pinned: 'left',
@@ -285,15 +360,7 @@ export function AdvancedKnowledgeTable({
       resizable: true
     },
     {
-      headerName: 'ID',
-      field: 'id',
-      width: 80,
-      cellClass: 'text-center text-sm text-gray-600',
-      suppressHeaderMenuButton: true,
-      hide: true
-    },
-    {
-      headerName: 'DEPARTMENT',
+      headerName: 'Category',
       field: 'category',
       width: 140,
       cellRenderer: DepartmentCellRenderer,
@@ -301,31 +368,23 @@ export function AdvancedKnowledgeTable({
       resizable: true
     },
     {
-      headerName: 'EMPLOYMENT TYPE',
-      field: 'status',
-      width: 150,
-      cellRenderer: StatusCellRenderer,
+      headerName: 'URL',
+      field: 'url',
+      width: 200,
+      cellRenderer: URLCellRenderer,
       suppressHeaderMenuButton: true,
       resizable: true
     },
     {
-      headerName: 'LOCATION',
-      field: 'company',
-      width: 140,
-      cellRenderer: LocationCellRenderer,
+      headerName: 'Tags',
+      field: 'tags',
+      width: 180,
+      cellRenderer: TagsCellRenderer,
       suppressHeaderMenuButton: true,
       resizable: true
     },
     {
-      headerName: 'JOIN DATE',
-      field: 'dateAdded',
-      width: 120,
-      cellRenderer: DateCellRenderer,
-      suppressHeaderMenuButton: true,
-      resizable: true
-    },
-    {
-      headerName: 'RATING',
+      headerName: 'Rating',
       field: 'rating',
       width: 120,
       cellRenderer: RatingCellRenderer,
@@ -333,23 +392,31 @@ export function AdvancedKnowledgeTable({
       resizable: true
     },
     {
-      headerName: 'PAYMENT METHOD',
-      field: 'processingStatus',
-      width: 140,
-      cellClass: 'text-center text-sm',
+      headerName: 'Date Added',
+      field: 'dateAdded',
+      width: 130,
+      cellRenderer: DateCellRenderer,
       suppressHeaderMenuButton: true,
-      hide: true
+      resizable: true
     },
     {
-      headerName: 'STATUS',
+      headerName: 'Status',
       field: 'status',
-      width: 100,
+      width: 110,
       cellRenderer: StatusCellRenderer,
       suppressHeaderMenuButton: true,
-      hide: true
+      resizable: true
     },
     {
-      headerName: 'CONTACT',
+      headerName: 'Company',
+      field: 'company',
+      width: 140,
+      cellClass: 'text-center text-sm text-gray-600',
+      suppressHeaderMenuButton: true,
+      resizable: true
+    },
+    {
+      headerName: 'Actions',
       field: 'actions',
       width: 120,
       cellRenderer: ActionsCellRenderer,
@@ -406,10 +473,16 @@ export function AdvancedKnowledgeTable({
         style={{ 
           height: '600px', 
           width: '100%',
-          '--ag-header-background-color': '#1a1a2e',
+          '--ag-header-background-color': '#1e293b',
           '--ag-header-foreground-color': '#ffffff',
-          '--ag-border-color': '#e5e7eb',
-          '--ag-row-hover-color': '#f8fafc'
+          '--ag-header-height': '48px',
+          '--ag-row-height': '52px',
+          '--ag-border-color': '#334155',
+          '--ag-row-hover-color': '#f1f5f9',
+          '--ag-selected-row-background-color': '#e2e8f0',
+          '--ag-odd-row-background-color': '#f8fafc',
+          '--ag-font-size': '14px',
+          '--ag-font-family': '"Inter", "system-ui", sans-serif'
         } as any}
       >
         <AgGridReact
