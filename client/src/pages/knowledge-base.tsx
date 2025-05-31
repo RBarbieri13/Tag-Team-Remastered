@@ -13,6 +13,7 @@ import { IntelligentSidebar } from "@/components/intelligent-sidebar";
 import { EnhancedKnowledgeGrid } from "@/components/enhanced-knowledge-grid";
 import { AdvancedToolbar } from "@/components/advanced-toolbar";
 import { AnalyticsDashboard } from "@/components/analytics-dashboard";
+import { TopNavigation } from "@/components/top-navigation";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
 import type { KnowledgeItem } from "@shared/schema";
@@ -290,129 +291,32 @@ export default function KnowledgeBase() {
   };
 
   return (
-    <div className="min-h-screen flex bg-slate-50">
-      <IntelligentSidebar
-        items={knowledgeItems || []}
-        onCategoryFilter={setSelectedCategory}
-        selectedCategory={selectedCategory}
-        onQuickSearch={handleQuickSearch}
+    <div className="min-h-screen flex flex-col bg-slate-50">
+      {/* Top Navigation */}
+      <TopNavigation
+        currentView={currentView}
+        onViewChange={setCurrentView}
         onAddNew={() => setIsAddModalOpen(true)}
-        isCollapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-        width={sidebarWidth}
-        onWidthChange={setSidebarWidth}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        totalItems={stats?.total || 0}
       />
 
-      <main className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <header className="bg-white border-b border-slate-200 px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-slate-900">Knowledge Base</h2>
-              <p className="text-sm text-slate-600 mt-1">
-                Manage and explore your interconnected knowledge network
-                {!isConnected && (
-                  <span className="text-yellow-600 ml-2">(Disconnected)</span>
-                )}
-              </p>
-            </div>
-            <div className="flex items-center space-x-4">
-              {/* Search Bar */}
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <MagnifyingGlassIcon className="w-5 h-5 text-slate-400" />
-                </div>
-                <Input
-                  type="text"
-                  placeholder="Search knowledge base..."
-                  className="pl-12 w-80 shadow-md border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-200"
-                  onChange={(e) => handleSearch(e.target.value)}
-                />
-              </div>
-
-              {/* Add Knowledge Item Button */}
-              <Button 
-                onClick={() => setIsAddModalOpen(true)}
-                className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 text-white font-semibold px-6 py-2.5"
-              >
-                <PlusIcon className="w-5 h-5 mr-2" />
-                Add Item
-              </Button>
-            </div>
-          </div>
-
-          {/* Filters & Stats */}
-          <div className="flex items-center justify-between mt-4">
-            <div className="flex items-center space-x-4">
-              {/* Status Filter */}
-              <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="All Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="Active">Active</SelectItem>
-                  <SelectItem value="Pending">Pending</SelectItem>
-                  <SelectItem value="Error">Error</SelectItem>
-                  <SelectItem value="Deprecated">Deprecated</SelectItem>
-                </SelectContent>
-              </Select>
-
-              {/* Category Filter */}
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="All Categories" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {categories.map((category) => (
-                    <SelectItem key={category.name} value={category.name}>
-                      {category.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              {/* Favorites Toggle */}
-              <Button
-                variant={showFavoritesOnly ? "default" : "outline"}
-                onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
-                className="flex items-center space-x-2"
-              >
-                <Star className={`w-4 h-4 ${showFavoritesOnly ? "fill-current" : ""}`} />
-                <span>Favorites Only</span>
-              </Button>
-            </div>
-
-            {/* Total Items Count Only */}
-            {stats && (
-              <div className="flex items-center">
-                <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-md border border-slate-200">
-                  <BookOpenIcon className="w-5 h-5 text-indigo-500" />
-                  <span className="text-sm text-slate-600">Total Items: <strong className="text-slate-900">{stats.total}</strong></span>
-                </div>
-              </div>
-            )}
-          </div>
-        </header>
-
-        {/* Advanced Toolbar */}
-        <AdvancedToolbar
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          selectedItems={selectedItems}
-          totalItems={filteredItems.length}
-          onBulkAction={handleBulkAction}
-          onExport={handleExport}
+      {/* Main Content Area */}
+      <div className="flex flex-1 overflow-hidden">
+        <IntelligentSidebar
+          items={knowledgeItems || []}
+          onCategoryFilter={setSelectedCategory}
+          selectedCategory={selectedCategory}
+          onQuickSearch={handleQuickSearch}
           onAddNew={() => setIsAddModalOpen(true)}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          availableColumns={['name', 'category', 'subCategory', 'description', 'url', 'company', 'tags', 'rating', 'dateAdded', 'status']}
-          visibleColumns={visibleColumns}
-          onColumnToggle={handleColumnToggle}
-          filters={activeFilters}
-          onFilterChange={setActiveFilters}
+          isCollapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+          width={sidebarWidth}
+          onWidthChange={setSidebarWidth}
         />
+
+        <main className="flex-1 flex flex-col overflow-hidden">
 
         {/* Enhanced Knowledge Grid */}
         <div className="flex-1 overflow-hidden">
@@ -430,8 +334,9 @@ export default function KnowledgeBase() {
             enableFiltering={true}
             enableColumnReordering={true}
           />
-        </div>
-      </main>
+          </div>
+        </main>
+      </div>
 
       {/* Add Knowledge Modal */}
       <AddKnowledgeModal
