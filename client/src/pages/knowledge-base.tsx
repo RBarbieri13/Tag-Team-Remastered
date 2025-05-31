@@ -55,6 +55,14 @@ export default function KnowledgeBase() {
     queryKey: ["/api/knowledge-items"],
   });
 
+  // Debug logging
+  useEffect(() => {
+    console.log('Knowledge items loaded:', knowledgeItems.length);
+    if (knowledgeItems.length > 0) {
+      console.log('First item:', knowledgeItems[0]);
+    }
+  }, [knowledgeItems]);
+
   // Fetch stats
   const { data: stats } = useQuery<Stats>({
     queryKey: ["/api/knowledge-items/stats"],
