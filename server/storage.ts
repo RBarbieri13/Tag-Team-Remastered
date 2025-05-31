@@ -1,4 +1,6 @@
-import { knowledgeItems, youtubeVideos, type KnowledgeItem, type InsertKnowledgeItem, type YoutubeVideo, type InsertYoutubeVideo, users, type User, type InsertUser } from "@shared/schema";
+import { users, type User, type InsertUser, knowledgeItems, type KnowledgeItem, type InsertKnowledgeItem, youtubeVideos, type YoutubeVideo, type InsertYoutubeVideo } from "@shared/schema";
+import { eq, ilike, or, desc } from "drizzle-orm";
+import { db } from "./db";
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
@@ -24,145 +26,125 @@ export interface IStorage {
   getAllYoutubeVideos(): Promise<YoutubeVideo[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private knowledgeItems: Map<number, KnowledgeItem>;
-  private youtubeVideos: Map<number, YoutubeVideo>;
-  private currentUserId: number;
-  private currentKnowledgeItemId: number;
-  private currentYoutubeVideoId: number;
-
-  constructor() {
-    this.users = new Map();
-    this.knowledgeItems = new Map();
-    this.youtubeVideos = new Map();
-    this.currentUserId = 1;
-    this.currentKnowledgeItemId = 1;
-    this.currentYoutubeVideoId = 1;
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.currentUserId++;
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
     return user;
   }
 
   async createKnowledgeItem(item: InsertKnowledgeItem): Promise<KnowledgeItem> {
-    const id = this.currentKnowledgeItemId++;
-    const knowledgeItem: KnowledgeItem = {
-      id,
-      url: item.url,
-      name: item.name || null,
-      category: item.category || null,
-      subCategory: item.subCategory || null,
-      dateAdded: new Date(),
-      tags: [],
-      description: item.description || null,
-      company: item.company || null,
-      status: item.status || "Active",
-      favorite: item.favorite || false,
-      embedding: null,
-      processingStatus: "pending",
-    };
-    this.knowledgeItems.set(id, knowledgeItem);
+    const [knowledgeItem] = await db
+      .insert(knowledgeItems)
+      .values(item)
+      .returning();
     return knowledgeItem;
   }
 
   async getKnowledgeItem(id: number): Promise<KnowledgeItem | undefined> {
-    return this.knowledgeItems.get(id);
+    const [item] = await db.select().from(knowledgeItems).where(eq(knowledgeItems.id, id));
+    return item || undefined;
   }
 
   async getKnowledgeItemByUrl(url: string): Promise<KnowledgeItem | undefined> {
-    return Array.from(this.knowledgeItems.values()).find(item => item.url === url);
+    const [item] = await db.select().from(knowledgeItems).where(eq(knowledgeItems.url, url));
+    return item || undefined;
   }
 
   async getAllKnowledgeItems(): Promise<KnowledgeItem[]> {
-    return Array.from(this.knowledgeItems.values())
-      .sort((a, b) => new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime());
+    return await db.select().from(knowledgeItems).orderBy(desc(knowledgeItems.dateAdded));
   }
 
   async updateKnowledgeItem(id: number, updates: Partial<InsertKnowledgeItem>): Promise<KnowledgeItem | undefined> {
-    const existing = this.knowledgeItems.get(id);
-    if (!existing) return undefined;
-
-    const updated: KnowledgeItem = { 
-      ...existing, 
-      ...updates,
-      tags: existing.tags
-    };
-    this.knowledgeItems.set(id, updated);
-    return updated;
+    const [updated] = await db
+      .update(knowledgeItems)
+      .set({
+        ...updates,
+        lastModified: new Date(),
+      })
+      .where(eq(knowledgeItems.id, id))
+      .returning();
+    return updated || undefined;
   }
 
   async deleteKnowledgeItem(id: number): Promise<boolean> {
-    return this.knowledgeItems.delete(id);
+    const result = await db.delete(knowledgeItems).where(eq(knowledgeItems.id, id));
+    return result.rowCount > 0;
   }
 
   async searchKnowledgeItems(query: string): Promise<KnowledgeItem[]> {
-    const searchQuery = query.toLowerCase();
-    return Array.from(this.knowledgeItems.values()).filter(item => 
-      item.name?.toLowerCase().includes(searchQuery) ||
-      item.description?.toLowerCase().includes(searchQuery) ||
-      item.category?.toLowerCase().includes(searchQuery) ||
-      item.company?.toLowerCase().includes(searchQuery) ||
-      item.tags?.some(tag => tag.toLowerCase().includes(searchQuery))
-    );
+    const searchTerm = `%${query}%`;
+    return await db
+      .select()
+      .from(knowledgeItems)
+      .where(
+        or(
+          ilike(knowledgeItems.name, searchTerm),
+          ilike(knowledgeItems.description, searchTerm),
+          ilike(knowledgeItems.company, searchTerm),
+          ilike(knowledgeItems.category, searchTerm)
+        )
+      )
+      .orderBy(desc(knowledgeItems.dateAdded));
   }
 
   async getKnowledgeItemsByCategory(category: string): Promise<KnowledgeItem[]> {
-    return Array.from(this.knowledgeItems.values()).filter(item => 
-      item.category?.toLowerCase() === category.toLowerCase()
-    );
+    return await db
+      .select()
+      .from(knowledgeItems)
+      .where(eq(knowledgeItems.category, category))
+      .orderBy(desc(knowledgeItems.dateAdded));
   }
 
   async getKnowledgeItemsByStatus(status: string): Promise<KnowledgeItem[]> {
-    return Array.from(this.knowledgeItems.values()).filter(item => 
-      item.status === status
-    );
+    return await db
+      .select()
+      .from(knowledgeItems)
+      .where(eq(knowledgeItems.status, status))
+      .orderBy(desc(knowledgeItems.dateAdded));
   }
 
   async getFavoriteKnowledgeItems(): Promise<KnowledgeItem[]> {
-    return Array.from(this.knowledgeItems.values()).filter(item => item.favorite);
+    return await db
+      .select()
+      .from(knowledgeItems)
+      .where(eq(knowledgeItems.favorite, true))
+      .orderBy(desc(knowledgeItems.dateAdded));
   }
 
   async createYoutubeVideo(video: InsertYoutubeVideo): Promise<YoutubeVideo> {
-    const id = this.currentYoutubeVideoId++;
-    const youtubeVideo: YoutubeVideo = {
-      id,
-      url: video.url,
-      title: video.title || null,
-      summary: video.summary || null,
-      keywords: [],
-      dateAdded: new Date(),
-      knowledgeItemId: video.knowledgeItemId || null,
-    };
-    this.youtubeVideos.set(id, youtubeVideo);
+    const [youtubeVideo] = await db
+      .insert(youtubeVideos)
+      .values(video)
+      .returning();
     return youtubeVideo;
   }
 
   async getYoutubeVideo(id: number): Promise<YoutubeVideo | undefined> {
-    return this.youtubeVideos.get(id);
+    const [video] = await db.select().from(youtubeVideos).where(eq(youtubeVideos.id, id));
+    return video || undefined;
   }
 
   async getYoutubeVideoByUrl(url: string): Promise<YoutubeVideo | undefined> {
-    return Array.from(this.youtubeVideos.values()).find(video => video.url === url);
+    const [video] = await db.select().from(youtubeVideos).where(eq(youtubeVideos.url, url));
+    return video || undefined;
   }
 
   async getAllYoutubeVideos(): Promise<YoutubeVideo[]> {
-    return Array.from(this.youtubeVideos.values())
-      .sort((a, b) => new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime());
+    return await db.select().from(youtubeVideos).orderBy(desc(youtubeVideos.dateAdded));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

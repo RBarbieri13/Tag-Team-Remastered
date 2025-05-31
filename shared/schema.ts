@@ -15,6 +15,7 @@ export const knowledgeItems = pgTable("knowledge_items", {
   category: text("category"),
   subCategory: text("sub_category"),
   dateAdded: timestamp("date_added").defaultNow().notNull(),
+  lastModified: timestamp("last_modified").defaultNow().notNull(),
   tags: jsonb("tags").$type<string[]>().default([]),
   description: text("description"),
   company: text("company"),
@@ -23,6 +24,8 @@ export const knowledgeItems = pgTable("knowledge_items", {
   rating: integer("rating").default(0).notNull(), // 5-star rating system
   embedding: jsonb("embedding").$type<number[]>(),
   processingStatus: text("processing_status").default("pending"),
+  importSource: text("import_source"), // Track import source (e.g., "bookmark_import")
+  originalAddDate: timestamp("original_add_date"), // Original bookmark date
 });
 
 export const youtubeVideos = pgTable("youtube_videos", {
