@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { 
   ChevronDownIcon, 
   ChevronRightIcon,
@@ -35,7 +35,32 @@ interface IntelligentSidebarProps {
   onAddNew: () => void;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
+  width?: number;
+  onWidthChange?: (width: number) => void;
 }
+
+// Color scheme for categories
+const getCategoryColor = (category: string): string => {
+  const colors = {
+    'Programming': '#3B82F6', // Blue
+    'AI Tools': '#8B5CF6', // Purple
+    'Articles': '#10B981', // Green
+    'News': '#F59E0B', // Orange
+    'Research': '#EF4444', // Red
+    'Documentation': '#06B6D4', // Cyan
+    'Tools': '#6366F1', // Indigo
+    'Learning': '#EC4899', // Pink
+    'Business': '#84CC16', // Lime
+    'Design': '#F97316', // Orange
+    'Marketing': '#14B8A6', // Teal
+    'Finance': '#8B5CF6', // Purple
+    'Health': '#22C55E', // Green
+    'Technology': '#3B82F6', // Blue
+    'Other': '#6B7280', // Gray
+    default: '#6B7280'
+  };
+  return colors[category as keyof typeof colors] || colors.default;
+};
 
 export function IntelligentSidebar({ 
   items, 
@@ -44,10 +69,14 @@ export function IntelligentSidebar({
   onQuickSearch,
   onAddNew,
   isCollapsed,
-  onToggleCollapse 
+  onToggleCollapse,
+  width = 320,
+  onWidthChange
 }: IntelligentSidebarProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set(["root"]));
+  const [isResizing, setIsResizing] = useState(false);
+  const sidebarRef = useRef<HTMLDivElement>(null);
 
   // Build intelligent category tree
   const categoryTree = useMemo(() => {
@@ -148,11 +177,47 @@ export function IntelligentSidebar({
     onQuickSearch(query);
   };
 
+  // Handle resize functionality
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (isCollapsed) return;
+    setIsResizing(true);
+    e.preventDefault();
+  };
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (!isResizing || isCollapsed) return;
+    
+    const newWidth = e.clientX;
+    const minWidth = 240;
+    const maxWidth = 600;
+    
+    if (newWidth >= minWidth && newWidth <= maxWidth) {
+      onWidthChange?.(newWidth);
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsResizing(false);
+  };
+
+  // Add event listeners for resize
+  useEffect(() => {
+    if (isResizing) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isResizing]);
+
   const renderCategoryNode = (node: CategoryNode, level: number = 0) => {
     const isExpanded = expandedNodes.has(node.path);
     const isSelected = selectedCategory === node.name || selectedCategory === node.path;
     const hasSubcategories = node.subcategories.length > 0;
     const paddingLeft = level * 16 + 12;
+    const categoryColor = getCategoryColor(node.name);
 
     return (
       <div key={node.path} className="select-none">
@@ -175,6 +240,12 @@ export function IntelligentSidebar({
           }}
         >
           <div className="flex items-center gap-2 flex-1 min-w-0">
+            {/* Color Indicator */}
+            <div 
+              className="w-3 h-3 rounded-full flex-shrink-0 shadow-sm"
+              style={{ backgroundColor: categoryColor }}
+            />
+            
             {/* Expand/Collapse Icon */}
             {hasSubcategories ? (
               <button
@@ -198,9 +269,9 @@ export function IntelligentSidebar({
             {/* Folder Icon */}
             {hasSubcategories ? (
               isExpanded ? (
-                <FolderOpenIcon className="w-4 h-4 flex-shrink-0 text-blue-500" />
+                <FolderOpenIcon className="w-4 h-4 flex-shrink-0" style={{ color: categoryColor }} />
               ) : (
-                <FolderIcon className="w-4 h-4 flex-shrink-0 text-gray-500" />
+                <FolderIcon className="w-4 h-4 flex-shrink-0" style={{ color: categoryColor }} />
               )
             ) : (
               <DocumentIcon className="w-4 h-4 flex-shrink-0 text-gray-400" />
@@ -269,10 +340,19 @@ export function IntelligentSidebar({
   };
 
   return (
-    <div className={`
-      bg-white border-r border-gray-200 flex flex-col h-full transition-all duration-300 ease-in-out
-      ${isCollapsed ? 'w-16' : 'w-80'}
-    `}>
+    <div 
+      ref={sidebarRef}
+      className={`
+        bg-white border-r border-gray-200 flex flex-col h-full transition-all duration-300 ease-in-out relative
+        ${isCollapsed ? 'w-16' : ''}
+        ${isResizing ? 'select-none' : ''}
+      `}
+      style={{ 
+        width: isCollapsed ? '64px' : `${width}px`,
+        minWidth: isCollapsed ? '64px' : '240px',
+        maxWidth: isCollapsed ? '64px' : '600px'
+      }}
+    >
       {/* Header */}
       <div className="p-4 border-b border-gray-200">
         <div className="flex items-center justify-between mb-3">
@@ -499,6 +579,22 @@ export function IntelligentSidebar({
           <span>{categoryTree.length} categories</span>
         </div>
       </div>
+
+      {/* Resize Handle */}
+      {!isCollapsed && (
+        <div
+          className={`
+            absolute top-0 right-0 w-1 h-full cursor-col-resize bg-transparent hover:bg-blue-300 
+            transition-colors duration-200 group
+            ${isResizing ? 'bg-blue-400' : ''}
+          `}
+          onMouseDown={handleMouseDown}
+        >
+          <div className="absolute right-0 top-1/2 transform -translate-y-1/2 w-3 h-8 bg-gray-300 rounded-l opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+            <div className="w-0.5 h-4 bg-gray-500 rounded"></div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
