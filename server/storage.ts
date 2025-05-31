@@ -70,10 +70,7 @@ export class DatabaseStorage implements IStorage {
   async updateKnowledgeItem(id: number, updates: Partial<InsertKnowledgeItem>): Promise<KnowledgeItem | undefined> {
     const [updated] = await db
       .update(knowledgeItems)
-      .set({
-        ...updates,
-        lastModified: new Date(),
-      })
+      .set(updates)
       .where(eq(knowledgeItems.id, id))
       .returning();
     return updated || undefined;
@@ -81,7 +78,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteKnowledgeItem(id: number): Promise<boolean> {
     const result = await db.delete(knowledgeItems).where(eq(knowledgeItems.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async searchKnowledgeItems(query: string): Promise<KnowledgeItem[]> {

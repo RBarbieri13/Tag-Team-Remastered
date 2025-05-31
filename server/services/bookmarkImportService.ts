@@ -28,7 +28,7 @@ export async function parseBookmarkHTML(htmlContent: string): Promise<BookmarkIt
   // Track current folder path for categorization
   let currentFolder = '';
   
-  function processNode(element: cheerio.Element, folderPath: string = '') {
+  function processNode(element: any, folderPath: string = '') {
     const $element = $(element);
     
     if ($element.is('h3')) {
@@ -101,12 +101,12 @@ function categorizeBookmark(bookmark: BookmarkItem): string {
   // Check URL patterns for categorization
   if (url.includes('github.com')) return 'Development';
   if (url.includes('youtube.com') || url.includes('youtu.be')) return 'Videos';
-  if (url.includes('colab.research.google.com') || tags.includes('AI') || tags.includes('OpenAI')) return 'AI Tools';
+  if (url.includes('colab.research.google.com') || (tags && (tags.includes('AI') || tags.includes('OpenAI')))) return 'AI Tools';
   if (url.includes('stackoverflow.com') || url.includes('developer.')) return 'Programming';
   if (url.includes('docs.') || url.includes('documentation')) return 'Documentation';
-  if (tags.includes('Travel') || tags.includes('Vacation')) return 'Travel';
-  if (tags.includes('law') || tags.includes('legal')) return 'Legal';
-  if (tags.includes('health') || url.includes('medical') || url.includes('health')) return 'Health';
+  if (tags && (tags.includes('Travel') || tags.includes('Vacation'))) return 'Travel';
+  if (tags && (tags.includes('law') || tags.includes('legal'))) return 'Legal';
+  if (tags && tags.includes('health') || url.includes('medical') || url.includes('health')) return 'Health';
   
   // Use folder as category if available
   if (folder && folder !== 'Unsorted') {

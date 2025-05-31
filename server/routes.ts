@@ -280,6 +280,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Bookmark Import API
+  app.post("/api/import/bookmarks", async (req, res) => {
+    try {
+      const { htmlContent } = req.body;
+      
+      if (!htmlContent || typeof htmlContent !== 'string') {
+        return res.status(400).json({ error: "HTML content is required" });
+      }
+
+      const { importBookmarks } = await import("./services/bookmarkImportService");
+      const stats = await importBookmarks(htmlContent);
+      
+      // Broadcast import completion to connected clients
+      broadcastToClients({
+        type: 'bookmarks_imported',
+        data: stats
+      });
+      
+      res.json({ 
+        success: true, 
+        stats
+      });
+    } catch (error) {
+      console.error("Bookmark import error:", error);
+      res.status(500).json({ 
+        error: "Failed to import bookmarks",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // ML-Powered Recommendations API Routes
   
   // Get personalized content recommendations
