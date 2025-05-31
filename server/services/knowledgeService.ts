@@ -67,13 +67,22 @@ export async function processKnowledgeItem(url: string, overrides: Partial<Inser
 
 async function processContentAsync(itemId: number, url: string, overrides: Partial<InsertKnowledgeItem>) {
   try {
+    console.log(`Starting content analysis for item ${itemId}, URL: ${url}`);
+    
     // Fetch and analyze content
+    console.log("Fetching web content...");
     const content = await fetchWebContent(url);
+    console.log(`Fetched ${content.length} characters of content`);
+    
+    console.log("Starting OpenAI analysis...");
     const analysis = await analyzeWebContent(url, content);
+    console.log("OpenAI analysis completed:", analysis);
 
     // Generate embedding for semantic search
+    console.log("Generating embedding...");
     const embeddingText = `${analysis.name} ${analysis.description} ${analysis.tags.join(' ')}`;
     const embedding = await generateEmbedding(embeddingText);
+    console.log("Embedding generated successfully");
 
     // Update item with analyzed content
     const updates: Partial<InsertKnowledgeItem> = {
@@ -86,6 +95,7 @@ async function processContentAsync(itemId: number, url: string, overrides: Parti
       status: "Active",
     };
 
+    console.log("Updating knowledge item with:", updates);
     await storage.updateKnowledgeItem(itemId, updates);
 
     // Store embedding separately (in a real implementation, this would go to vector DB)
@@ -95,6 +105,7 @@ async function processContentAsync(itemId: number, url: string, overrides: Parti
     console.log(`Successfully processed knowledge item ${itemId}`);
   } catch (error) {
     console.error(`Error processing content for item ${itemId}:`, error);
+    console.error("Full error details:", error.message, error.stack);
     
     // Update item with error status
     await storage.updateKnowledgeItem(itemId, {
