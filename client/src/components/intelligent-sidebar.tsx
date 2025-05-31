@@ -160,10 +160,10 @@ export function IntelligentSidebar({
         <div
           className={`
             flex items-center justify-between py-1.5 px-3 mx-2 rounded-md cursor-pointer 
-            transition-all duration-200 group
+            transition-all duration-300 ease-out group transform hover:scale-[1.02]
             ${isSelected 
-              ? 'bg-blue-100 border border-blue-200 text-blue-900 shadow-sm' 
-              : 'hover:bg-gray-50 text-gray-700 hover:text-gray-900'
+              ? 'bg-blue-100 border border-blue-200 text-blue-900 shadow-md scale-[1.01]' 
+              : 'hover:bg-gray-50 text-gray-700 hover:text-gray-900 hover:shadow-sm'
             }
           `}
           style={{ paddingLeft }}
@@ -182,13 +182,14 @@ export function IntelligentSidebar({
                   e.stopPropagation();
                   toggleNode(node.path);
                 }}
-                className="flex-shrink-0 p-0.5 rounded hover:bg-gray-200 transition-colors"
+                className="flex-shrink-0 p-0.5 rounded hover:bg-gray-200 transition-all duration-200"
               >
-                {isExpanded ? (
-                  <ChevronDownIcon className="w-3 h-3" />
-                ) : (
+                <div className={`
+                  transition-transform duration-300 ease-out
+                  ${isExpanded ? 'rotate-90' : 'rotate-0'}
+                `}>
                   <ChevronRightIcon className="w-3 h-3" />
-                )}
+                </div>
               </button>
             ) : (
               <div className="w-4 h-4 flex-shrink-0" />
@@ -222,9 +223,17 @@ export function IntelligentSidebar({
         </div>
 
         {/* Subcategories */}
-        {hasSubcategories && isExpanded && (
-          <div className="mt-1">
-            {node.subcategories.map(subNode => renderCategoryNode(subNode, level + 1))}
+        {hasSubcategories && (
+          <div className={`
+            overflow-hidden transition-all duration-300 ease-out
+            ${isExpanded 
+              ? 'max-h-96 opacity-100 mt-1' 
+              : 'max-h-0 opacity-0'
+            }
+          `}>
+            <div className="transform transition-transform duration-300 ease-out">
+              {node.subcategories.map(subNode => renderCategoryNode(subNode, level + 1))}
+            </div>
           </div>
         )}
 
@@ -259,83 +268,85 @@ export function IntelligentSidebar({
     );
   };
 
-  if (isCollapsed) {
-    return (
-      <div className="w-16 bg-white border-r border-gray-200 flex flex-col items-center py-4 space-y-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onToggleCollapse}
-          className="w-8 h-8 p-0"
-        >
-          <FolderIcon className="w-4 h-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onAddNew}
-          className="w-8 h-8 p-0"
-        >
-          <PlusIcon className="w-4 h-4" />
-        </Button>
-      </div>
-    );
-  }
-
   return (
-    <div className="w-80 bg-white border-r border-gray-200 flex flex-col h-full">
+    <div className={`
+      bg-white border-r border-gray-200 flex flex-col h-full transition-all duration-300 ease-in-out
+      ${isCollapsed ? 'w-16' : 'w-80'}
+    `}>
       {/* Header */}
       <div className="p-4 border-b border-gray-200">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-gray-900">Knowledge Base</h2>
+          <div className={`
+            transition-all duration-300 ease-in-out overflow-hidden
+            ${isCollapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'}
+          `}>
+            <h2 className="font-semibold text-gray-900 whitespace-nowrap">Knowledge Base</h2>
+          </div>
           <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="sm"
               onClick={onToggleCollapse}
-              className="w-8 h-8 p-0"
+              className="w-8 h-8 p-0 hover:bg-gray-100 transition-colors relative group"
+              title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
-              <FolderIcon className="w-4 h-4" />
+              <div className={`
+                transition-transform duration-300 ease-in-out
+                ${isCollapsed ? 'rotate-180' : 'rotate-0'}
+              `}>
+                <ChevronRightIcon className="w-4 h-4" />
+              </div>
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onAddNew}
-              className="w-8 h-8 p-0"
-            >
-              <PlusIcon className="w-4 h-4" />
-            </Button>
+            {!isCollapsed && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onAddNew}
+                className="w-8 h-8 p-0 hover:bg-gray-100 transition-colors"
+                title="Add new item"
+              >
+                <PlusIcon className="w-4 h-4" />
+              </Button>
+            )}
           </div>
         </div>
         
-        {/* Search */}
-        <div className="relative">
-          <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <Input
-            placeholder="Search categories..."
-            value={searchQuery}
-            onChange={(e) => handleSearch(e.target.value)}
-            className="pl-9 h-8 text-sm"
-          />
+        {/* Search - only show when expanded */}
+        <div className={`
+          transition-all duration-300 ease-in-out overflow-hidden
+          ${isCollapsed ? 'max-h-0 opacity-0' : 'max-h-20 opacity-100'}
+        `}>
+          <div className="relative">
+            <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Input
+              placeholder="Search categories..."
+              value={searchQuery}
+              onChange={(e) => handleSearch(e.target.value)}
+              className="pl-9 h-8 text-sm"
+            />
+          </div>
         </div>
       </div>
 
       {/* Quick Actions */}
-      <div className="p-4 border-b border-gray-100">
+      <div className={`
+        border-b border-gray-100 transition-all duration-300 ease-in-out overflow-hidden
+        ${isCollapsed ? 'max-h-0 p-0' : 'max-h-40 p-4'}
+      `}>
         <div className="space-y-1">
           <button
             onClick={() => onCategoryFilter("")}
             className={`
-              w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors
+              w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-all duration-200
               ${selectedCategory === "" 
-                ? 'bg-blue-50 text-blue-700 border border-blue-200' 
-                : 'text-gray-700 hover:bg-gray-50'
+                ? 'bg-blue-50 text-blue-700 border border-blue-200 shadow-sm' 
+                : 'text-gray-700 hover:bg-gray-50 hover:shadow-sm'
               }
             `}
           >
-            <FolderOpenIcon className="w-4 h-4" />
-            All Items
-            <Badge variant="secondary" className="ml-auto">
+            <FolderOpenIcon className="w-4 h-4 flex-shrink-0" />
+            <span className="truncate">All Items</span>
+            <Badge variant="secondary" className="ml-auto flex-shrink-0">
               {items.length}
             </Badge>
           </button>
@@ -343,33 +354,135 @@ export function IntelligentSidebar({
           <button
             onClick={() => onCategoryFilter("favorites")}
             className={`
-              w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors
+              w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-all duration-200
               ${selectedCategory === "favorites" 
-                ? 'bg-yellow-50 text-yellow-700 border border-yellow-200' 
-                : 'text-gray-700 hover:bg-gray-50'
+                ? 'bg-yellow-50 text-yellow-700 border border-yellow-200 shadow-sm' 
+                : 'text-gray-700 hover:bg-gray-50 hover:shadow-sm'
               }
             `}
           >
-            <StarIcon className="w-4 h-4" />
-            Favorites
-            <Badge variant="secondary" className="ml-auto">
+            <StarIcon className="w-4 h-4 flex-shrink-0" />
+            <span className="truncate">Favorites</span>
+            <Badge variant="secondary" className="ml-auto flex-shrink-0">
               {items.filter(item => item.favorite).length}
             </Badge>
           </button>
         </div>
       </div>
 
+      {/* Collapsed Mode Actions */}
+      {isCollapsed && (
+        <div className="p-2 border-b border-gray-100">
+          <div className="space-y-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onCategoryFilter("")}
+              className={`
+                w-8 h-8 p-0 transition-all duration-200 relative group
+                ${selectedCategory === "" ? 'bg-blue-100 text-blue-700' : 'hover:bg-gray-100'}
+              `}
+              title="All Items"
+            >
+              <FolderOpenIcon className="w-4 h-4" />
+              {items.length > 0 && (
+                <div className="absolute -top-1 -right-1 w-4 h-4 bg-blue-500 text-white text-xs rounded-full flex items-center justify-center">
+                  {items.length > 99 ? '99+' : items.length}
+                </div>
+              )}
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onCategoryFilter("favorites")}
+              className={`
+                w-8 h-8 p-0 transition-all duration-200 relative group
+                ${selectedCategory === "favorites" ? 'bg-yellow-100 text-yellow-700' : 'hover:bg-gray-100'}
+              `}
+              title="Favorites"
+            >
+              <StarIcon className="w-4 h-4" />
+              {items.filter(item => item.favorite).length > 0 && (
+                <div className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-500 text-white text-xs rounded-full flex items-center justify-center">
+                  {items.filter(item => item.favorite).length}
+                </div>
+              )}
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onAddNew}
+              className="w-8 h-8 p-0 hover:bg-gray-100 transition-all duration-200 group"
+              title="Add new item"
+            >
+              <PlusIcon className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Category Tree */}
       <ScrollArea className="flex-1">
-        <div className="p-2 space-y-1">
+        <div className={`
+          transition-all duration-300 ease-in-out
+          ${isCollapsed ? 'p-1' : 'p-2'}
+        `}>
           {filteredTree.length > 0 ? (
-            filteredTree.map(node => renderCategoryNode(node))
+            <div className="space-y-1">
+              {filteredTree.map(node => renderCategoryNode(node))}
+            </div>
           ) : (
-            <div className="text-center py-8 text-gray-500">
-              <FolderIcon className="w-8 h-8 mx-auto mb-2 text-gray-300" />
-              <p className="text-sm">No categories found</p>
-              {searchQuery && (
-                <p className="text-xs mt-1">Try adjusting your search</p>
+            <div className={`
+              text-center py-8 text-gray-500 transition-all duration-300 ease-in-out
+              ${isCollapsed ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}
+            `}>
+              {!isCollapsed && (
+                <>
+                  <FolderIcon className="w-8 h-8 mx-auto mb-2 text-gray-300" />
+                  <p className="text-sm">No categories found</p>
+                  {searchQuery && (
+                    <p className="text-xs mt-1">Try adjusting your search</p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+          
+          {/* Collapsed Category Icons */}
+          {isCollapsed && filteredTree.length > 0 && (
+            <div className="space-y-2">
+              {filteredTree.slice(0, 8).map(node => (
+                <Button
+                  key={node.path}
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    onCategoryFilter(node.name);
+                  }}
+                  className={`
+                    w-8 h-8 p-0 transition-all duration-200 relative group
+                    ${selectedCategory === node.name ? 'bg-blue-100 text-blue-700' : 'hover:bg-gray-100'}
+                  `}
+                  title={`${node.name} (${node.count} items)`}
+                >
+                  {node.subcategories.length > 0 ? (
+                    <FolderIcon className="w-4 h-4" />
+                  ) : (
+                    <DocumentIcon className="w-4 h-4" />
+                  )}
+                  {node.count > 0 && (
+                    <div className="absolute -top-1 -right-1 w-4 h-4 bg-gray-500 text-white text-xs rounded-full flex items-center justify-center">
+                      {node.count > 99 ? '99+' : node.count}
+                    </div>
+                  )}
+                </Button>
+              ))}
+              {filteredTree.length > 8 && (
+                <div className="text-xs text-gray-400 text-center px-1">
+                  +{filteredTree.length - 8}
+                </div>
               )}
             </div>
           )}
@@ -377,7 +490,10 @@ export function IntelligentSidebar({
       </ScrollArea>
 
       {/* Footer */}
-      <div className="p-4 border-t border-gray-200">
+      <div className={`
+        border-t border-gray-200 transition-all duration-300 ease-in-out overflow-hidden
+        ${isCollapsed ? 'max-h-0 p-0' : 'max-h-20 p-4'}
+      `}>
         <div className="flex items-center justify-between text-xs text-gray-500">
           <span>{items.length} total items</span>
           <span>{categoryTree.length} categories</span>
