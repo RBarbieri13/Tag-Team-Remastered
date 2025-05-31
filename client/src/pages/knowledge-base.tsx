@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { EnhancedSidebar } from "@/components/enhanced-sidebar";
+import { IntelligentSidebar } from "@/components/intelligent-sidebar";
 import { EnhancedKnowledgeGrid } from "@/components/enhanced-knowledge-grid";
 import { AdvancedToolbar } from "@/components/advanced-toolbar";
 import { AnalyticsDashboard } from "@/components/analytics-dashboard";
@@ -172,9 +172,19 @@ export default function KnowledgeBase() {
       if (!matchesSearch) return false;
     }
 
-    // Category filter
-    if (selectedCategory && item.category !== selectedCategory) {
-      return false;
+    // Category filter - handle nested categories and special filters
+    if (selectedCategory) {
+      if (selectedCategory === "favorites") {
+        if (!item.favorite) return false;
+      } else if (selectedCategory.includes("/")) {
+        // Handle subcategory filtering (e.g., "Programming/Frontend")
+        const [mainCategory, subCategory] = selectedCategory.split("/");
+        if (item.category !== mainCategory || item.subCategory !== subCategory) {
+          return false;
+        }
+      } else if (selectedCategory !== "" && item.category !== selectedCategory) {
+        return false;
+      }
     }
 
     // Status filter
@@ -280,12 +290,12 @@ export default function KnowledgeBase() {
 
   return (
     <div className="min-h-screen flex bg-slate-50">
-      <EnhancedSidebar
-        categories={categories}
+      <IntelligentSidebar
+        items={knowledgeItems || []}
         onCategoryFilter={setSelectedCategory}
         selectedCategory={selectedCategory}
-        stats={stats}
         onQuickSearch={handleQuickSearch}
+        onAddNew={() => setIsAddModalOpen(true)}
         isCollapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
       />
