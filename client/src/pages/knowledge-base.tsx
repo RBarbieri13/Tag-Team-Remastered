@@ -44,6 +44,7 @@ export default function KnowledgeBase() {
   ]);
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
   const [currentView, setCurrentView] = useState<'grid' | 'analytics'>('grid');
+  const [sidebarWidth, setSidebarWidth] = useState(320);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -298,6 +299,8 @@ export default function KnowledgeBase() {
         onAddNew={() => setIsAddModalOpen(true)}
         isCollapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+        width={sidebarWidth}
+        onWidthChange={setSidebarWidth}
       />
 
       <main className="flex-1 flex flex-col overflow-hidden">
