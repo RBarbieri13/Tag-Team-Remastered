@@ -291,7 +291,7 @@ export default function KnowledgeBase() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-gray-50 to-blue-50">
       {/* Top Navigation */}
       <TopNavigation
         currentView={currentView}

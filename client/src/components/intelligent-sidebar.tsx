@@ -354,27 +354,28 @@ export function IntelligentSidebar({
       }}
     >
       {/* Header */}
-      <div className="p-4 border-b border-gray-200">
+      <div className="p-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
         <div className="flex items-center justify-between mb-3">
           <div className={`
             transition-all duration-300 ease-in-out overflow-hidden
             ${isCollapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'}
           `}>
-            <h2 className="font-semibold text-gray-900 whitespace-nowrap">Knowledge Base</h2>
+            <h2 className="font-bold text-gray-900 whitespace-nowrap text-lg">Categories</h2>
+            <p className="text-xs text-gray-500 mt-0.5">Organize your knowledge</p>
           </div>
           <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="sm"
               onClick={onToggleCollapse}
-              className="w-8 h-8 p-0 hover:bg-gray-100 transition-colors relative group"
+              className="w-8 h-8 p-0 hover:bg-white hover:shadow-md transition-all duration-200 rounded-lg border border-transparent hover:border-gray-200"
               title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
               <div className={`
                 transition-transform duration-300 ease-in-out
                 ${isCollapsed ? 'rotate-180' : 'rotate-0'}
               `}>
-                <ChevronRightIcon className="w-4 h-4" />
+                <ChevronRightIcon className="w-4 h-4 text-gray-600" />
               </div>
             </Button>
             {!isCollapsed && (
@@ -382,10 +383,10 @@ export function IntelligentSidebar({
                 variant="ghost"
                 size="sm"
                 onClick={onAddNew}
-                className="w-8 h-8 p-0 hover:bg-gray-100 transition-colors"
+                className="w-8 h-8 p-0 hover:bg-white hover:shadow-md transition-all duration-200 rounded-lg border border-transparent hover:border-gray-200"
                 title="Add new item"
               >
-                <PlusIcon className="w-4 h-4" />
+                <PlusIcon className="w-4 h-4 text-gray-600" />
               </Button>
             )}
           </div>
@@ -399,10 +400,10 @@ export function IntelligentSidebar({
           <div className="relative">
             <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
             <Input
-              placeholder="Search categories..."
+              placeholder="Filter categories..."
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              className="pl-9 h-8 text-sm"
+              className="pl-9 h-9 text-sm bg-white border-gray-200 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition-all duration-200"
             />
           </div>
         </div>
@@ -417,10 +418,10 @@ export function IntelligentSidebar({
           <button
             onClick={() => onCategoryFilter("")}
             className={`
-              w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-all duration-200
+              w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200
               ${selectedCategory === "" 
-                ? 'bg-blue-50 text-blue-700 border border-blue-200 shadow-sm' 
-                : 'text-gray-700 hover:bg-gray-50 hover:shadow-sm'
+                ? 'bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-700 border border-blue-200 shadow-md' 
+                : 'text-gray-700 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100 hover:shadow-sm'
               }
             `}
           >
@@ -434,10 +435,10 @@ export function IntelligentSidebar({
           <button
             onClick={() => onCategoryFilter("favorites")}
             className={`
-              w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-all duration-200
+              w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200
               ${selectedCategory === "favorites" 
-                ? 'bg-yellow-50 text-yellow-700 border border-yellow-200 shadow-sm' 
-                : 'text-gray-700 hover:bg-gray-50 hover:shadow-sm'
+                ? 'bg-gradient-to-r from-yellow-50 to-amber-50 text-yellow-700 border border-yellow-200 shadow-md' 
+                : 'text-gray-700 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100 hover:shadow-sm'
               }
             `}
           >
