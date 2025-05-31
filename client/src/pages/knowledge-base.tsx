@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { IntelligentSidebar } from "@/components/intelligent-sidebar";
 import { EnhancedKnowledgeGrid } from "@/components/enhanced-knowledge-grid";
+import { MobileKnowledgeTable } from "@/components/mobile-knowledge-table";
 import { AdvancedToolbar } from "@/components/advanced-toolbar";
 import { AnalyticsDashboard } from "@/components/analytics-dashboard";
 import { TopNavigation } from "@/components/top-navigation";
@@ -46,6 +47,7 @@ export default function KnowledgeBase() {
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
   const [currentView, setCurrentView] = useState<'grid' | 'analytics'>('grid');
   const [sidebarWidth, setSidebarWidth] = useState(320);
+  const [isMobile, setIsMobile] = useState(false);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -55,13 +57,17 @@ export default function KnowledgeBase() {
     queryKey: ["/api/knowledge-items"],
   });
 
-  // Debug logging
+  // Detect mobile devices
   useEffect(() => {
-    console.log('Knowledge items loaded:', knowledgeItems.length);
-    if (knowledgeItems.length > 0) {
-      console.log('First item:', knowledgeItems[0]);
-    }
-  }, [knowledgeItems]);
+    const checkMobile = () => {
+      const isMobileDevice = window.innerWidth <= 768 || /iPad|iPhone|iPod|Android/i.test(navigator.userAgent);
+      setIsMobile(isMobileDevice);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   // Fetch stats
   const { data: stats } = useQuery<Stats>({
@@ -326,22 +332,32 @@ export default function KnowledgeBase() {
 
         <main className="flex-1 flex flex-col overflow-hidden">
 
-        {/* Enhanced Knowledge Grid */}
+        {/* Knowledge Display */}
         <div className="flex-1 overflow-hidden">
-          <EnhancedKnowledgeGrid
-            items={filteredItems}
-            onToggleFavorite={handleToggleFavorite}
-            onEdit={handleEditItem}
-            onDelete={handleDeleteItem}
-            onBulkAction={handleBulkAction}
-            onExport={handleExport}
-            selectedItems={selectedItems}
-            onSelectionChange={setSelectedItems}
-            isLoading={isLoadingItems}
-            enableGrouping={true}
-            enableFiltering={true}
-            enableColumnReordering={true}
-          />
+          {isMobile ? (
+            <MobileKnowledgeTable
+              items={filteredItems}
+              onToggleFavorite={handleToggleFavorite}
+              onEdit={handleEditItem}
+              onDelete={handleDeleteItem}
+              isLoading={isLoadingItems}
+            />
+          ) : (
+            <EnhancedKnowledgeGrid
+              items={filteredItems}
+              onToggleFavorite={handleToggleFavorite}
+              onEdit={handleEditItem}
+              onDelete={handleDeleteItem}
+              onBulkAction={handleBulkAction}
+              onExport={handleExport}
+              selectedItems={selectedItems}
+              onSelectionChange={setSelectedItems}
+              isLoading={isLoadingItems}
+              enableGrouping={true}
+              enableFiltering={true}
+              enableColumnReordering={true}
+            />
+          )}
           </div>
         </main>
       </div>
