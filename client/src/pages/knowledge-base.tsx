@@ -12,6 +12,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { IntelligentSidebar } from "@/components/intelligent-sidebar";
 import { EnhancedKnowledgeGrid } from "@/components/enhanced-knowledge-grid";
 import { MobileKnowledgeTable } from "@/components/mobile-knowledge-table";
+import { DenseKnowledgeTable } from "@/components/dense-knowledge-table";
 import { AdvancedToolbar } from "@/components/advanced-toolbar";
 import { AnalyticsDashboard } from "@/components/analytics-dashboard";
 import { TopNavigation } from "@/components/top-navigation";
@@ -343,19 +344,12 @@ export default function KnowledgeBase() {
               isLoading={isLoadingItems}
             />
           ) : (
-            <EnhancedKnowledgeGrid
+            <DenseKnowledgeTable
               items={filteredItems}
               onToggleFavorite={handleToggleFavorite}
               onEdit={handleEditItem}
               onDelete={handleDeleteItem}
-              onBulkAction={handleBulkAction}
-              onExport={handleExport}
-              selectedItems={selectedItems}
-              onSelectionChange={setSelectedItems}
               isLoading={isLoadingItems}
-              enableGrouping={true}
-              enableFiltering={true}
-              enableColumnReordering={true}
             />
           )}
           </div>

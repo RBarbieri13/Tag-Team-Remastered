@@ -110,3 +110,73 @@
 .ws-indicator.disconnected {
   @apply bg-yellow-500 text-white;
 }
+
+/* Dense Data Table Styles */
+.ag-theme-alpine {
+  --ag-font-size: 11px;
+  --ag-row-height: 22px;
+  --ag-header-height: 26px;
+  --ag-borders: none;
+  --ag-border-color: #e5e7eb;
+  --ag-row-border-color: #f3f4f6;
+  --ag-header-background-color: #f9fafb;
+  --ag-odd-row-background-color: #fafafa;
+  --ag-even-row-background-color: #ffffff;
+  --ag-cell-horizontal-padding: 4px;
+  --ag-cell-vertical-padding: 1px;
+}
+
+.ag-theme-alpine .ag-header-cell {
+  font-weight: 600;
+  font-size: 10px;
+  color: #374151;
+  border-right: 1px solid #e5e7eb;
+}
+
+.ag-theme-alpine .ag-cell {
+  border-right: 1px solid #f3f4f6;
+  line-height: 20px;
+}
+
+.ag-theme-alpine .ag-row:hover {
+  background-color: #f0f9ff !important;
+}
+
+.ag-theme-alpine .ag-pinned-left-cols-container .ag-cell {
+  background-color: #fefefe;
+  border-right: 2px solid #e5e7eb;
+}
+
+.ag-theme-alpine .ag-pinned-right-cols-container .ag-cell {
+  background-color: #fefefe;
+  border-left: 2px solid #e5e7eb;
+}
+
+.ag-theme-alpine .ag-paging-panel {
+  height: 32px;
+  font-size: 11px;
+}
+
+.ag-theme-alpine .ag-paging-button {
+  height: 24px;
+  min-width: 24px;
+}
+
+/* Custom scrollbar for dense table */
+.ag-theme-alpine ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.ag-theme-alpine ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.ag-theme-alpine ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.ag-theme-alpine ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
