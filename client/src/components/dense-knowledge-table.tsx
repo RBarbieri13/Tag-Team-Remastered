@@ -6,10 +6,11 @@ import 'ag-grid-community/styles/ag-theme-alpine.css';
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
-import { Star, ExternalLink, Edit, Trash2 } from "lucide-react";
+import { Star, StarIcon, ExternalLink, Edit, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
 import type { KnowledgeItem } from "@shared/schema";
 
 interface DenseKnowledgeTableProps {
@@ -17,6 +18,7 @@ interface DenseKnowledgeTableProps {
   onToggleFavorite: (id: number, favorite: boolean) => void;
   onEdit: (item: KnowledgeItem) => void;
   onDelete: (id: number) => void;
+  onUpdateField?: (id: number, field: string, value: any) => void;
   isLoading?: boolean;
 }
 
@@ -128,13 +130,85 @@ const URLCellRenderer = (params: ICellRendererParams) => {
     const domain = new URL(value).hostname.replace('www.', '');
     return (
       <div className="flex items-center gap-1">
-        <span className="text-xs text-blue-600 truncate">{domain}</span>
+        <a 
+          href={value} 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="text-xs text-blue-600 hover:text-blue-800 hover:underline truncate"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {domain}
+        </a>
         <ExternalLink className="h-3 w-3 text-gray-400" />
       </div>
     );
   } catch {
     return <span className="text-xs text-gray-500 truncate">{value}</span>;
   }
+};
+
+// Star Rating Cell Renderer
+const StarRatingCellRenderer = (params: ICellRendererParams) => {
+  const { value, data, context } = params;
+  const rating = value || 0;
+  
+  const handleStarClick = (newRating: number) => {
+    if (context.onUpdateField) {
+      context.onUpdateField(data.id, 'rating', newRating);
+    }
+  };
+  
+  return (
+    <div className="flex items-center gap-0.5">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <button
+          key={star}
+          onClick={() => handleStarClick(star)}
+          className="p-0 hover:scale-110 transition-transform"
+        >
+          <Star 
+            className={`h-3 w-3 ${
+              star <= rating 
+                ? 'fill-yellow-400 text-yellow-400' 
+                : 'text-gray-300 hover:text-yellow-300'
+            }`} 
+          />
+        </button>
+      ))}
+    </div>
+  );
+};
+
+// Company Cell Renderer
+const CompanyCellRenderer = (params: ICellRendererParams) => {
+  const { value, data } = params;
+  if (!value && !data.url) return <span className="text-gray-400">-</span>;
+  
+  let company = value;
+  if (!company && data.url) {
+    try {
+      const domain = new URL(data.url).hostname.replace('www.', '');
+      company = domain.split('.')[0];
+      company = company.charAt(0).toUpperCase() + company.slice(1);
+    } catch {
+      company = '-';
+    }
+  }
+  
+  return (
+    <div className="flex items-center space-x-1">
+      <Avatar className="w-4 h-4">
+        <AvatarImage 
+          src={`https://www.google.com/s2/favicons?domain=${data.url}&sz=32`} 
+          alt={company}
+        />
+        <AvatarFallback className="text-xs">
+          {company?.charAt(0).toUpperCase()}
+        </AvatarFallback>
+      </Avatar>
+      <span className="text-xs truncate">{company}</span>
+    </div>
+  );
 };
 
 // Actions Cell Renderer
@@ -154,18 +228,10 @@ const ActionsCellRenderer = (params: ICellRendererParams) => {
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => window.open(data.url, '_blank')}
-        className="p-0 h-auto w-4"
-      >
-        <ExternalLink className="h-3 w-3 text-gray-400" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
         onClick={() => context.onEdit(data)}
         className="p-0 h-auto w-4"
       >
-        <Edit className="h-3 w-3 text-gray-400" />
+        <Edit className="h-3 w-3 text-gray-400 hover:text-blue-600" />
       </Button>
       <Button
         variant="ghost"
@@ -173,7 +239,7 @@ const ActionsCellRenderer = (params: ICellRendererParams) => {
         onClick={() => context.onDelete(data.id)}
         className="p-0 h-auto w-4"
       >
-        <Trash2 className="h-3 w-3 text-red-400" />
+        <Trash2 className="h-3 w-3 text-gray-400 hover:text-red-600" />
       </Button>
     </div>
   );
