@@ -354,14 +354,14 @@ export function IntelligentSidebar({
       }}
     >
       {/* Header */}
-      <div className="p-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
+      <div className="p-4 border-b border-slate-200 bg-white shadow-sm rounded-t-lg">
         <div className="flex items-center justify-between mb-3">
           <div className={`
             transition-all duration-300 ease-in-out overflow-hidden
             ${isCollapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'}
           `}>
-            <h2 className="font-bold text-gray-900 whitespace-nowrap text-lg">Categories</h2>
-            <p className="text-xs text-gray-500 mt-0.5">Organize your knowledge</p>
+            <h2 className="font-bold text-slate-800 whitespace-nowrap text-lg">Categories</h2>
+            <p className="text-xs text-slate-500 mt-0.5">Organize your knowledge</p>
           </div>
           <div className="flex items-center gap-1">
             <Button

@@ -306,7 +306,7 @@ export default function KnowledgeBase() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-gray-50 to-blue-50">
+    <div className="min-h-screen flex flex-col bg-slate-50">
       {/* Top Navigation */}
       <TopNavigation
         currentView={currentView}
@@ -331,10 +331,10 @@ export default function KnowledgeBase() {
           onWidthChange={setSidebarWidth}
         />
 
-        <main className="flex-1 flex flex-col overflow-hidden">
+        <main className="flex-1 flex flex-col overflow-hidden bg-white rounded-lg shadow-sm m-4 border border-slate-200">
 
         {/* Knowledge Display */}
-        <div className="flex-1 overflow-hidden">
+        <div className="flex-1 overflow-hidden p-4">
           {isMobile ? (
             <MobileKnowledgeTable
               items={filteredItems}
