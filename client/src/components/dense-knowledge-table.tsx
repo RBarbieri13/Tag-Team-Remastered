@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { AgGridReact } from 'ag-grid-react';
-import { ColDef, GridOptions, ICellRendererParams, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
-import 'ag-grid-community/styles/ag-grid.css';
+import { ColDef, GridOptions, ICellRendererParams, ModuleRegistry, AllCommunityModule, ValueFormatterParams } from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
 
 // Register AG Grid modules
@@ -300,6 +299,18 @@ export function DenseKnowledgeTable({
       sortable: false,
       filter: false,
       editable: true,
+      valueFormatter: (params: ValueFormatterParams) => {
+        if (Array.isArray(params.value)) {
+          return params.value.join(', ');
+        }
+        return params.value || '';
+      },
+      valueParser: (params) => {
+        if (typeof params.newValue === 'string') {
+          return params.newValue.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0);
+        }
+        return params.newValue;
+      }
     },
     {
       headerName: "Rating",
@@ -342,12 +353,14 @@ export function DenseKnowledgeTable({
     pagination: true,
     paginationPageSize: 100,
     paginationPageSizeSelector: [50, 100, 200, 500],
-    suppressRowClickSelection: true,
+    rowSelection: {
+      mode: 'multiRow',
+      enableClickSelection: false,
+      enableSelectionWithoutKeys: false,
+    },
     suppressColumnVirtualisation: false,
     suppressRowVirtualisation: false,
-    enableRangeSelection: false,
-    rowSelection: 'multiple',
-    suppressRowDeselection: false,
+    cellSelection: false,
     context: {
       onToggleFavorite,
       onEdit,
