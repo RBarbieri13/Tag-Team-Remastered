@@ -1,8 +1,11 @@
 import { useMemo, useState } from "react";
 import { AgGridReact } from 'ag-grid-react';
-import { ColDef, GridOptions, ICellRendererParams } from 'ag-grid-community';
+import { ColDef, GridOptions, ICellRendererParams, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
+
+// Register AG Grid modules
+ModuleRegistry.registerModules([AllCommunityModule]);
 import { Star, ExternalLink, Edit, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -276,14 +279,20 @@ export function DenseKnowledgeTable({
     defaultColDef: {
       resizable: true,
       sortable: true,
+      filter: true,
     },
-    headerHeight: 28,
-    rowHeight: 24,
+    headerHeight: 24,
+    rowHeight: 20,
     animateRows: true,
     pagination: true,
-    paginationPageSize: 50,
-    paginationPageSizeSelector: [25, 50, 100, 200],
+    paginationPageSize: 100,
+    paginationPageSizeSelector: [50, 100, 200, 500],
     suppressRowClickSelection: true,
+    suppressColumnVirtualisation: false,
+    suppressRowVirtualisation: false,
+    enableRangeSelection: false,
+    rowSelection: 'multiple',
+    suppressRowDeselection: false,
     context: {
       onToggleFavorite,
       onEdit,
