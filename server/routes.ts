@@ -183,6 +183,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI Categorization endpoints
+  app.post("/api/knowledge-items/categorize-unsorted", async (req, res) => {
+    try {
+      const { batchCategorizeUnsortedItems } = await import("./services/aiCategorizationService");
+      const result = await batchCategorizeUnsortedItems();
+      res.json(result);
+    } catch (error) {
+      console.error("Error categorizing unsorted items:", error);
+      res.status(500).json({ error: "Failed to categorize items" });
+    }
+  });
+
+  app.post("/api/knowledge-items/:id/generate-tags", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const item = await storage.getKnowledgeItem(id);
+      
+      if (!item) {
+        return res.status(404).json({ error: "Knowledge item not found" });
+      }
+
+      const { generateSmartTags } = await import("./services/aiCategorizationService");
+      const tags = await generateSmartTags(item);
+      
+      if (tags.length > 0) {
+        const updatedItem = await storage.updateKnowledgeItem(id, { tags });
+        
+        // Broadcast to WebSocket clients
+        broadcastToClients({
+          type: "knowledge-item-updated",
+          data: updatedItem
+        });
+
+        res.json({ tags, updated: updatedItem });
+      } else {
+        res.json({ tags: [], updated: null });
+      }
+    } catch (error) {
+      console.error("Error generating tags:", error);
+      res.status(500).json({ error: "Failed to generate tags" });
+    }
+  });
+
   // Semantic search endpoint
   app.post("/api/knowledge-items/semantic-search", async (req, res) => {
     try {

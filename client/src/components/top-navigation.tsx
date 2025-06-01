@@ -118,6 +118,30 @@ export function TopNavigation({
 
           {/* Right Section - Actions and User */}
           <div className="flex items-center space-x-4">
+            {/* AI Categorize Button */}
+            <Button
+              onClick={async () => {
+                try {
+                  const response = await fetch('/api/knowledge-items/categorize-unsorted', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                  });
+                  const result = await response.json();
+                  if (response.ok) {
+                    alert(`Categorized ${result.updated} of ${result.processed} unsorted items`);
+                    window.location.reload();
+                  } else {
+                    alert('Failed to categorize items');
+                  }
+                } catch (error) {
+                  alert('Error categorizing items');
+                }
+              }}
+              className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2.5 h-11 text-sm font-medium rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
+            >
+              <span className="text-xs">AI Categorize</span>
+            </Button>
+
             {/* Add Button */}
             <Button
               onClick={onAddNew}

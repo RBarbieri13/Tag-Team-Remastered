@@ -62,8 +62,8 @@ Respond only with valid JSON in this format:
 }
 
 function fallbackCategorization(item: KnowledgeItem): CategorySuggestion {
-  const url = item.url.toLowerCase();
-  const name = item.name.toLowerCase();
+  const url = item.url?.toLowerCase() || '';
+  const name = item.name?.toLowerCase() || '';
   
   // URL-based categorization patterns
   if (url.includes('github.com') || url.includes('gitlab.com')) {
