@@ -258,6 +258,23 @@ export default function KnowledgeBase() {
     }
   };
 
+  const updateFieldMutation = useMutation({
+    mutationFn: async ({ id, field, value }: { id: number; field: string; value: any }) => {
+      return await apiRequest(`/api/knowledge-items/${id}`, 'PATCH', { [field]: value });
+    },
+    onSuccess: (_, { field }) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items'] });
+      toast({ title: "Success", description: `${field} updated successfully` });
+    },
+    onError: (_, { field }) => {
+      toast({ title: "Error", description: `Failed to update ${field}`, variant: "destructive" });
+    }
+  });
+
+  const handleUpdateField = (id: number, field: string, value: any) => {
+    updateFieldMutation.mutate({ id, field, value });
+  };
+
 
 
   // Enhanced handlers for new functionality
@@ -349,6 +366,7 @@ export default function KnowledgeBase() {
               onToggleFavorite={handleToggleFavorite}
               onEdit={handleEditItem}
               onDelete={handleDeleteItem}
+              onUpdateField={handleUpdateField}
               isLoading={isLoadingItems}
             />
           )}

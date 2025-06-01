@@ -101,6 +101,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update knowledge item field
+  app.patch("/api/knowledge-items/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      const updatedItem = await storage.updateKnowledgeItem(id, updates);
+      
+      if (!updatedItem) {
+        return res.status(404).json({ error: "Knowledge item not found" });
+      }
+
+      // Broadcast to WebSocket clients
+      broadcastToClients({
+        type: "knowledge-item-updated",
+        data: updatedItem
+      });
+
+      res.json(updatedItem);
+    } catch (error) {
+      console.error("Error updating knowledge item:", error);
+      res.status(500).json({ error: "Failed to update knowledge item" });
+    }
+  });
+
   // Delete knowledge item
   app.delete("/api/knowledge-items/:id", async (req, res) => {
     try {

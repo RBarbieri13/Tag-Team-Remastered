@@ -250,6 +250,7 @@ export function DenseKnowledgeTable({
   onToggleFavorite,
   onEdit,
   onDelete,
+  onUpdateField,
   isLoading = false
 }: DenseKnowledgeTableProps) {
   const columnDefs: ColDef[] = useMemo(() => [
@@ -262,6 +263,7 @@ export function DenseKnowledgeTable({
       pinned: 'left',
       sortable: true,
       filter: true,
+      editable: true,
     },
     {
       headerName: "Category",
@@ -270,14 +272,16 @@ export function DenseKnowledgeTable({
       width: 80,
       sortable: true,
       filter: true,
+      editable: true,
     },
     {
-      headerName: "Status",
-      field: "status",
-      cellRenderer: StatusCellRenderer,
-      width: 60,
+      headerName: "Company",
+      field: "company",
+      cellRenderer: CompanyCellRenderer,
+      width: 90,
       sortable: true,
       filter: true,
+      editable: true,
     },
     {
       headerName: "URL",
@@ -286,6 +290,7 @@ export function DenseKnowledgeTable({
       width: 120,
       sortable: true,
       filter: true,
+      editable: true,
     },
     {
       headerName: "Tags",
@@ -294,30 +299,14 @@ export function DenseKnowledgeTable({
       width: 100,
       sortable: false,
       filter: false,
-    },
-    {
-      headerName: "Company",
-      field: "company",
-      width: 80,
-      sortable: true,
-      filter: true,
-      cellStyle: { fontSize: '11px' }
+      editable: true,
     },
     {
       headerName: "Rating",
       field: "rating",
-      width: 50,
+      width: 60,
       sortable: true,
-      cellRenderer: (params: ICellRendererParams) => {
-        const rating = params.value || 0;
-        return (
-          <div className="flex">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className={`h-2.5 w-2.5 ${i < rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-200'}`} />
-            ))}
-          </div>
-        );
-      }
+      cellRenderer: StarRatingCellRenderer,
     },
     {
       headerName: "Added",
@@ -363,6 +352,7 @@ export function DenseKnowledgeTable({
       onToggleFavorite,
       onEdit,
       onDelete,
+      onUpdateField,
     },
   };
 
