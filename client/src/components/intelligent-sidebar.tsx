@@ -343,7 +343,7 @@ export function IntelligentSidebar({
     <div 
       ref={sidebarRef}
       className={`
-        bg-white border-r border-gray-200 flex flex-col h-full transition-all duration-300 ease-in-out relative
+        bg-slate-50 border-r border-slate-200 flex flex-col h-full transition-all duration-300 ease-in-out relative shadow-sm
         ${isCollapsed ? 'w-16' : ''}
         ${isResizing ? 'select-none' : ''}
       `}

@@ -61,19 +61,19 @@ export function TopNavigation({
   ];
 
   return (
-    <nav className="bg-white border-b border-gray-200 shadow-sm">
-      <div className="max-w-full mx-auto px-6 py-3">
+    <nav className="bg-slate-800 border-b border-slate-700 shadow-lg">
+      <div className="max-w-full mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Left Section - Logo and Navigation */}
           <div className="flex items-center space-x-8">
             {/* Logo */}
             <div className="flex items-center space-x-3">
-              <div className="w-9 h-9 bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 rounded-xl flex items-center justify-center shadow-lg">
+              <div className="w-9 h-9 bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg ring-2 ring-blue-400/20">
                 <span className="text-white font-bold text-sm">TT</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-xl font-bold text-gray-900 leading-none">TagTeam</span>
-                <span className="text-xs text-gray-500">Knowledge Hub</span>
+                <span className="text-xl font-bold text-white leading-none">TagTeam</span>
+                <span className="text-xs text-slate-300">Knowledge Hub</span>
               </div>
             </div>
 
@@ -88,10 +88,10 @@ export function TopNavigation({
                     key={item.key}
                     onClick={item.onClick}
                     className={`
-                      flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300
+                      flex items-center space-x-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-300
                       ${isActive 
-                        ? 'bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-700 border border-blue-200 shadow-md transform scale-105' 
-                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50 hover:shadow-sm'
+                        ? 'bg-blue-600 text-white shadow-lg ring-2 ring-blue-400/30' 
+                        : 'text-slate-300 hover:text-white hover:bg-slate-700/50'
                       }
                     `}
                   >
@@ -106,12 +106,12 @@ export function TopNavigation({
           {/* Center Section - Search */}
           <div className="flex-1 max-w-lg mx-8">
             <div className="relative">
-              <MagnifyingGlassIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <MagnifyingGlassIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
               <Input
                 placeholder="Search knowledge items, categories, tags..."
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="pl-12 h-11 bg-gradient-to-r from-gray-50 to-gray-100 border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-200 focus:border-blue-400 rounded-xl shadow-inner text-sm transition-all duration-300"
+                className="pl-12 h-11 bg-slate-700/50 border-slate-600 text-white placeholder-slate-400 focus:bg-slate-700 focus:ring-2 focus:ring-blue-400/50 focus:border-blue-400 rounded-lg shadow-inner text-sm transition-all duration-300"
               />
             </div>
           </div>
@@ -121,7 +121,7 @@ export function TopNavigation({
             {/* Add Button */}
             <Button
               onClick={onAddNew}
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-6 py-2.5 h-11 text-sm font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 h-11 text-sm font-medium rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
             >
               <PlusIcon className="w-4 h-4 mr-2" />
               Add Item
@@ -129,21 +129,21 @@ export function TopNavigation({
 
             {/* Total Items Badge */}
             <div className="flex items-center space-x-2">
-              <Badge variant="secondary" className="bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 px-3 py-1.5 rounded-lg border border-gray-300 shadow-sm">
+              <Badge variant="secondary" className="bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-600 shadow-sm">
                 <span className="font-medium">{totalItems}</span>
                 <span className="ml-1 text-xs">items</span>
               </Badge>
             </div>
 
             {/* Notifications */}
-            <Button variant="ghost" size="sm" className="relative p-2.5 h-11 w-11 rounded-xl hover:bg-gray-100 transition-all duration-200">
-              <BellIcon className="w-5 h-5 text-gray-600" />
-              <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-red-500 to-pink-500 rounded-full shadow-lg animate-pulse"></div>
+            <Button variant="ghost" size="sm" className="relative p-2.5 h-11 w-11 rounded-lg hover:bg-slate-700/50 transition-all duration-200">
+              <BellIcon className="w-5 h-5 text-slate-300" />
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full shadow-lg animate-pulse"></div>
             </Button>
 
             {/* User Avatar */}
-            <Button variant="ghost" size="sm" className="p-2.5 h-11 w-11 rounded-xl hover:bg-gray-100 transition-all duration-200">
-              <div className="w-6 h-6 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+            <Button variant="ghost" size="sm" className="p-2.5 h-11 w-11 rounded-lg hover:bg-slate-700/50 transition-all duration-200">
+              <div className="w-6 h-6 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center shadow-sm">
                 <UserIcon className="w-4 h-4 text-white" />
               </div>
             </Button>
