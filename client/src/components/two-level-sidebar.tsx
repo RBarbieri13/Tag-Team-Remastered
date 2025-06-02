@@ -191,7 +191,7 @@ export function TwoLevelSidebar({
 
       {/* Quick Access */}
       <div>
-        <h3 className="text-base font-black text-gray-800 mb-4 uppercase tracking-wide font-sans">⚡ Quick Access</h3>
+        <h3 className="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wider font-sans">⚡ Quick Access</h3>
         <div className="space-y-2">
           <button
             onClick={() => onCategoryFilter('')}
@@ -202,10 +202,10 @@ export function TwoLevelSidebar({
             }`}
           >
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
-                <Archive className="h-4 w-4 text-white" />
+              <div className="w-6 h-6 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg flex items-center justify-center">
+                <Archive className="h-3 w-3 text-white" />
               </div>
-              <span className="text-base font-bold text-gray-800">All Items</span>
+              <span className="text-sm font-semibold">All Items</span>
             </div>
             <Badge className="bg-gradient-to-r from-gray-200 to-gray-300 text-gray-800 text-xs font-bold shadow-sm">
               {items.length}
@@ -217,10 +217,10 @@ export function TwoLevelSidebar({
             className="flex items-center justify-between w-full text-left p-3 rounded-xl hover:bg-gray-100 transition-all duration-200 text-gray-700 hover:shadow-md"
           >
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-xl flex items-center justify-center shadow-lg">
-                <Star className="h-4 w-4 text-white" />
+              <div className="w-6 h-6 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-lg flex items-center justify-center">
+                <Star className="h-3 w-3 text-white" />
               </div>
-              <span className="text-base font-bold text-gray-800">Starred Items</span>
+              <span className="text-sm font-semibold">Starred Items</span>
             </div>
             <Badge className="bg-gradient-to-r from-yellow-200 to-yellow-300 text-yellow-800 text-xs font-bold shadow-sm">
               {starredItems.length}
@@ -231,41 +231,26 @@ export function TwoLevelSidebar({
 
       {/* Categories */}
       <div>
-        <h3 className="text-base font-black text-gray-800 mb-4 uppercase tracking-wide font-sans">🗂️ Categories</h3>
+        <h3 className="text-sm font-medium text-gray-700 mb-3 uppercase tracking-wide">Categories</h3>
         <div className="space-y-1">
           {categories.map((category) => {
             const IconComponent = getCategoryIcon(category.name);
             const isExpanded = expandedCategories.has(category.name);
             const categoryItems = items.filter(item => item.category === category.name);
             
-            // Color mapping for different categories
-            const categoryColors = {
-              'AI Tools': 'from-blue-400 via-purple-500 to-pink-500',
-              'Videos': 'from-red-400 via-pink-500 to-purple-500',
-              'Documentation': 'from-green-400 via-emerald-500 to-teal-500',
-              'Programming': 'from-indigo-400 via-blue-500 to-cyan-500',
-              'Design': 'from-pink-400 via-rose-500 to-orange-500',
-              'Business': 'from-yellow-400 via-orange-500 to-red-500',
-              'Other': 'from-gray-400 via-slate-500 to-gray-600'
-            };
-            
-            const gradientClass = categoryColors[category.name as keyof typeof categoryColors] || categoryColors['Other'];
-            
             return (
               <div key={category.name}>
                 <button
                   onClick={() => toggleCategory(category.name)}
-                  className={`flex items-center justify-between w-full text-left p-2 rounded-xl transition-all duration-200 shadow-sm ${
+                  className={`flex items-center justify-between w-full text-left p-3 rounded-lg transition-colors ${
                     selectedCategory === category.name
-                      ? 'bg-gradient-to-r from-blue-100 to-blue-50 text-blue-900 border-2 border-blue-200 shadow-md' 
-                      : 'hover:bg-gray-100 text-gray-700 hover:shadow-md'
+                      ? 'bg-blue-100 text-blue-900 border border-blue-200' 
+                      : 'hover:bg-gray-100 text-gray-700'
                   }`}
                 >
                   <div className="flex items-center space-x-3">
-                    <div className={`w-6 h-6 bg-gradient-to-r ${gradientClass} rounded-xl flex items-center justify-center shadow-lg`}>
-                      <IconComponent className="h-3 w-3 text-white" />
-                    </div>
-                    <span className="text-lg font-bold text-gray-800">{category.name}</span>
+                    <IconComponent className="h-4 w-4" />
+                    <span className="text-sm font-medium">{category.name}</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <Badge variant="secondary" className="bg-gray-200 text-gray-700 text-xs">
@@ -310,42 +295,21 @@ export function TwoLevelSidebar({
 
       {/* Recent Items */}
       <div>
-        <h3 className="text-base font-black text-gray-800 mb-4 uppercase tracking-wide font-sans">🕒 Recent Items</h3>
-        <div className="space-y-2">
+        <h3 className="text-sm font-medium text-gray-700 mb-3 uppercase tracking-wide">Recent</h3>
+        <div className="space-y-1">
           {recentItems.slice(0, 5).map((item) => {
             const IconComponent = getCategoryIcon(item.category || 'general');
-            
-            // Dynamic color for recent items based on category
-            const categoryColors = {
-              'AI Tools': 'from-blue-400 to-purple-500',
-              'Videos': 'from-red-400 to-pink-500',
-              'Documentation': 'from-green-400 to-teal-500',
-              'Programming': 'from-indigo-400 to-cyan-500',
-              'Design': 'from-pink-400 to-orange-500',
-              'Business': 'from-yellow-400 to-red-500',
-              'Other': 'from-gray-400 to-slate-600'
-            };
-            
-            const gradientClass = categoryColors[item.category as keyof typeof categoryColors] || categoryColors['Other'];
-            
             return (
               <button
                 key={item.id}
                 onClick={() => onQuickSearch(item.name || '')}
-                className="flex items-center space-x-3 w-full text-left p-3 rounded-xl hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 transition-all duration-200 text-gray-700 hover:shadow-md"
+                className="flex items-center space-x-3 w-full text-left p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-700"
               >
-                <div className={`w-7 h-7 bg-gradient-to-r ${gradientClass} rounded-lg flex items-center justify-center shadow-md`}>
-                  <IconComponent className="h-3 w-3 text-white" />
-                </div>
+                <IconComponent className="h-3 w-3" />
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-bold text-gray-800 truncate">{item.name}</div>
-                  <div className="text-xs font-medium text-gray-600 truncate">{item.category}</div>
+                  <div className="text-xs font-medium truncate">{item.name}</div>
+                  <div className="text-xs text-gray-500 truncate">{item.category}</div>
                 </div>
-                {item.favorite && (
-                  <div className="w-5 h-5 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
-                    <Star className="h-2 w-2 text-white" />
-                  </div>
-                )}
               </button>
             );
           })}
