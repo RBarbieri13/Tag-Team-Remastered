@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { IntelligentSidebar } from "@/components/intelligent-sidebar";
+import { ModernSidebar } from "@/components/modern-sidebar";
 import { EnhancedKnowledgeGrid } from "@/components/enhanced-knowledge-grid";
 import { MobileKnowledgeTable } from "@/components/mobile-knowledge-table";
 import { DenseKnowledgeTable } from "@/components/dense-knowledge-table";
@@ -325,7 +325,7 @@ export default function KnowledgeBase() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-gray-50">
       {/* Top Navigation */}
       <TopNavigation
         currentView={currentView}
@@ -337,8 +337,8 @@ export default function KnowledgeBase() {
       />
 
       {/* Main Content Area */}
-      <div className="flex flex-1 overflow-hidden">
-        <IntelligentSidebar
+      <div className="flex flex-1 overflow-hidden bg-gray-100">
+        <ModernSidebar
           items={knowledgeItems || []}
           onCategoryFilter={setSelectedCategory}
           selectedCategory={selectedCategory}
@@ -350,7 +350,7 @@ export default function KnowledgeBase() {
           onWidthChange={setSidebarWidth}
         />
 
-        <main className="flex-1 flex flex-col overflow-hidden bg-white rounded-lg shadow-sm m-4 border border-slate-200">
+        <main className="flex-1 flex flex-col overflow-hidden bg-white rounded-xl shadow-lg m-4 border border-gray-200">
 
         {/* Knowledge Display */}
         <div className="flex-1 overflow-hidden p-4">
