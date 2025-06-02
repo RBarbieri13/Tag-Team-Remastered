@@ -51,16 +51,15 @@ export function MLRecommendations({ selectedItemId, showPersonalized = false }: 
   // Smart tag suggestions for selected item
   const tagSuggestionMutation = useMutation({
     mutationFn: async (itemId: number) => {
-      return apiRequest(`/api/knowledge-items/${itemId}/generate-tags`, {
-        method: 'POST'
-      });
+      const response = await apiRequest('POST', `/api/knowledge-items/${itemId}/generate-tags`);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items'] });
     },
   });
 
-  const recommendations = showPersonalized ? personalizedRecommendations : itemRecommendations;
+  const recommendations = (showPersonalized ? personalizedRecommendations : itemRecommendations) as ContentRecommendation[] | undefined;
   const isLoading = showPersonalized ? personalizedLoading : recommendationsLoading;
 
   const handleGenerateTags = () => {
@@ -133,7 +132,7 @@ export function MLRecommendations({ selectedItemId, showPersonalized = false }: 
                 </div>
               ))}
             </div>
-          ) : recommendations?.length > 0 ? (
+          ) : Array.isArray(recommendations) && recommendations.length > 0 ? (
             <div className="space-y-3">
               {recommendations.slice(0, 5).map((rec: ContentRecommendation) => (
                 <div

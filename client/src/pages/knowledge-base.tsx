@@ -47,9 +47,10 @@ export default function KnowledgeBase() {
     'name', 'category', 'url', 'tags', 'rating', 'dateAdded', 'status'
   ]);
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
-  const [currentView, setCurrentView] = useState<'grid' | 'analytics'>('grid');
+  const [currentView, setCurrentView] = useState<'grid' | 'analytics' | 'ml-recommendations'>('grid');
   const [sidebarWidth, setSidebarWidth] = useState(320);
   const [isMobile, setIsMobile] = useState(false);
+  const [selectedItemForRecommendations, setSelectedItemForRecommendations] = useState<number | null>(null);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -353,7 +354,36 @@ export default function KnowledgeBase() {
 
         {/* Knowledge Display */}
         <div className="flex-1 overflow-hidden p-4">
-          {isMobile ? (
+          {currentView === 'ml-recommendations' ? (
+            <div className="h-full flex gap-4">
+              <div className="flex-1">
+                <h2 className="text-lg font-semibold mb-4">AI-Powered Content Recommendations</h2>
+                <MLRecommendations 
+                  selectedItemId={selectedItemForRecommendations || undefined} 
+                  showPersonalized={!selectedItemForRecommendations}
+                />
+              </div>
+              <div className="w-80">
+                <h3 className="text-md font-medium mb-3">Select Item for Analysis</h3>
+                <div className="space-y-2 max-h-96 overflow-y-auto">
+                  {filteredItems.slice(0, 20).map((item) => (
+                    <div
+                      key={item.id}
+                      className={`p-2 border rounded cursor-pointer transition-colors ${
+                        selectedItemForRecommendations === item.id
+                          ? 'bg-blue-50 border-blue-300 dark:bg-blue-900 dark:border-blue-600'
+                          : 'hover:bg-gray-50 dark:hover:bg-gray-800 border-gray-200 dark:border-gray-700'
+                      }`}
+                      onClick={() => setSelectedItemForRecommendations(item.id)}
+                    >
+                      <div className="text-sm font-medium truncate">{item.name}</div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400">{item.category}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : isMobile ? (
             <MobileKnowledgeTable
               items={filteredItems}
               onToggleFavorite={handleToggleFavorite}

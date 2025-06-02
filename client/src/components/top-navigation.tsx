@@ -6,15 +6,16 @@ import {
   PlusIcon,
   MagnifyingGlassIcon,
   BellIcon,
-  UserIcon
+  UserIcon,
+  SparklesIcon
 } from "@heroicons/react/24/outline";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 interface TopNavigationProps {
-  currentView: 'grid' | 'analytics';
-  onViewChange: (view: 'grid' | 'analytics') => void;
+  currentView: 'grid' | 'analytics' | 'ml-recommendations';
+  onViewChange: (view: 'grid' | 'analytics' | 'ml-recommendations') => void;
   onAddNew: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -48,6 +49,15 @@ export function TopNavigation({
       onClick: () => {
         setActiveTab('analytics');
         onViewChange('analytics');
+      }
+    },
+    {
+      key: 'ml-recommendations',
+      label: 'ML Recommendations',
+      icon: SparklesIcon,
+      onClick: () => {
+        setActiveTab('ml-recommendations');
+        onViewChange('ml-recommendations');
       }
     },
     {
