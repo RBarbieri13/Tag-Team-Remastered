@@ -204,10 +204,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Knowledge item not found" });
       }
 
-      const { generateSmartTags } = await import("./services/aiCategorizationService");
-      const tags = await generateSmartTags(item);
+      const { generateSmartTags } = await import("./services/mlRecommendationEngine");
+      const tagSuggestions = await generateSmartTags(item);
       
-      if (tags.length > 0) {
+      if (tagSuggestions.length > 0) {
+        const tags = tagSuggestions.map(suggestion => suggestion.tag);
         const updatedItem = await storage.updateKnowledgeItem(id, { tags });
         
         // Broadcast to WebSocket clients
@@ -216,13 +217,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
           data: updatedItem
         });
 
-        res.json({ tags, updated: updatedItem });
+        res.json({ tags: tagSuggestions, updated: updatedItem });
       } else {
         res.json({ tags: [], updated: null });
       }
     } catch (error) {
       console.error("Error generating tags:", error);
       res.status(500).json({ error: "Failed to generate tags" });
+    }
+  });
+
+  // ML-powered recommendation endpoints
+  app.get("/api/knowledge-items/:id/recommendations", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const limit = parseInt(req.query.limit as string) || 5;
+      
+      const item = await storage.getKnowledgeItem(id);
+      if (!item) {
+        return res.status(404).json({ error: "Knowledge item not found" });
+      }
+
+      const { generateContentRecommendations } = await import("./services/mlRecommendationEngine");
+      const recommendations = await generateContentRecommendations(item, limit);
+      
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Error generating recommendations:", error);
+      res.status(500).json({ error: "Failed to generate recommendations" });
+    }
+  });
+
+  app.get("/api/recommendations/personalized", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 10;
+      
+      const { getPersonalizedRecommendations } = await import("./services/mlRecommendationEngine");
+      const recommendations = await getPersonalizedRecommendations(limit);
+      
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Error generating personalized recommendations:", error);
+      res.status(500).json({ error: "Failed to generate personalized recommendations" });
     }
   });
 

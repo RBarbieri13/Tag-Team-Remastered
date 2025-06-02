@@ -9,55 +9,83 @@ interface CategorySuggestion {
   tags: string[];
   confidence: number;
   reasoning: string;
+  description?: string;
 }
 
 export async function categorizeKnowledgeItem(item: KnowledgeItem): Promise<CategorySuggestion> {
   try {
+    // Generate a smart description if missing
+    let description = item.description;
+    if (!description && item.url) {
+      description = generateSmartDescription(item.name || '', item.url);
+    }
+
     const prompt = `Analyze this bookmark/knowledge item and categorize it:
     
-Title: ${item.name}
+Title: ${item.name || 'N/A'}
 URL: ${item.url}
-Description: ${item.description || 'N/A'}
-Current Category: ${item.category}
+Description: ${description || 'N/A'}
 
 Based on the content, provide a JSON response with:
-1. A primary category (e.g., "Programming", "AI Tools", "Documentation", "News", "Research", "Design", "Business", "Learning")
-2. Optional subcategory for more specific classification
+1. A primary category from: "Programming", "AI Tools", "Documentation", "News", "Research", "Design", "Business", "Learning", "Videos", "Tools", "Reference", "Social"
+2. A brief 6-10 word description summarizing the resource
 3. 3-5 relevant tags as an array
 4. Confidence score (0-1)
-5. Brief reasoning for the categorization
 
 Respond only with valid JSON in this format:
 {
   "category": "Primary Category",
-  "subCategory": "Optional Subcategory",
+  "description": "Brief 6-10 word description",
   "tags": ["tag1", "tag2", "tag3"],
-  "confidence": 0.85,
-  "reasoning": "Brief explanation"
+  "confidence": 0.85
 }`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+      model: "gpt-4o",
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
       temperature: 0.3,
-      max_tokens: 300
+      max_tokens: 200
     });
 
     const result = JSON.parse(response.choices[0].message.content || '{}');
     
     return {
-      category: result.category || "General",
+      category: result.category || "Tools",
       subCategory: result.subCategory,
       tags: result.tags || [],
       confidence: result.confidence || 0.5,
-      reasoning: result.reasoning || "AI categorization"
+      reasoning: "AI categorization",
+      description: result.description
     };
   } catch (error) {
     console.error("Error categorizing knowledge item:", error);
-    
-    // Fallback categorization based on URL patterns
     return fallbackCategorization(item);
+  }
+}
+
+function generateSmartDescription(name: string, url: string): string {
+  if (name && name.length > 10 && name.length <= 60) {
+    return name.substring(0, 60);
+  }
+  
+  try {
+    const urlObj = new URL(url);
+    const domain = urlObj.hostname.replace('www.', '');
+    const path = urlObj.pathname;
+    
+    if (domain.includes('github')) return "Code repository and development tools";
+    if (domain.includes('youtube')) return "Video tutorials and educational content";
+    if (domain.includes('stackoverflow')) return "Programming questions and solutions";
+    if (domain.includes('docs.') || path.includes('docs')) return "Technical documentation and guides";
+    if (domain.includes('blog')) return "Blog articles and insights";
+    if (domain.includes('npm')) return "JavaScript package and library";
+    if (domain.includes('medium')) return "Medium articles and stories";
+    
+    const company = domain.split('.')[0];
+    return `${company.charAt(0).toUpperCase() + company.slice(1)} platform resource`;
+  } catch {
+    return name?.substring(0, 60) || "Web resource and tools";
   }
 }
 
@@ -137,10 +165,12 @@ export async function batchCategorizeUnsortedItems(): Promise<{ processed: numbe
       try {
         const suggestion = await categorizeKnowledgeItem(item);
         
-        if (suggestion.confidence > 0.6) {
+        // Always update if we have a reasonable suggestion
+        if (suggestion.confidence > 0.4) {
           const updates: Partial<InsertKnowledgeItem> = {
             category: suggestion.category,
             tags: suggestion.tags,
+            description: suggestion.description || generateSmartDescription(item.name || '', item.url)
           };
           
           const updatedItem = await storage.updateKnowledgeItem(item.id, updates);
@@ -151,11 +181,12 @@ export async function batchCategorizeUnsortedItems(): Promise<{ processed: numbe
         
         processed++;
         
-        // Rate limiting - pause between requests
-        await new Promise(resolve => setTimeout(resolve, 100));
+        // Rate limiting to avoid overwhelming the API
+        await new Promise(resolve => setTimeout(resolve, 200));
         
       } catch (error) {
         console.error(`Error processing item ${item.id}:`, error);
+        processed++;
       }
     }
     

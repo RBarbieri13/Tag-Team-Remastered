@@ -12,6 +12,41 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import type { KnowledgeItem } from "@shared/schema";
 
+// Generate description from URL and title
+function generateDescription(name: string, url: string): string {
+  if (!name && !url) return "";
+  
+  // Use the name if it's descriptive enough
+  if (name && name.length > 10 && name.length <= 60) {
+    return name.substring(0, 60);
+  }
+  
+  // Extract meaningful description from URL
+  try {
+    const urlObj = new URL(url);
+    const domain = urlObj.hostname.replace('www.', '');
+    const path = urlObj.pathname;
+    
+    // Common patterns
+    if (domain.includes('github')) return "Code repository on GitHub";
+    if (domain.includes('youtube')) return "Video content on YouTube";
+    if (domain.includes('stackoverflow')) return "Programming Q&A discussion";
+    if (domain.includes('docs.') || path.includes('docs')) return "Technical documentation";
+    if (domain.includes('blog') || path.includes('blog')) return "Blog post or article";
+    if (domain.includes('wiki')) return "Wiki documentation";
+    if (domain.includes('npm')) return "NPM package information";
+    if (domain.includes('medium')) return "Medium article";
+    if (domain.includes('dev.to')) return "Developer community post";
+    if (domain.includes('reddit')) return "Reddit discussion thread";
+    
+    // Fallback to domain name
+    const company = domain.split('.')[0];
+    return `${company.charAt(0).toUpperCase() + company.slice(1)} resource`;
+  } catch {
+    return name?.substring(0, 60) || "Web resource";
+  }
+}
+
 interface DenseKnowledgeTableProps {
   items: KnowledgeItem[];
   onToggleFavorite: (id: number, favorite: boolean) => void;
@@ -290,6 +325,22 @@ export function DenseKnowledgeTable({
       sortable: true,
       filter: true,
       editable: true,
+    },
+    {
+      headerName: "Description",
+      field: "description",
+      width: 150,
+      sortable: true,
+      filter: true,
+      editable: true,
+      cellRenderer: (params: ICellRendererParams) => {
+        const description = params.value || generateDescription(params.data.name, params.data.url);
+        return (
+          <span className="text-xs text-gray-600 truncate" title={description}>
+            {description}
+          </span>
+        );
+      }
     },
     {
       headerName: "Tags",
