@@ -1,18 +1,11 @@
-import { useState, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { 
-  SparklesIcon, 
-  TagIcon, 
-  ChartBarIcon, 
-  StarIcon,
-  ArrowTopRightOnSquareIcon,
-  BoltIcon 
-} from '@heroicons/react/24/outline';
-import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { apiRequest } from '@/lib/queryClient';
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Brain, Tags, TrendingUp, Star, ExternalLink, Lightbulb } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface ContentRecommendation {
   id: number;
@@ -22,215 +15,261 @@ interface ContentRecommendation {
   similarityScore: number;
   reason: string;
   tags: string[];
+  confidence: number;
 }
 
-interface AutoTagSuggestion {
+interface SmartTagSuggestion {
   tag: string;
   confidence: number;
   reason: string;
+  category: string;
 }
 
-interface TrendingTag {
-  tag: string;
-  count: number;
-  trend: 'up' | 'down' | 'stable';
+interface MLRecommendationsProps {
+  selectedItemId?: number;
+  showPersonalized?: boolean;
 }
 
-export function MLRecommendations() {
-  const [selectedCategory, setSelectedCategory] = useState<string>('');
+export function MLRecommendations({ selectedItemId, showPersonalized = false }: MLRecommendationsProps) {
+  const [expandedRecommendation, setExpandedRecommendation] = useState<number | null>(null);
+  const queryClient = useQueryClient();
 
-  // Fetch personalized recommendations
-  const { data: recommendations = [], isLoading: isLoadingRecs } = useQuery<ContentRecommendation[]>({
-    queryKey: ['/api/recommendations'],
-    enabled: !selectedCategory
+  // Content recommendations based on selected item
+  const { data: itemRecommendations, isLoading: recommendationsLoading } = useQuery({
+    queryKey: ['/api/knowledge-items', selectedItemId, 'recommendations'],
+    enabled: !!selectedItemId && !showPersonalized,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Fetch category-specific recommendations
-  const { data: categoryRecs = [] } = useQuery<ContentRecommendation[]>({
-    queryKey: ['/api/recommendations/category', selectedCategory],
-    enabled: !!selectedCategory
+  // Personalized recommendations
+  const { data: personalizedRecommendations, isLoading: personalizedLoading } = useQuery({
+    queryKey: ['/api/recommendations/personalized'],
+    enabled: showPersonalized,
+    staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
-  // Fetch trending tags
-  const { data: trendingTags = [] } = useQuery<TrendingTag[]>({
-    queryKey: ['/api/trending-tags'],
+  // Smart tag suggestions for selected item
+  const tagSuggestionMutation = useMutation({
+    mutationFn: async (itemId: number) => {
+      return apiRequest(`/api/knowledge-items/${itemId}/generate-tags`, {
+        method: 'POST'
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items'] });
+    },
   });
 
-  const displayRecommendations = selectedCategory ? categoryRecs : recommendations;
+  const recommendations = showPersonalized ? personalizedRecommendations : itemRecommendations;
+  const isLoading = showPersonalized ? personalizedLoading : recommendationsLoading;
 
-  const getConfidenceColor = (confidence: number) => {
-    if (confidence >= 0.8) return 'bg-green-100 text-green-800 border-green-200';
-    if (confidence >= 0.6) return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-    return 'bg-gray-100 text-gray-800 border-gray-200';
-  };
-
-  const getTrendIcon = (trend: string) => {
-    switch (trend) {
-      case 'up': return <ChartBarIcon className="w-3 h-3 text-green-500" />;
-      case 'down': return <ChartBarIcon className="w-3 h-3 text-red-500 rotate-180" />;
-      default: return <div className="w-3 h-3 bg-gray-400 rounded-full" />;
+  const handleGenerateTags = () => {
+    if (selectedItemId) {
+      tagSuggestionMutation.mutate(selectedItemId);
     }
   };
 
-  const renderStars = (score: number) => {
-    const stars = Math.round(score * 5);
-    return Array.from({ length: 5 }, (_, i) => (
-      <StarIcon
-        key={i}
-        className={`w-3 h-3 ${i < stars ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
-      />
-    ));
+  const getConfidenceColor = (confidence: number) => {
+    if (confidence >= 0.8) return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300";
+    if (confidence >= 0.6) return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300";
+    return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300";
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg shadow-lg">
-            <SparklesIcon className="w-6 h-6 text-white" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900">AI Recommendations</h2>
-            <p className="text-gray-600">Personalized content suggestions powered by machine learning</p>
-          </div>
-        </div>
-      </div>
+  const getSimilarityScoreColor = (score: number) => {
+    if (score >= 0.8) return "text-green-600 dark:text-green-400";
+    if (score >= 0.6) return "text-yellow-600 dark:text-yellow-400";
+    return "text-gray-600 dark:text-gray-400";
+  };
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Content Recommendations */}
-        <div className="lg:col-span-2">
-          <Card className="shadow-lg border-0 bg-white">
-            <CardHeader className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-t-lg">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <BoltIcon className="w-5 h-5" />
-                Recommended for You
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6">
-              {isLoadingRecs ? (
-                <div className="space-y-4">
-                  {Array.from({ length: 3 }, (_, i) => (
-                    <div key={i} className="animate-pulse">
-                      <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                      <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-                    </div>
-                  ))}
+  if (!selectedItemId && !showPersonalized) {
+    return (
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Brain className="h-5 w-5" />
+            ML Recommendations
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            Select an item from the knowledge base to see AI-powered content recommendations and smart tag suggestions.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Content Recommendations */}
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            {showPersonalized ? (
+              <>
+                <TrendingUp className="h-5 w-5" />
+                Personalized Recommendations
+              </>
+            ) : (
+              <>
+                <Brain className="h-5 w-5" />
+                Similar Content
+              </>
+            )}
+          </CardTitle>
+          {showPersonalized && (
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Based on your interests and activity patterns
+            </p>
+          )}
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="animate-pulse">
+                  <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4 mb-2"></div>
+                  <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
                 </div>
-              ) : displayRecommendations.length === 0 ? (
-                <div className="text-center py-8">
-                  <SparklesIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600">Add some knowledge items to get personalized recommendations!</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {displayRecommendations.map((rec) => (
-                    <div key={rec.id} className="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <h3 className="font-semibold text-gray-900 line-clamp-1">{rec.title}</h3>
-                            <a
-                              href={rec.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-indigo-500 hover:text-indigo-700"
-                            >
-                              <ArrowTopRightOnSquareIcon className="w-4 h-4" />
-                            </a>
-                          </div>
-                          <p className="text-sm text-gray-600 mb-3">{rec.reason}</p>
-                          <div className="flex items-center gap-4">
-                            <Badge variant="outline" className="text-xs">
-                              {rec.category}
+              ))}
+            </div>
+          ) : recommendations?.length > 0 ? (
+            <div className="space-y-3">
+              {recommendations.slice(0, 5).map((rec: ContentRecommendation) => (
+                <div
+                  key={rec.id}
+                  className="border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h4 className="font-medium text-sm truncate">{rec.title}</h4>
+                        <Badge variant="outline" className="text-xs">
+                          {rec.category}
+                        </Badge>
+                      </div>
+                      
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                        {rec.reason}
+                      </p>
+                      
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className={`text-xs font-medium ${getSimilarityScoreColor(rec.similarityScore)}`}>
+                            {Math.round(rec.similarityScore * 100)}% match
+                          </span>
+                          <Badge className={`text-xs ${getConfidenceColor(rec.confidence)}`}>
+                            {Math.round(rec.confidence * 100)}% confidence
+                          </Badge>
+                        </div>
+                        
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 w-6 p-0"
+                          onClick={() => window.open(rec.url, '_blank')}
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                        </Button>
+                      </div>
+                      
+                      {rec.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {rec.tags.slice(0, 3).map((tag) => (
+                            <Badge key={tag} variant="secondary" className="text-xs">
+                              {tag}
                             </Badge>
-                            <div className="flex items-center gap-1">
-                              {renderStars(rec.similarityScore)}
-                              <span className="text-xs text-gray-500 ml-1">
-                                {Math.round(rec.similarityScore * 100)}% match
-                              </span>
-                            </div>
-                          </div>
-                          {rec.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-1 mt-2">
-                              {rec.tags.slice(0, 3).map((tag, index) => (
-                                <Badge key={index} variant="secondary" className="text-xs">
-                                  {tag}
-                                </Badge>
-                              ))}
-                            </div>
+                          ))}
+                          {rec.tags.length > 3 && (
+                            <Badge variant="secondary" className="text-xs">
+                              +{rec.tags.length - 3} more
+                            </Badge>
                           )}
                         </div>
-                      </div>
+                      )}
                     </div>
-                  ))}
+                  </div>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              No recommendations available yet. Add more content to improve suggestions.
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
-        {/* Trending Tags */}
-        <div className="space-y-6">
-          <Card className="shadow-lg border-0">
-            <CardHeader className="bg-gradient-to-r from-green-500 to-teal-600 text-white rounded-t-lg">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <ChartBarIcon className="w-5 h-5" />
-                Trending Tags
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-4">
-              {trendingTags.length === 0 ? (
-                <div className="text-center py-4">
-                  <TagIcon className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                  <p className="text-sm text-gray-600">No trending tags yet</p>
-                </div>
-              ) : (
+      {/* Smart Tag Generation */}
+      {selectedItemId && !showPersonalized && (
+        <Card className="w-full">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Tags className="h-5 w-5" />
+              Smart Tag Generation
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Generate AI-powered tags to improve content discoverability and organization.
+              </p>
+              
+              <Button
+                onClick={handleGenerateTags}
+                disabled={tagSuggestionMutation.isPending}
+                className="w-full"
+                variant="outline"
+              >
+                <Lightbulb className="h-4 w-4 mr-2" />
+                {tagSuggestionMutation.isPending ? "Generating Tags..." : "Generate Smart Tags"}
+              </Button>
+              
+              {tagSuggestionMutation.data?.tags && (
                 <div className="space-y-2">
-                  {trendingTags.slice(0, 8).map((tag, index) => (
-                    <div key={tag.tag} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 bg-gradient-to-br from-green-400 to-teal-500 rounded text-white text-xs flex items-center justify-center font-bold">
-                          {index + 1}
+                  <Separator />
+                  <h4 className="text-sm font-medium">Generated Tags:</h4>
+                  <div className="space-y-2">
+                    {tagSuggestionMutation.data.tags.map((tagSuggestion: SmartTagSuggestion, index: number) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Badge variant="default" className="text-xs">
+                            {tagSuggestion.tag}
+                          </Badge>
+                          <span className="text-xs text-gray-600 dark:text-gray-400">
+                            {tagSuggestion.category}
+                          </span>
                         </div>
-                        <span className="font-medium text-gray-900">{tag.tag}</span>
+                        
+                        <div className="flex items-center gap-2">
+                          <Badge className={`text-xs ${getConfidenceColor(tagSuggestion.confidence)}`}>
+                            {Math.round(tagSuggestion.confidence * 100)}%
+                          </Badge>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-gray-600">{tag.count}</span>
-                        {getTrendIcon(tag.trend)}
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
+                  
+                  {tagSuggestionMutation.data.updated && (
+                    <p className="text-xs text-green-600 dark:text-green-400">
+                      ✓ Tags applied successfully
+                    </p>
+                  )}
                 </div>
               )}
-            </CardContent>
-          </Card>
-
-          {/* Auto-Tagging Feature Preview */}
-          <Card className="shadow-lg border-0">
-            <CardHeader className="bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-t-lg">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <TagIcon className="w-5 h-5" />
-                Smart Auto-Tagging
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-4">
-              <div className="text-center">
-                <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <SparklesIcon className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="font-semibold text-gray-900 mb-2">AI-Powered Tagging</h3>
-                <p className="text-sm text-gray-600 mb-4">
-                  Our ML engine automatically suggests relevant tags when you add new content.
+              
+              {tagSuggestionMutation.error && (
+                <p className="text-xs text-red-600 dark:text-red-400">
+                  Failed to generate tags. Please try again.
                 </p>
-                <Badge className="bg-gradient-to-r from-orange-500 to-red-600 text-white">
-                  Active on New Items
-                </Badge>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

@@ -123,7 +123,7 @@ function getPatternBasedRecommendations(
   targetItem: KnowledgeItem,
   candidates: KnowledgeItem[],
   limit: number
-): Promise<ContentRecommendation[]> {
+): ContentRecommendation[] {
   const recommendations: ContentRecommendation[] = [];
   
   // Category-based similarity
@@ -136,12 +136,12 @@ function getPatternBasedRecommendations(
     let reason = `Same category: ${item.category}`;
     
     // Tag overlap bonus
-    const targetTags = new Set(targetItem.tags || []);
-    const itemTags = new Set(item.tags || []);
-    const commonTags = [...targetTags].filter(tag => itemTags.has(tag));
+    const targetTags = targetItem.tags || [];
+    const itemTags = item.tags || [];
+    const commonTags = targetTags.filter(tag => itemTags.includes(tag));
     
     if (commonTags.length > 0) {
-      score += 0.2 * (commonTags.length / Math.max(targetTags.size, itemTags.size));
+      score += 0.2 * (commonTags.length / Math.max(targetTags.length, itemTags.length));
       reason += `, shared tags: ${commonTags.join(', ')}`;
     }
     
@@ -163,7 +163,7 @@ function getPatternBasedRecommendations(
     });
   });
   
-  return Promise.resolve(recommendations.slice(0, limit));
+  return recommendations.slice(0, limit);
 }
 
 function getFallbackRecommendations(targetItem: KnowledgeItem, limit: number): ContentRecommendation[] {

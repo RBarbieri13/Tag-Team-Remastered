@@ -17,6 +17,7 @@ import { AdvancedToolbar } from "@/components/advanced-toolbar";
 import { AnalyticsDashboard } from "@/components/analytics-dashboard";
 import { TopNavigation } from "@/components/top-navigation";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
+import { MLRecommendations } from "@/components/ml-recommendations";
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
 import type { KnowledgeItem } from "@shared/schema";
 
