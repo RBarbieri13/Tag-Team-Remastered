@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { ModernSidebar } from "@/components/modern-sidebar";
+import { TwoLevelSidebar } from "@/components/two-level-sidebar";
 import { EnhancedKnowledgeGrid } from "@/components/enhanced-knowledge-grid";
 import { MobileKnowledgeTable } from "@/components/mobile-knowledge-table";
 import { DenseKnowledgeTable } from "@/components/dense-knowledge-table";
@@ -338,7 +338,7 @@ export default function KnowledgeBase() {
 
       {/* Main Content Area */}
       <div className="flex flex-1 overflow-hidden bg-gray-100">
-        <ModernSidebar
+        <TwoLevelSidebar
           items={knowledgeItems || []}
           onCategoryFilter={setSelectedCategory}
           selectedCategory={selectedCategory}
