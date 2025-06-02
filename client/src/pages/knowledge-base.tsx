@@ -420,14 +420,11 @@ export default function KnowledgeBase() {
               />
             </div>
           ) : (
-            <div className="p-4">
-              <DenseKnowledgeTable
+            <div className="p-6">
+              <DynamicContentShowcase
                 items={filteredItems}
+                onItemClick={(item) => window.open(item.url, '_blank')}
                 onToggleFavorite={handleToggleFavorite}
-                onEdit={handleEditItem}
-                onDelete={handleDeleteItem}
-                onUpdateField={handleUpdateField}
-                isLoading={isLoadingItems}
               />
             </div>
           )}
