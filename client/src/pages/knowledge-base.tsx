@@ -18,6 +18,8 @@ import { AnalyticsDashboard } from "@/components/analytics-dashboard";
 import { TopNavigation } from "@/components/top-navigation";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { MLRecommendations } from "@/components/ml-recommendations";
+import { AdvancedKnowledgeActions } from "@/components/advanced-knowledge-actions";
+import { EnhancedDataTable } from "@/components/enhanced-data-table";
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
 import type { KnowledgeItem } from "@shared/schema";
 
@@ -47,10 +49,11 @@ export default function KnowledgeBase() {
     'name', 'category', 'url', 'tags', 'rating', 'dateAdded', 'status'
   ]);
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
-  const [currentView, setCurrentView] = useState<'grid' | 'analytics' | 'ml-recommendations'>('grid');
+  const [currentView, setCurrentView] = useState<'grid' | 'analytics' | 'ml-recommendations' | 'advanced-table'>('grid');
   const [sidebarWidth, setSidebarWidth] = useState(320);
   const [isMobile, setIsMobile] = useState(false);
   const [selectedItemForRecommendations, setSelectedItemForRecommendations] = useState<number | null>(null);
+  const [selectedItemsForActions, setSelectedItemsForActions] = useState<KnowledgeItem[]>([]);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -353,9 +356,13 @@ export default function KnowledgeBase() {
         <main className="flex-1 flex flex-col overflow-hidden bg-white rounded-xl shadow-lg m-4 border border-gray-200">
 
         {/* Knowledge Display */}
-        <div className="flex-1 overflow-hidden p-4">
-          {currentView === 'ml-recommendations' ? (
-            <div className="h-full flex gap-4">
+        <div className="flex-1 overflow-hidden">
+          {currentView === 'analytics' ? (
+            <div className="p-6 h-full overflow-y-auto">
+              <AnalyticsDashboard items={filteredItems} />
+            </div>
+          ) : currentView === 'ml-recommendations' ? (
+            <div className="h-full flex gap-4 p-4">
               <div className="flex-1">
                 <h2 className="text-lg font-semibold mb-4">AI-Powered Content Recommendations</h2>
                 <MLRecommendations 
@@ -371,35 +378,57 @@ export default function KnowledgeBase() {
                       key={item.id}
                       className={`p-2 border rounded cursor-pointer transition-colors ${
                         selectedItemForRecommendations === item.id
-                          ? 'bg-blue-50 border-blue-300 dark:bg-blue-900 dark:border-blue-600'
-                          : 'hover:bg-gray-50 dark:hover:bg-gray-800 border-gray-200 dark:border-gray-700'
+                          ? 'bg-blue-50 border-blue-300'
+                          : 'hover:bg-gray-50 border-gray-200'
                       }`}
                       onClick={() => setSelectedItemForRecommendations(item.id)}
                     >
                       <div className="text-sm font-medium truncate">{item.name}</div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400">{item.category}</div>
+                      <div className="text-xs text-gray-500">{item.category}</div>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
+          ) : currentView === 'advanced-table' ? (
+            <div className="h-full flex flex-col">
+              <div className="p-4 border-b border-gray-200">
+                <AdvancedKnowledgeActions 
+                  selectedItems={selectedItemsForActions}
+                  onSelectionChange={setSelectedItemsForActions}
+                  onItemUpdate={handleUpdateField}
+                />
+              </div>
+              <div className="flex-1">
+                <EnhancedDataTable
+                  items={filteredItems}
+                  onItemSelect={setSelectedItemsForActions}
+                  onItemUpdate={handleUpdateField}
+                  isLoading={isLoadingItems}
+                />
+              </div>
+            </div>
           ) : isMobile ? (
-            <MobileKnowledgeTable
-              items={filteredItems}
-              onToggleFavorite={handleToggleFavorite}
-              onEdit={handleEditItem}
-              onDelete={handleDeleteItem}
-              isLoading={isLoadingItems}
-            />
+            <div className="p-4">
+              <MobileKnowledgeTable
+                items={filteredItems}
+                onToggleFavorite={handleToggleFavorite}
+                onEdit={handleEditItem}
+                onDelete={handleDeleteItem}
+                isLoading={isLoadingItems}
+              />
+            </div>
           ) : (
-            <DenseKnowledgeTable
-              items={filteredItems}
-              onToggleFavorite={handleToggleFavorite}
-              onEdit={handleEditItem}
-              onDelete={handleDeleteItem}
-              onUpdateField={handleUpdateField}
-              isLoading={isLoadingItems}
-            />
+            <div className="p-4">
+              <DenseKnowledgeTable
+                items={filteredItems}
+                onToggleFavorite={handleToggleFavorite}
+                onEdit={handleEditItem}
+                onDelete={handleDeleteItem}
+                onUpdateField={handleUpdateField}
+                isLoading={isLoadingItems}
+              />
+            </div>
           )}
           </div>
         </main>

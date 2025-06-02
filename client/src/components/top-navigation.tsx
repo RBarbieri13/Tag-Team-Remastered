@@ -14,8 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 interface TopNavigationProps {
-  currentView: 'grid' | 'analytics' | 'ml-recommendations';
-  onViewChange: (view: 'grid' | 'analytics' | 'ml-recommendations') => void;
+  currentView: 'grid' | 'analytics' | 'ml-recommendations' | 'advanced-table';
+  onViewChange: (view: 'grid' | 'analytics' | 'ml-recommendations' | 'advanced-table') => void;
   onAddNew: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
