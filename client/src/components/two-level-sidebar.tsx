@@ -232,7 +232,7 @@ export function TwoLevelSidebar({
       {/* Categories */}
       <div>
         <h3 className="text-base font-black text-gray-800 mb-4 uppercase tracking-wide font-sans">🗂️ Categories</h3>
-        <div className="space-y-2">
+        <div className="space-y-1">
           {categories.map((category) => {
             const IconComponent = getCategoryIcon(category.name);
             const isExpanded = expandedCategories.has(category.name);
@@ -255,17 +255,17 @@ export function TwoLevelSidebar({
               <div key={category.name}>
                 <button
                   onClick={() => toggleCategory(category.name)}
-                  className={`flex items-center justify-between w-full text-left p-3 rounded-xl transition-all duration-200 shadow-sm ${
+                  className={`flex items-center justify-between w-full text-left p-2 rounded-xl transition-all duration-200 shadow-sm ${
                     selectedCategory === category.name
                       ? 'bg-gradient-to-r from-blue-100 to-blue-50 text-blue-900 border-2 border-blue-200 shadow-md' 
                       : 'hover:bg-gray-100 text-gray-700 hover:shadow-md'
                   }`}
                 >
                   <div className="flex items-center space-x-3">
-                    <div className={`w-8 h-8 bg-gradient-to-r ${gradientClass} rounded-xl flex items-center justify-center shadow-lg`}>
-                      <IconComponent className="h-4 w-4 text-white" />
+                    <div className={`w-6 h-6 bg-gradient-to-r ${gradientClass} rounded-xl flex items-center justify-center shadow-lg`}>
+                      <IconComponent className="h-3 w-3 text-white" />
                     </div>
-                    <span className="text-base font-bold text-gray-800">{category.name}</span>
+                    <span className="text-lg font-bold text-gray-800">{category.name}</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <Badge variant="secondary" className="bg-gray-200 text-gray-700 text-xs">
