@@ -20,6 +20,7 @@ import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { MLRecommendations } from "@/components/ml-recommendations";
 import { AdvancedKnowledgeActions } from "@/components/advanced-knowledge-actions";
 import { EnhancedDataTable } from "@/components/enhanced-data-table";
+import { DynamicContentShowcase } from "@/components/dynamic-content-showcase";
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
 import type { KnowledgeItem } from "@shared/schema";
 
