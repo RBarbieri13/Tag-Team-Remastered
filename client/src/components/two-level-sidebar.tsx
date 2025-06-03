@@ -191,38 +191,38 @@ export function TwoLevelSidebar({
 
       {/* Quick Access */}
       <div>
-        <h3 className="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wider font-sans">⚡ Quick Access</h3>
-        <div className="space-y-2">
+        <h3 className="text-xs font-medium text-gray-600 mb-3 uppercase tracking-wide">Navigation</h3>
+        <div className="space-y-1">
           <button
             onClick={() => onCategoryFilter('')}
-            className={`flex items-center justify-between w-full text-left p-3 rounded-xl transition-all duration-200 shadow-sm ${
+            className={`flex items-center justify-between w-full text-left p-2 rounded-lg transition-colors ${
               selectedCategory === '' 
-                ? 'bg-gradient-to-r from-blue-100 to-blue-50 text-blue-900 border-2 border-blue-200 shadow-md' 
-                : 'hover:bg-gray-100 text-gray-700 hover:shadow-md'
+                ? 'bg-blue-50 text-blue-700 border border-blue-200' 
+                : 'hover:bg-gray-50 text-gray-700'
             }`}
           >
-            <div className="flex items-center space-x-3">
-              <div className="w-6 h-6 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg flex items-center justify-center">
-                <Archive className="h-3 w-3 text-white" />
+            <div className="flex items-center space-x-2">
+              <div className="w-4 h-4 bg-blue-500 rounded flex items-center justify-center">
+                <Archive className="h-2 w-2 text-white" />
               </div>
-              <span className="text-sm font-semibold">All Items</span>
+              <span className="text-sm">All Items</span>
             </div>
-            <Badge className="bg-gradient-to-r from-gray-200 to-gray-300 text-gray-800 text-xs font-bold shadow-sm">
+            <Badge variant="secondary" className="bg-gray-100 text-gray-700 text-xs">
               {items.length}
             </Badge>
           </button>
           
           <button
             onClick={() => onCategoryFilter('favorites')}
-            className="flex items-center justify-between w-full text-left p-3 rounded-xl hover:bg-gray-100 transition-all duration-200 text-gray-700 hover:shadow-md"
+            className="flex items-center justify-between w-full text-left p-2 rounded-lg hover:bg-gray-50 transition-colors text-gray-700"
           >
-            <div className="flex items-center space-x-3">
-              <div className="w-6 h-6 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-lg flex items-center justify-center">
-                <Star className="h-3 w-3 text-white" />
+            <div className="flex items-center space-x-2">
+              <div className="w-4 h-4 bg-yellow-500 rounded flex items-center justify-center">
+                <Star className="h-2 w-2 text-white" />
               </div>
-              <span className="text-sm font-semibold">Starred Items</span>
+              <span className="text-sm">Starred Items</span>
             </div>
-            <Badge className="bg-gradient-to-r from-yellow-200 to-yellow-300 text-yellow-800 text-xs font-bold shadow-sm">
+            <Badge variant="secondary" className="bg-gray-100 text-gray-700 text-xs">
               {starredItems.length}
             </Badge>
           </button>
@@ -231,7 +231,7 @@ export function TwoLevelSidebar({
 
       {/* Categories */}
       <div>
-        <h3 className="text-sm font-medium text-gray-700 mb-3 uppercase tracking-wide">Categories</h3>
+        <h3 className="text-xs font-medium text-gray-600 mb-3 uppercase tracking-wide">Categories</h3>
         <div className="space-y-1">
           {categories.map((category) => {
             const IconComponent = getCategoryIcon(category.name);
@@ -242,24 +242,26 @@ export function TwoLevelSidebar({
               <div key={category.name}>
                 <button
                   onClick={() => toggleCategory(category.name)}
-                  className={`flex items-center justify-between w-full text-left p-3 rounded-lg transition-colors ${
+                  className={`flex items-center justify-between w-full text-left p-2 rounded-lg transition-colors ${
                     selectedCategory === category.name
-                      ? 'bg-blue-100 text-blue-900 border border-blue-200' 
-                      : 'hover:bg-gray-100 text-gray-700'
+                      ? 'bg-blue-50 text-blue-700 border border-blue-200' 
+                      : 'hover:bg-gray-50 text-gray-700'
                   }`}
                 >
-                  <div className="flex items-center space-x-3">
-                    <IconComponent className="h-4 w-4" />
-                    <span className="text-sm font-medium">{category.name}</span>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-4 h-4 bg-gray-500 rounded flex items-center justify-center">
+                      <IconComponent className="h-2 w-2 text-white" />
+                    </div>
+                    <span className="text-sm">{category.name}</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Badge variant="secondary" className="bg-gray-200 text-gray-700 text-xs">
+                    <Badge variant="secondary" className="bg-gray-100 text-gray-700 text-xs">
                       {category.count}
                     </Badge>
                     {isExpanded ? (
-                      <ChevronDown className="h-3 w-3" />
+                      <ChevronDown className="h-3 w-3 text-gray-400" />
                     ) : (
-                      <ChevronRight className="h-3 w-3" />
+                      <ChevronRight className="h-3 w-3 text-gray-400" />
                     )}
                   </div>
                 </button>
@@ -399,14 +401,10 @@ export function TwoLevelSidebar({
   return (
     <div className="flex h-full relative">
       {/* Outer Icon Strip */}
-      <div className="w-16 bg-gradient-to-b from-gray-800 via-gray-700 to-gray-800 border-r border-gray-600 flex flex-col items-center py-6 space-y-3 shadow-xl relative">
-        {/* Decorative gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-transparent to-purple-500/10 pointer-events-none"></div>
-        
+      <div className="w-16 bg-gray-100 border-r border-gray-200 flex flex-col items-center py-4 space-y-2">
         {/* Logo area */}
-        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg mb-2 relative">
-          <span className="text-white font-black text-lg font-mono">T</span>
-          <div className="absolute inset-0 bg-white/20 rounded-2xl blur-sm"></div>
+        <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mb-3">
+          <span className="text-white font-semibold text-sm">T</span>
         </div>
         
         {mainSections.map((section) => {
@@ -417,27 +415,17 @@ export function TwoLevelSidebar({
             <button
               key={section.id}
               onClick={() => setActiveMainSection(section.id)}
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 relative group ${
+              className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
                 isActive 
-                  ? `bg-gradient-to-br ${section.color} text-white shadow-xl scale-110 ring-2 ring-white/30` 
-                  : `text-gray-300 hover:text-white hover:bg-gradient-to-br ${section.hoverColor} hover:shadow-lg hover:scale-105`
+                  ? 'bg-blue-500 text-white' 
+                  : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200'
               }`}
               title={section.tooltip}
             >
-              <Icon className="h-6 w-6 relative z-10" />
-              {isActive && (
-                <div className="absolute inset-0 bg-white/20 rounded-2xl blur-sm"></div>
-              )}
-              {/* Pulse animation for active state */}
-              {isActive && (
-                <div className="absolute inset-0 bg-white/10 rounded-2xl animate-pulse"></div>
-              )}
+              <Icon className="h-4 w-4" />
             </button>
           );
         })}
-        
-        {/* Decorative elements */}
-        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 w-8 h-1 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full opacity-50"></div>
       </div>
 
       {/* Main Navigation Area */}
