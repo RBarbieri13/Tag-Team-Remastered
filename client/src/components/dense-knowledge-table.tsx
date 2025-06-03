@@ -56,6 +56,8 @@ interface DenseKnowledgeTableProps {
   onDelete: (id: number) => void;
   onUpdateField?: (id: number, field: string, value: any) => void;
   isLoading?: boolean;
+  selectedItems?: number[];
+  onSelectionChange?: (selectedIds: number[]) => void;
 }
 
 const getCompanyLogo = (url: string) => {

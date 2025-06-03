@@ -101,31 +101,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Update knowledge item field
-  app.patch("/api/knowledge-items/:id", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const updates = req.body;
-      
-      const updatedItem = await storage.updateKnowledgeItem(id, updates);
-      
-      if (!updatedItem) {
-        return res.status(404).json({ error: "Knowledge item not found" });
-      }
-
-      // Broadcast to WebSocket clients
-      broadcastToClients({
-        type: "knowledge-item-updated",
-        data: updatedItem
-      });
-
-      res.json(updatedItem);
-    } catch (error) {
-      console.error("Error updating knowledge item:", error);
-      res.status(500).json({ error: "Failed to update knowledge item" });
-    }
-  });
-
   // Delete knowledge item
   app.delete("/api/knowledge-items/:id", async (req, res) => {
     try {
@@ -149,6 +124,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Bulk operations
+  app.post("/api/knowledge-items/bulk-delete", async (req, res) => {
+    try {
+      const { ids } = req.body;
+      if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ error: "Invalid or empty ids array" });
+      }
+
+      const results = await Promise.allSettled(
+        ids.map(id => storage.deleteKnowledgeItem(parseInt(id)))
+      );
+
+      const successful = results.filter(result => result.status === 'fulfilled' && result.value).length;
+      const failed = results.length - successful;
+
+      // Broadcast to WebSocket clients
+      broadcastToClients({
+        type: "knowledge-items-bulk-deleted",
+        data: { ids: ids.filter((_, index) => results[index].status === 'fulfilled'), successful, failed }
+      });
+
+      res.json({ successful, failed, total: ids.length });
+    } catch (error) {
+      console.error("Error bulk deleting knowledge items:", error);
+      res.status(500).json({ error: "Failed to bulk delete knowledge items" });
+    }
+  });
+
+  app.post("/api/knowledge-items/bulk-update", async (req, res) => {
+    try {
+      const { ids, updates } = req.body;
+      if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ error: "Invalid or empty ids array" });
+      }
+
+      const results = await Promise.allSettled(
+        ids.map(id => storage.updateKnowledgeItem(parseInt(id), updates))
+      );
+
+      const successful = results.filter(result => result.status === 'fulfilled' && result.value).length;
+      const failed = results.length - successful;
+      const updatedItems = results
+        .filter(result => result.status === 'fulfilled' && result.value)
+        .map(result => (result as PromiseFulfilledResult<any>).value);
+
+      // Broadcast to WebSocket clients
+      broadcastToClients({
+        type: "knowledge-items-bulk-updated",
+        data: { items: updatedItems, successful, failed }
+      });
+
+      res.json({ successful, failed, total: ids.length, items: updatedItems });
+    } catch (error) {
+      console.error("Error bulk updating knowledge items:", error);
+      res.status(500).json({ error: "Failed to bulk update knowledge items" });
+    }
+  });
+
   // Search knowledge items
   app.post("/api/knowledge-items/search", async (req, res) => {
     try {
@@ -158,6 +191,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error searching knowledge items:", error);
       res.status(500).json({ error: "Failed to search knowledge items" });
+    }
+  });
+
+  // Semantic search knowledge items
+  app.post("/api/knowledge-items/semantic-search", async (req, res) => {
+    try {
+      const { query, limit = 10 } = req.body;
+      if (!query || typeof query !== 'string') {
+        return res.status(400).json({ error: "Query is required and must be a string" });
+      }
+
+      const results = await semanticSearch(query, limit);
+      res.json(results);
+    } catch (error) {
+      console.error("Error performing semantic search:", error);
+      res.status(500).json({ error: "Failed to perform semantic search" });
     }
   });
 
