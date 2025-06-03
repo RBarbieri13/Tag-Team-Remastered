@@ -17,6 +17,10 @@ import { AdvancedToolbar } from "@/components/advanced-toolbar";
 import { AnalyticsDashboard } from "@/components/analytics-dashboard";
 import { TopNavigation } from "@/components/top-navigation";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
+import { EnhancedAddItemModal } from "@/components/enhanced-add-item-modal";
+import { EnhancedSearchBar } from "@/components/enhanced-search-bar";
+import { BulkOperationsToolbar } from "@/components/bulk-operations-toolbar";
+import { useNotificationContext } from "@/components/notification-provider";
 import { MLRecommendations } from "@/components/ml-recommendations";
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
 import type { KnowledgeItem } from "@shared/schema";
@@ -48,12 +52,16 @@ export default function KnowledgeBase() {
   ]);
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
   const [currentView, setCurrentView] = useState<'grid' | 'analytics' | 'ml-recommendations'>('grid');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [semanticSearchMode, setSemanticSearchMode] = useState(false);
+  const [isEnhancedModal, setIsEnhancedModal] = useState(true);
   const [sidebarWidth, setSidebarWidth] = useState(320);
   const [isMobile, setIsMobile] = useState(false);
   const [selectedItemForRecommendations, setSelectedItemForRecommendations] = useState<number | null>(null);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { addNotification } = useNotificationContext();
 
   // Fetch knowledge items
   const { data: knowledgeItems = [], isLoading: isLoadingItems } = useQuery<KnowledgeItem[]>({
@@ -118,7 +126,7 @@ export default function KnowledgeBase() {
         subCategory: data.subCategory || undefined,
         description: data.description || undefined,
         company: data.company || undefined,
-        tags: data.tags ? data.tags.split(",").map((tag: string) => tag.trim()).filter(Boolean) : undefined,
+        tags: Array.isArray(data.tags) ? data.tags : (data.tags ? data.tags.split(",").map((tag: string) => tag.trim()).filter(Boolean) : undefined),
       });
       return response.json();
     },
@@ -126,19 +134,49 @@ export default function KnowledgeBase() {
       queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items"] });
       queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items/stats"] });
       queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
-      toast({
-        title: "Success",
-        description: "Knowledge item is being processed and will appear shortly.",
+      setIsAddModalOpen(false);
+      addNotification({
+        type: 'success',
+        title: 'Item Added Successfully',
+        description: 'Knowledge item is being processed and will appear shortly.'
       });
     },
     onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to add knowledge item",
-        variant: "destructive",
+      addNotification({
+        type: 'error',
+        title: 'Failed to Add Item',
+        description: error.message || "Failed to add knowledge item"
       });
     },
   });
+
+  // Update knowledge item mutation
+  const updateKnowledgeItemMutation = useMutation({
+    mutationFn: async ({ id, updates }: { id: number; updates: any }) => {
+      const response = await apiRequest("PATCH", `/api/knowledge-items/${id}`, updates);
+      return response.json();
+    },
+    onSuccess: (data, { updates }) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items"] });
+      if (updates.category) {
+        queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      }
+      addNotification({
+        type: 'success',
+        title: 'Item Updated',
+        description: 'Knowledge item has been updated successfully.'
+      });
+    },
+    onError: (error: any) => {
+      addNotification({
+        type: 'error',
+        title: 'Update Failed',
+        description: error.message || "Failed to update knowledge item"
+      });
+    },
+  });
+
+
 
   // Toggle favorite mutation
   const toggleFavoriteMutation = useMutation({
@@ -150,27 +188,35 @@ export default function KnowledgeBase() {
       queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items"] });
       queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items/stats"] });
     },
+    onError: (error: any) => {
+      addNotification({
+        type: 'error',
+        title: 'Favorite Update Failed',
+        description: error.message || "Failed to update favorite status"
+      });
+    },
   });
 
-  // Delete knowledge item mutation
-  const deleteKnowledgeItemMutation = useMutation({
-    mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/knowledge-items/${id}`);
+  // Fix categories mutation
+  const fixCategoriesMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/knowledge-items/categorize-unsorted");
+      return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items/stats"] });
       queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
-      toast({
-        title: "Success",
-        description: "Knowledge item deleted successfully.",
+      addNotification({
+        type: 'success',
+        title: 'Categories Updated',
+        description: `Successfully categorized ${data.updated} items`
       });
     },
     onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to delete knowledge item",
-        variant: "destructive",
+      addNotification({
+        type: 'error',
+        title: 'Categorization Failed',
+        description: error.message || "Failed to fix categories"
       });
     },
   });
@@ -262,19 +308,46 @@ export default function KnowledgeBase() {
 
   const updateFieldMutation = useMutation({
     mutationFn: async ({ id, field, value }: { id: number; field: string; value: any }) => {
-      return await apiRequest(`/api/knowledge-items/${id}`, 'PATCH', { [field]: value });
+      const response = await apiRequest('PATCH', `/api/knowledge-items/${id}`, { [field]: value });
+      return response.json();
     },
     onSuccess: (_, { field }) => {
       queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items'] });
-      toast({ title: "Success", description: `${field} updated successfully` });
+      addNotification({
+        type: 'success',
+        title: 'Field Updated',
+        description: `${field} updated successfully`
+      });
     },
-    onError: (_, { field }) => {
-      toast({ title: "Error", description: `Failed to update ${field}`, variant: "destructive" });
+    onError: (error: any, { field }) => {
+      addNotification({
+        type: 'error',
+        title: 'Update Failed',
+        description: error.message || `Failed to update ${field}`
+      });
     }
   });
 
   const handleUpdateField = (id: number, field: string, value: any) => {
     updateFieldMutation.mutate({ id, field, value });
+  };
+
+  const handleSemanticSearch = async (query: string) => {
+    try {
+      const response = await apiRequest('POST', '/api/knowledge-items/semantic-search', { query, limit: 20 });
+      const results = await response.json();
+      addNotification({
+        type: 'success',
+        title: 'Semantic Search',
+        description: `Found ${results.length} similar items`
+      });
+    } catch (error: any) {
+      addNotification({
+        type: 'error',
+        title: 'Search Failed',
+        description: error.message || 'Failed to perform semantic search'
+      });
+    }
   };
 
 
