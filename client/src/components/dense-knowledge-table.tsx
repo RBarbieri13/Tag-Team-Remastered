@@ -5,11 +5,12 @@ import 'ag-grid-community/styles/ag-theme-alpine.css';
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
-import { Star, StarIcon, ExternalLink, Edit, Trash2 } from "lucide-react";
+import { Star, StarIcon, ExternalLink, Edit, Trash2, MoreVertical, Heart, HeartOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { KnowledgeItem } from "@shared/schema";
 
 // Generate description from URL and title
@@ -75,22 +76,22 @@ const formatDate = (date: Date | string) => {
   });
 };
 
-// Compact Name Cell Renderer
+// Enhanced Name Cell Renderer with visual hierarchy
 const NameCellRenderer = (params: ICellRendererParams) => {
   const { data } = params;
   const logoUrl = getCompanyLogo(data.url);
   
   return (
-    <div className="flex items-center gap-1 py-0.5">
-      <Avatar className="h-4 w-4 flex-shrink-0">
+    <div className="flex items-center gap-2 py-1">
+      <Avatar className="h-5 w-5 flex-shrink-0">
         <AvatarImage src={logoUrl || undefined} />
-        <AvatarFallback className="text-[8px] bg-gray-100">
+        <AvatarFallback className="text-[9px] bg-gray-100 font-medium">
           {data.name?.charAt(0)?.toUpperCase() || '?'}
         </AvatarFallback>
       </Avatar>
       <button
         onClick={() => window.open(data.url, '_blank')}
-        className="text-xs truncate font-medium text-blue-600 hover:text-blue-800 hover:underline cursor-pointer text-left"
+        className="text-sm truncate font-semibold text-gray-900 hover:text-blue-700 hover:underline cursor-pointer text-left leading-tight"
         title={`${data.name || 'Untitled'} - Click to open`}
       >
         {data.name || 'Untitled'}
@@ -251,36 +252,49 @@ const CompanyCellRenderer = (params: ICellRendererParams) => {
   );
 };
 
-// Actions Cell Renderer
+// Hover-to-show Actions Cell Renderer with Kebab Menu
 const ActionsCellRenderer = (params: ICellRendererParams) => {
   const { data, context } = params;
   
   return (
-    <div className="flex items-center gap-1">
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => context.onToggleFavorite(data.id, !data.favorite)}
-        className="p-0 h-auto w-4"
-      >
-        <Star className={`h-3 w-3 ${data.favorite ? 'fill-yellow-400 text-yellow-400' : 'text-gray-400'}`} />
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => context.onEdit(data)}
-        className="p-0 h-auto w-4"
-      >
-        <Edit className="h-3 w-3 text-gray-400 hover:text-blue-600" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => context.onDelete(data.id)}
-        className="p-0 h-auto w-4"
-      >
-        <Trash2 className="h-3 w-3 text-gray-400 hover:text-red-600" />
-      </Button>
+    <div className="actions-hover opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="p-1 h-6 w-6 hover:bg-gray-100"
+          >
+            <MoreVertical className="h-3 w-3 text-gray-500" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-40">
+          <DropdownMenuItem onClick={() => context.onToggleFavorite(data.id, !data.favorite)}>
+            {data.favorite ? (
+              <>
+                <HeartOff className="mr-2 h-3 w-3" />
+                Remove Favorite
+              </>
+            ) : (
+              <>
+                <Heart className="mr-2 h-3 w-3" />
+                Add to Favorites
+              </>
+            )}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => context.onEdit(data)}>
+            <Edit className="mr-2 h-3 w-3" />
+            Edit Item
+          </DropdownMenuItem>
+          <DropdownMenuItem 
+            onClick={() => context.onDelete(data.id)}
+            className="text-red-600 focus:text-red-600"
+          >
+            <Trash2 className="mr-2 h-3 w-3" />
+            Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 };
@@ -421,8 +435,8 @@ export function DenseKnowledgeTable({
       sortable: true,
       filter: true,
     },
-    headerHeight: 24,
-    rowHeight: 20,
+    headerHeight: 28,
+    rowHeight: 28,
     animateRows: true,
     pagination: true,
     paginationPageSize: 100,
@@ -434,6 +448,15 @@ export function DenseKnowledgeTable({
     },
     suppressColumnVirtualisation: false,
     suppressRowVirtualisation: false,
+    // Enhanced styling for better readability
+    rowClass: 'hover:bg-gray-50',
+    getRowStyle: (params) => {
+      // Zebra striping for better scannability
+      if (params.node.rowIndex && params.node.rowIndex % 2 === 0) {
+        return { backgroundColor: '#fafafa' };
+      }
+      return { backgroundColor: '#ffffff' };
+    },
     cellSelection: false,
     context: {
       onToggleFavorite,

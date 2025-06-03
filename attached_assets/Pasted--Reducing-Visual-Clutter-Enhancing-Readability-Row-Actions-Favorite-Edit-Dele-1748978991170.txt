@@ -1,0 +1,15 @@
+*   **Reducing Visual Clutter & Enhancing Readability:**
+    *   **Row Actions (Favorite, Edit, Delete):** This is the biggest area for improvement. The repeated icons in every row add significant visual noise.
+        *   **Hover-to-Show Actions:** Only show these icons when the user hovers over a specific row. This is a very common and effective pattern.
+        *   **"Kebab" Menu (Three Dots):** Alternatively, have a single "..." icon per row that opens a dropdown/popover with "Favorite/Unfavorite," "Edit," "Delete," and potentially other actions. This is cleaner.
+        *   **Bulk Actions:** The checkboxes are there, which is great. Ensure that when items are selected, contextual bulk actions appear (e.g., "Add to Favorites," "Batch Edit Category," "Delete Selected") perhaps in the table header or a floating bar.
+    *   **Column Customization:** Allow users to show/hide columns and reorder them. Save their preferences. Not everyone needs to see `COMPANY` or even `SUB CATEGORY` all the time.
+    *   **"Description" Column:** It's truncated. On hover, show the full description in a tooltip or a small popover. Clicking to expand inline might also be an option, but can make rows uneven.
+    *   **"Category" Column Direct Editing:** The docs mention "direct editing." How is this triggered? If it's by clicking the badge, an edit icon could appear on hover over the badge to make it more discoverable.
+    *   **"Tags" Column:** The "max 3 visible + counter" is good. Ensure clicking the "+X" counter shows all tags in a popover. Clicking a tag chip should ideally filter the grid by that tag.
+    *   **Visual Hierarchy within Rows:**
+        *   The `NAME` is the primary identifier. Ensure it has the most visual weight.
+        *   `URL`, `COMPANY` are secondary.
+        *   Consider slightly different text colors or weights for different types of information within a row to guide the eye (e.g., primary info bolder/darker, secondary info slightly lighter).
+    *   **Zebra Striping (Alternating Row Colors):** A very subtle striping (e.g., white and a very light gray/off-white) can improve scannability of dense tables.
+    *   **Padding & Line Height:** Ensure there's enough internal padding in cells and appropriate line height for text to breathe.
