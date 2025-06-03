@@ -1,6 +1,6 @@
-const fs = require('fs');
-const csv = require('csv-parser');
-const fetch = require('node-fetch');
+import fs from 'fs';
+import csv from 'csv-parser';
+import fetch from 'node-fetch';
 
 async function importCSVTools() {
   const items = [];
