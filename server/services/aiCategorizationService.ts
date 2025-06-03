@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import type { KnowledgeItem, InsertKnowledgeItem } from "@shared/schema";
+import { categorizeItem, preserveExistingCategories } from "./categoryMappingService";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
@@ -94,14 +95,14 @@ function fallbackCategorization(item: KnowledgeItem): CategorySuggestion {
   const url = item.url?.toLowerCase() || '';
   const name = item.name?.toLowerCase() || '';
   
-  // URL-based categorization patterns
-  if (url.includes('github.com') || url.includes('gitlab.com')) {
+  // AI Tool Categories (15 categories)
+  if (name.includes('chatgpt') || name.includes('claude') || name.includes('gemini') || name.includes('perplexity')) {
     return {
-      category: "Programming",
-      subCategory: "Code Repository",
-      tags: ["github", "code", "development"],
+      category: "AI Chatbots & Conversational AI",
+      subCategory: "Conversational AI",
+      tags: ["chatbot", "conversation", "ai"],
       confidence: 0.8,
-      reasoning: "GitHub/GitLab repository"
+      reasoning: "Conversational AI platform detected"
     };
   }
   
