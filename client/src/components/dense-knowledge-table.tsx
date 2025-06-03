@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { AgGridReact } from 'ag-grid-react';
 import { ColDef, GridOptions, ICellRendererParams, ModuleRegistry, AllCommunityModule, ValueFormatterParams } from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
+import './dense-knowledge-table.css';
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -188,10 +189,11 @@ const URLCellRenderer = (params: ICellRendererParams) => {
   }
 };
 
-// Star Rating Cell Renderer
+// Enhanced Star Rating Cell Renderer with hover effects
 const StarRatingCellRenderer = (params: ICellRendererParams) => {
   const { value, data, context } = params;
   const rating = value || 0;
+  const [hoverRating, setHoverRating] = useState(0);
   
   const handleStarClick = (newRating: number) => {
     if (context.onUpdateField) {
@@ -199,23 +201,36 @@ const StarRatingCellRenderer = (params: ICellRendererParams) => {
     }
   };
   
+  const handleStarHover = (star: number) => {
+    setHoverRating(star);
+  };
+  
+  const handleMouseLeave = () => {
+    setHoverRating(0);
+  };
+  
   return (
-    <div className="flex items-center gap-0.5">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <button
-          key={star}
-          onClick={() => handleStarClick(star)}
-          className="p-0 hover:scale-110 transition-transform"
-        >
-          <Star 
-            className={`h-3 w-3 ${
-              star <= rating 
-                ? 'fill-yellow-400 text-yellow-400' 
-                : 'text-gray-300 hover:text-yellow-300'
-            }`} 
-          />
-        </button>
-      ))}
+    <div className="star-rating-container" onMouseLeave={handleMouseLeave}>
+      {[1, 2, 3, 4, 5].map((star) => {
+        const isActive = star <= rating;
+        const isHovered = hoverRating > 0 && star <= hoverRating;
+        
+        return (
+          <button
+            key={star}
+            onClick={() => handleStarClick(star)}
+            onMouseEnter={() => handleStarHover(star)}
+            className="star-button"
+            title={`Rate ${star} star${star > 1 ? 's' : ''}`}
+          >
+            <Star 
+              className={`star-icon ${
+                isHovered ? 'hover-fill' : isActive ? 'filled' : 'empty'
+              }`}
+            />
+          </button>
+        );
+      })}
     </div>
   );
 };
@@ -252,28 +267,80 @@ const CompanyCellRenderer = (params: ICellRendererParams) => {
   );
 };
 
-// Hover-to-show Actions Cell Renderer with Kebab Menu
+// Enhanced Actions Cell Renderer with hover-to-show icons and kebab menu
 const ActionsCellRenderer = (params: ICellRendererParams) => {
   const { data, context } = params;
   
   return (
-    <div className="actions-hover opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+    <div className="actions-hover row-actions">
+      {/* Quick Action Icons (shown on hover) */}
+      <Button
+        variant="ghost"
+        size="sm"
+        className={`action-button favorite-button ${data.favorite ? 'active' : ''}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          context.onToggleFavorite(data.id, !data.favorite);
+        }}
+        title={data.favorite ? "Remove from favorites" : "Add to favorites"}
+      >
+        <Heart className={`h-3 w-3 ${data.favorite ? 'fill-current' : ''}`} />
+      </Button>
+      
+      <Button
+        variant="ghost"
+        size="sm"
+        className="action-button edit-button"
+        onClick={(e) => {
+          e.stopPropagation();
+          context.onEdit(data);
+        }}
+        title="Edit item"
+      >
+        <Edit className="h-3 w-3" />
+      </Button>
+      
+      <Button
+        variant="ghost"
+        size="sm"
+        className="action-button delete-button"
+        onClick={(e) => {
+          e.stopPropagation();
+          if (confirm(`Are you sure you want to delete "${data.name || 'this item'}"?`)) {
+            context.onDelete(data.id);
+          }
+        }}
+        title="Delete item"
+      >
+        <Trash2 className="h-3 w-3" />
+      </Button>
+      
+      {/* Kebab Menu for additional actions */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
             size="sm"
-            className="p-1 h-6 w-6 hover:bg-gray-100"
+            className="action-button p-1 h-6 w-6"
+            onClick={(e) => e.stopPropagation()}
           >
             <MoreVertical className="h-3 w-3 text-gray-500" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuContent align="end" className="w-48">
+          <DropdownMenuItem onClick={() => window.open(data.url, '_blank')}>
+            <ExternalLink className="mr-2 h-3 w-3" />
+            Open in New Tab
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => navigator.clipboard.writeText(data.url)}>
+            <ExternalLink className="mr-2 h-3 w-3" />
+            Copy URL
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => context.onToggleFavorite(data.id, !data.favorite)}>
             {data.favorite ? (
               <>
                 <HeartOff className="mr-2 h-3 w-3" />
-                Remove Favorite
+                Remove from Favorites
               </>
             ) : (
               <>
@@ -284,14 +351,18 @@ const ActionsCellRenderer = (params: ICellRendererParams) => {
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => context.onEdit(data)}>
             <Edit className="mr-2 h-3 w-3" />
-            Edit Item
+            Edit Details
           </DropdownMenuItem>
           <DropdownMenuItem 
-            onClick={() => context.onDelete(data.id)}
+            onClick={() => {
+              if (confirm(`Are you sure you want to delete "${data.name || 'this item'}"?`)) {
+                context.onDelete(data.id);
+              }
+            }}
             className="text-red-600 focus:text-red-600"
           >
             <Trash2 className="mr-2 h-3 w-3" />
-            Delete
+            Delete Item
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -420,10 +491,12 @@ export function DenseKnowledgeTable({
       headerName: "Actions",
       field: "actions",
       cellRenderer: ActionsCellRenderer,
-      width: 80,
+      width: 140,
+      minWidth: 140,
       sortable: false,
       filter: false,
       pinned: 'right',
+      suppressSizeToFit: true,
     },
   ], []);
 
@@ -448,8 +521,8 @@ export function DenseKnowledgeTable({
     },
     suppressColumnVirtualisation: false,
     suppressRowVirtualisation: false,
-    // Enhanced styling for better readability
-    rowClass: 'hover:bg-gray-50',
+    // Enhanced styling for better readability with hover effects
+    rowClass: 'ag-row-hover-enabled',
     getRowStyle: (params) => {
       // Zebra striping for better scannability
       if (params.node.rowIndex && params.node.rowIndex % 2 === 0) {
@@ -486,45 +559,7 @@ export function DenseKnowledgeTable({
     <div className="ag-theme-alpine hover-actions-container" style={gridStyle}>
       <AgGridReact {...gridOptions} />
       
-      <style jsx global>{`
-        .hover-actions-container .ag-row {
-          transition: background-color 0.15s ease-in-out;
-        }
-        .hover-actions-container .ag-row:hover {
-          background-color: #f8fafc !important;
-        }
-        .hover-actions-container .ag-row:hover .actions-hover {
-          opacity: 1 !important;
-        }
-        .hover-actions-container .actions-hover {
-          opacity: 0;
-          transition: opacity 0.2s ease-in-out;
-        }
-        .hover-actions-container .ag-cell {
-          border-right: 1px solid #f1f5f9;
-          padding: 6px 8px;
-        }
-        .hover-actions-container .ag-header-cell {
-          background: linear-gradient(to bottom, #f8fafc, #f1f5f9);
-          font-weight: 600;
-          font-size: 11px;
-          color: #475569;
-          border-bottom: 2px solid #e2e8f0;
-        }
-        .hover-actions-container .ag-row-even {
-          background-color: #fafafa;
-        }
-        .hover-actions-container .ag-row-odd {
-          background-color: #ffffff;
-        }
-        .hover-actions-container .ag-cell[col-id="name"] {
-          font-weight: 600;
-        }
-        .hover-actions-container .ag-cell[col-id="company"],
-        .hover-actions-container .ag-cell[col-id="url"] {
-          color: #6b7280;
-        }
-      `}</style>
+
     </div>
   );
 }
