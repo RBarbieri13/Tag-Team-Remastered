@@ -486,8 +486,7 @@ export function DenseKnowledgeTable({
     <div className="ag-theme-alpine hover-actions-container" style={gridStyle}>
       <AgGridReact {...gridOptions} />
       
-      {/* Enhanced styling for hover effects and visual hierarchy */}
-      <style dangerouslySetInnerHTML={{__html: `
+      <style jsx global>{`
         .hover-actions-container .ag-row {
           transition: background-color 0.15s ease-in-out;
         }
@@ -525,7 +524,7 @@ export function DenseKnowledgeTable({
         .hover-actions-container .ag-cell[col-id="url"] {
           color: #6b7280;
         }
-      `}} />
+      `}</style>
     </div>
   );
 }
