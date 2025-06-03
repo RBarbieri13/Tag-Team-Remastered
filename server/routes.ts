@@ -318,10 +318,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (newCategory.category.includes('AI')) tags.push('ai', 'artificial intelligence');
           if (newCategory.category.includes('Code')) tags.push('programming', 'development');
           
+          const existingTags = item.tags || [];
+          const allTags = existingTags.concat(tags);
+          const uniqueTags = allTags.filter((tag, index) => allTags.indexOf(tag) === index);
+          
           await storage.updateKnowledgeItem(item.id, {
             category: newCategory.category,
             subCategory: newCategory.subCategory,
-            tags: [...new Set([...(item.tags || []), ...tags])].slice(0, 5)
+            tags: uniqueTags.slice(0, 5)
           });
           updated++;
           
