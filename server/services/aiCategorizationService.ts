@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 import type { KnowledgeItem, InsertKnowledgeItem } from "@shared/schema";
 import { categorizeItem, preserveExistingCategories } from "./categoryMappingService";
+import { storage } from "../storage";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 

@@ -20,6 +20,7 @@ interface TopNavigationProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
   totalItems: number;
+  onCategoryFilter?: (category: string) => void;
 }
 
 export function TopNavigation({
@@ -28,7 +29,8 @@ export function TopNavigation({
   onAddNew,
   searchQuery,
   onSearchChange,
-  totalItems
+  totalItems,
+  onCategoryFilter
 }: TopNavigationProps) {
   const [activeTab, setActiveTab] = useState(currentView);
 
@@ -128,28 +130,42 @@ export function TopNavigation({
 
           {/* Right Section - Actions and User */}
           <div className="flex items-center space-x-3">
+            {/* Reset Filter Button */}
+            <Button
+              onClick={() => {
+                onSearchChange('');
+                if (onCategoryFilter) {
+                  onCategoryFilter('');
+                }
+              }}
+              variant="outline"
+              className="px-3 py-2 h-9 text-sm font-medium rounded-lg transition-colors"
+            >
+              Reset Filters
+            </Button>
+
             {/* AI Categorize Button */}
             <Button
               onClick={async () => {
                 try {
-                  const response = await fetch('/api/knowledge-items/categorize-unsorted', {
+                  const response = await fetch('/api/knowledge-items/migrate-categories', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' }
                   });
                   const result = await response.json();
                   if (response.ok) {
-                    alert(`Categorized ${result.updated} of ${result.processed} items`);
+                    alert(`Migrated ${result.updated} of ${result.processed} items to granular categories`);
                     window.location.reload();
                   } else {
-                    alert('Failed to categorize items');
+                    alert('Failed to migrate categories');
                   }
                 } catch (error) {
-                  alert('Error categorizing items');
+                  alert('Error migrating categories');
                 }
               }}
               className="bg-purple-500 hover:bg-purple-600 text-white px-3 py-2 h-9 text-sm font-medium rounded-lg transition-colors"
             >
-              AI Categorize
+              Fix Categories
             </Button>
 
             {/* Add Button */}

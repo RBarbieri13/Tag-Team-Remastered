@@ -292,6 +292,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Migrate old categories to granular system
+  app.post('/api/knowledge-items/migrate-categories', async (req, res) => {
+    try {
+      const items = await storage.getAllKnowledgeItems();
+      let processed = 0;
+      let updated = 0;
+
+      const { categorizeItem } = await import('./services/categoryMappingService');
+
+      for (const item of items) {
+        if (item.category === 'AI Tools' || !item.category || item.category === 'Miscellaneous & Uncategorized') {
+          processed++;
+          
+          // Use the enhanced categorization system
+          const newCategory = categorizeItem(item);
+          
+          // Extract tags from category
+          const tags: string[] = [];
+          const url = item.url.toLowerCase();
+          const name = (item.name || '').toLowerCase();
+          
+          if (url.includes('github.com')) tags.push('github', 'code');
+          if (url.includes('youtube.com')) tags.push('video', 'tutorial');
+          if (newCategory.category.includes('AI')) tags.push('ai', 'artificial intelligence');
+          if (newCategory.category.includes('Code')) tags.push('programming', 'development');
+          
+          await storage.updateKnowledgeItem(item.id, {
+            category: newCategory.category,
+            subCategory: newCategory.subCategory,
+            tags: [...new Set([...(item.tags || []), ...tags])].slice(0, 5)
+          });
+          updated++;
+          
+          // Add delay to avoid overwhelming the system
+          if (processed % 10 === 0) {
+            await new Promise(resolve => setTimeout(resolve, 100));
+          }
+        }
+      }
+      
+      res.json({ processed, updated });
+    } catch (error: any) {
+      console.error('Error in category migration:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Vector database status endpoint
   app.get("/api/vector-status", async (req, res) => {
     try {
