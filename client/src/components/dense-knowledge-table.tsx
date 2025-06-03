@@ -378,7 +378,9 @@ export function DenseKnowledgeTable({
   onEdit,
   onDelete,
   onUpdateField,
-  isLoading = false
+  isLoading = false,
+  selectedItems = [],
+  onSelectionChange
 }: DenseKnowledgeTableProps) {
   const columnDefs: ColDef[] = useMemo(() => [
     {
@@ -518,8 +520,16 @@ export function DenseKnowledgeTable({
     paginationPageSizeSelector: [50, 100, 200, 500],
     rowSelection: {
       mode: 'multiRow',
-      enableClickSelection: false,
-      enableSelectionWithoutKeys: false,
+      enableClickSelection: true,
+      enableSelectionWithoutKeys: true,
+      headerCheckbox: true,
+    },
+    onSelectionChanged: (event: any) => {
+      if (onSelectionChange && event.api) {
+        const selectedNodes = event.api.getSelectedNodes();
+        const selectedIds = selectedNodes.map((node: any) => node.data.id);
+        onSelectionChange(selectedIds);
+      }
     },
     suppressColumnVirtualisation: false,
     suppressRowVirtualisation: false,

@@ -38,10 +38,10 @@ export function BulkOperationsToolbar({
   const { addNotification } = useNotificationContext();
 
   const bulkDeleteMutation = useMutation({
-    mutationFn: (ids: number[]) => apiRequest('/api/knowledge-items/bulk-delete', {
-      method: 'POST',
-      body: { ids }
-    }),
+    mutationFn: async (ids: number[]) => {
+      const response = await apiRequest('POST', '/api/knowledge-items/bulk-delete', { ids });
+      return response.json();
+    },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items'] });
       queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items/stats'] });
@@ -63,11 +63,10 @@ export function BulkOperationsToolbar({
   });
 
   const bulkUpdateMutation = useMutation({
-    mutationFn: ({ ids, updates }: { ids: number[], updates: any }) => 
-      apiRequest('/api/knowledge-items/bulk-update', {
-        method: 'POST',
-        body: { ids, updates }
-      }),
+    mutationFn: async ({ ids, updates }: { ids: number[], updates: any }) => {
+      const response = await apiRequest('POST', '/api/knowledge-items/bulk-update', { ids, updates });
+      return response.json();
+    },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items'] });
       queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
