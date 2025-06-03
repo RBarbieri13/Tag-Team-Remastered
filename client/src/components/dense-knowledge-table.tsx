@@ -487,29 +487,24 @@ export function DenseKnowledgeTable({
       <AgGridReact {...gridOptions} />
       
       {/* Enhanced styling for hover effects and visual hierarchy */}
-      <style jsx global>{`
+      <style dangerouslySetInnerHTML={{__html: `
         .hover-actions-container .ag-row {
           transition: background-color 0.15s ease-in-out;
         }
-        
         .hover-actions-container .ag-row:hover {
           background-color: #f8fafc !important;
         }
-        
         .hover-actions-container .ag-row:hover .actions-hover {
           opacity: 1 !important;
         }
-        
         .hover-actions-container .actions-hover {
           opacity: 0;
           transition: opacity 0.2s ease-in-out;
         }
-        
         .hover-actions-container .ag-cell {
           border-right: 1px solid #f1f5f9;
           padding: 6px 8px;
         }
-        
         .hover-actions-container .ag-header-cell {
           background: linear-gradient(to bottom, #f8fafc, #f1f5f9);
           font-weight: 600;
@@ -517,26 +512,20 @@ export function DenseKnowledgeTable({
           color: #475569;
           border-bottom: 2px solid #e2e8f0;
         }
-        
         .hover-actions-container .ag-row-even {
           background-color: #fafafa;
         }
-        
         .hover-actions-container .ag-row-odd {
           background-color: #ffffff;
         }
-        
-        /* Enhanced visual hierarchy for name cells */
         .hover-actions-container .ag-cell[col-id="name"] {
           font-weight: 600;
         }
-        
-        /* Subtle styling for secondary information */
         .hover-actions-container .ag-cell[col-id="company"],
         .hover-actions-container .ag-cell[col-id="url"] {
           color: #6b7280;
         }
-      `}</style>
+      `}} />
     </div>
   );
 }
