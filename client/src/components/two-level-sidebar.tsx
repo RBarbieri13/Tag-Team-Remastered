@@ -245,39 +245,39 @@ export function TwoLevelSidebar({
       </div>
 
       {/* Quick Access */}
-      <div className="mb-4">
-        <h3 className="text-xs font-medium text-gray-700 mb-2 uppercase tracking-wide px-1">Navigation</h3>
+      <div className={`${isMobile ? 'mb-3' : 'mb-4'}`}>
+        <h3 className={`font-medium text-gray-700 uppercase tracking-wide px-1 ${isMobile ? 'text-xs mb-1.5' : 'text-xs mb-2'}`}>Navigation</h3>
         <div className="space-y-1">
           <button
             onClick={() => onCategoryFilter('')}
-            className={`flex items-center justify-between w-full text-left px-3 py-2 h-8 rounded-md transition-all duration-150 ${
+            className={`flex items-center justify-between w-full text-left rounded-md transition-all duration-150 ${
               selectedCategory === '' 
                 ? 'bg-white/90 text-gray-900 border border-gray-200/50 shadow-sm backdrop-blur-sm' 
                 : 'hover:bg-white/60 text-gray-700 hover:shadow-sm'
-            }`}
+            } ${isMobile ? 'px-2 py-1.5 h-7' : 'px-3 py-2 h-8'}`}
           >
-            <div className="flex items-center space-x-2">
-              <div className="w-4 h-4 bg-blue-500 rounded flex items-center justify-center shadow-sm">
-                <Archive className="h-2 w-2 text-white" />
+            <div className={`flex items-center ${isMobile ? 'space-x-1.5' : 'space-x-2'}`}>
+              <div className={`bg-blue-500 rounded flex items-center justify-center shadow-sm ${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`}>
+                <Archive className={`text-white ${isMobile ? 'h-1.5 w-1.5' : 'h-2 w-2'}`} />
               </div>
-              <span className="text-sm font-medium">All Items</span>
+              <span className={`font-medium ${isMobile ? 'text-xs' : 'text-sm'}`}>All Items</span>
             </div>
-            <Badge variant="secondary" className="bg-gray-100 text-gray-700 text-xs border-gray-200">
+            <Badge variant="secondary" className={`bg-gray-100 text-gray-700 border-gray-200 ${isMobile ? 'text-xs px-1 py-0' : 'text-xs'}`}>
               {items.length}
             </Badge>
           </button>
           
           <button
             onClick={() => onCategoryFilter('favorites')}
-            className="flex items-center justify-between w-full text-left px-3 py-2 h-8 rounded-md hover:bg-white/60 transition-all duration-150 text-gray-700 hover:shadow-sm"
+            className={`flex items-center justify-between w-full text-left rounded-md hover:bg-white/60 transition-all duration-150 text-gray-700 hover:shadow-sm ${isMobile ? 'px-2 py-1.5 h-7' : 'px-3 py-2 h-8'}`}
           >
-            <div className="flex items-center space-x-2">
-              <div className="w-4 h-4 bg-amber-500 rounded flex items-center justify-center shadow-sm">
-                <Star className="h-2 w-2 text-white" />
+            <div className={`flex items-center ${isMobile ? 'space-x-1.5' : 'space-x-2'}`}>
+              <div className={`bg-amber-500 rounded flex items-center justify-center shadow-sm ${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`}>
+                <Star className={`text-white ${isMobile ? 'h-1.5 w-1.5' : 'h-2 w-2'}`} />
               </div>
-              <span className="text-sm font-medium">Starred Items</span>
+              <span className={`font-medium ${isMobile ? 'text-xs' : 'text-sm'}`}>Starred Items</span>
             </div>
-            <Badge variant="secondary" className="bg-amber-100 text-amber-700 text-xs border-amber-200">
+            <Badge variant="secondary" className={`bg-amber-100 text-amber-700 border-amber-200 ${isMobile ? 'text-xs px-1 py-0' : 'text-xs'}`}>
               {starredItems.length}
             </Badge>
           </button>
@@ -591,18 +591,18 @@ export function TwoLevelSidebar({
             isResizing ? 'bg-blue-400 w-2' : ''
           }`}
         >
-        <div className="absolute inset-y-0 -left-1 -right-1 flex items-center justify-center">
-          <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-            <GripVertical className="h-4 w-4 text-gray-600" />
+          <div className="absolute inset-y-0 -left-1 -right-1 flex items-center justify-center">
+            <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              <GripVertical className="h-4 w-4 text-gray-600" />
+            </div>
           </div>
+          {/* Visual feedback when resizing */}
+          {isResizing && (
+            <div className="absolute top-1/2 -translate-y-1/2 -right-16 bg-gray-800 text-white px-2 py-1 rounded text-xs font-mono">
+              {Math.round(localWidth)}px
+            </div>
+          )}
         </div>
-        {/* Visual feedback when resizing */}
-        {isResizing && (
-          <div className="absolute top-1/2 -translate-y-1/2 -right-16 bg-gray-800 text-white px-2 py-1 rounded text-xs font-mono">
-            {Math.round(localWidth)}px
-          </div>
-        )}
-      </div>
       )}
     </div>
   );
