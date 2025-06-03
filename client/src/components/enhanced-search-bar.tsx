@@ -1,13 +1,10 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback } from 'react';
 import { Search, Sparkles, Filter, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
-import { useQuery } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/queryClient';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface EnhancedSearchBarProps {
   searchQuery: string;
@@ -62,21 +59,28 @@ export function EnhancedSearchBar({
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         {/* Search Mode Toggle */}
-        <ToggleGroup
-          type="single"
+        <Select
           value={searchMode}
-          onValueChange={(value) => value && setSearchMode(value as 'regular' | 'semantic')}
-          className="border rounded-lg p-1"
+          onValueChange={(value) => setSearchMode(value as 'regular' | 'semantic')}
         >
-          <ToggleGroupItem value="regular" size="sm" className="gap-1">
-            <Search className="h-3 w-3" />
-            Text
-          </ToggleGroupItem>
-          <ToggleGroupItem value="semantic" size="sm" className="gap-1">
-            <Sparkles className="h-3 w-3" />
-            AI
-          </ToggleGroupItem>
-        </ToggleGroup>
+          <SelectTrigger className="w-32">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="regular">
+              <div className="flex items-center gap-2">
+                <Search className="h-3 w-3" />
+                Text
+              </div>
+            </SelectItem>
+            <SelectItem value="semantic">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-3 w-3" />
+                AI
+              </div>
+            </SelectItem>
+          </SelectContent>
+        </Select>
 
         {/* Search Input */}
         <div className="relative flex-1">
@@ -94,61 +98,21 @@ export function EnhancedSearchBar({
           )}
         </div>
 
-        {/* Filter Button */}
-        <Popover open={isFilterOpen} onOpenChange={setIsFilterOpen}>
-          <PopoverTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-1 relative">
-              <Filter className="h-4 w-4" />
-              Filters
-              {activeFiltersCount > 0 && (
-                <Badge variant="secondary" className="ml-1 h-4 min-w-[16px] text-xs px-1">
-                  {activeFiltersCount}
-                </Badge>
-              )}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-80" align="end">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h4 className="font-medium text-sm">Filter by Category</h4>
-                {activeFiltersCount > 0 && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={clearFilters}
-                    className="h-6 px-2 text-xs"
-                  >
-                    Clear all
-                  </Button>
-                )}
-              </div>
-              
-              <Separator />
-              
-              <div className="grid grid-cols-1 gap-2 max-h-60 overflow-y-auto">
-                {categories.map((category) => (
-                  <label
-                    key={category.name}
-                    className="flex items-center justify-between p-2 rounded hover:bg-gray-50 cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={selectedCategories.includes(category.name)}
-                        onChange={() => handleCategoryToggle(category.name)}
-                        className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                      />
-                      <span className="text-sm truncate flex-1">{category.name}</span>
-                    </div>
-                    <Badge variant="outline" className="text-xs">
-                      {category.count}
-                    </Badge>
-                  </label>
-                ))}
-              </div>
-            </div>
-          </PopoverContent>
-        </Popover>
+        {/* Filter Button - Simplified */}
+        <Button 
+          variant="outline" 
+          size="sm" 
+          className="gap-1 relative"
+          onClick={() => setIsFilterOpen(!isFilterOpen)}
+        >
+          <Filter className="h-4 w-4" />
+          Filters
+          {activeFiltersCount > 0 && (
+            <Badge variant="secondary" className="ml-1 h-4 min-w-[16px] text-xs px-1">
+              {activeFiltersCount}
+            </Badge>
+          )}
+        </Button>
 
         {/* Clear Search */}
         {searchQuery && (

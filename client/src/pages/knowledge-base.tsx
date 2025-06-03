@@ -328,6 +328,30 @@ export default function KnowledgeBase() {
     }
   });
 
+  // Delete knowledge item mutation (recreated)
+  const deleteKnowledgeItemMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/knowledge-items/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      addNotification({
+        type: 'success',
+        title: 'Item Deleted',
+        description: 'Knowledge item has been deleted successfully.'
+      });
+    },
+    onError: (error: any) => {
+      addNotification({
+        type: 'error',
+        title: 'Delete Failed',
+        description: error.message || "Failed to delete knowledge item"
+      });
+    },
+  });
+
   const handleUpdateField = (id: number, field: string, value: any) => {
     updateFieldMutation.mutate({ id, field, value });
   };
@@ -424,9 +448,29 @@ export default function KnowledgeBase() {
         />
 
         <main className="flex-1 flex flex-col overflow-hidden bg-white rounded-xl shadow-lg m-4 border border-gray-200">
+          
+          {/* Enhanced Search and Filters */}
+          <div className="p-4 border-b border-gray-200 space-y-4">
+            <EnhancedSearchBar
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              onSemanticSearch={handleSemanticSearch}
+              categories={categories}
+              selectedCategories={selectedCategories}
+              onCategoriesChange={setSelectedCategories}
+            />
+            
+            {/* Bulk Operations Toolbar */}
+            <BulkOperationsToolbar
+              selectedItems={selectedItems}
+              totalItems={filteredItems.length}
+              onClearSelection={() => setSelectedItems([])}
+              categories={categories.map(c => c.name)}
+            />
+          </div>
 
-        {/* Knowledge Display */}
-        <div className="flex-1 overflow-hidden p-4">
+          {/* Knowledge Display */}
+          <div className="flex-1 overflow-hidden p-4">
           {currentView === 'ml-recommendations' ? (
             <div className="h-full flex gap-4">
               <div className="flex-1">
@@ -472,19 +516,45 @@ export default function KnowledgeBase() {
               onDelete={handleDeleteItem}
               onUpdateField={handleUpdateField}
               isLoading={isLoadingItems}
+              selectedItems={selectedItems}
+              onSelectionChange={setSelectedItems}
             />
           )}
           </div>
         </main>
       </div>
 
-      {/* Add Knowledge Modal */}
-      <AddKnowledgeModal
-        open={isAddModalOpen}
-        onOpenChange={setIsAddModalOpen}
-        onSubmit={handleAddKnowledgeItem}
-        isLoading={addKnowledgeItemMutation.isPending}
-      />
+      {/* Floating Action Button for AI Categorization */}
+      <Button
+        onClick={() => fixCategoriesMutation.mutate()}
+        disabled={fixCategoriesMutation.isPending}
+        className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg bg-purple-600 hover:bg-purple-700 text-white z-50"
+        title="Fix Categories with AI"
+      >
+        {fixCategoriesMutation.isPending ? (
+          <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full" />
+        ) : (
+          <SparklesIcon className="h-6 w-6" />
+        )}
+      </Button>
+
+      {/* Enhanced Add Knowledge Modal */}
+      {isEnhancedModal ? (
+        <EnhancedAddItemModal
+          open={isAddModalOpen}
+          onOpenChange={setIsAddModalOpen}
+          onSubmit={handleAddKnowledgeItem}
+          isLoading={addKnowledgeItemMutation.isPending}
+          categories={categories.map(c => c.name)}
+        />
+      ) : (
+        <AddKnowledgeModal
+          open={isAddModalOpen}
+          onOpenChange={setIsAddModalOpen}
+          onSubmit={handleAddKnowledgeItem}
+          isLoading={addKnowledgeItemMutation.isPending}
+        />
+      )}
     </div>
   );
 }
