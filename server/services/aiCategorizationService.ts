@@ -169,6 +169,7 @@ export async function batchCategorizeUnsortedItems(): Promise<{ processed: numbe
         if (suggestion.confidence > 0.4) {
           const updates: Partial<InsertKnowledgeItem> = {
             category: suggestion.category,
+            subCategory: suggestion.subCategory,
             tags: suggestion.tags,
             description: suggestion.description || generateSmartDescription(item.name || '', item.url)
           };
