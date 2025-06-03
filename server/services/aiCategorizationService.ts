@@ -156,17 +156,32 @@ function fallbackCategorization(item: KnowledgeItem): CategorySuggestion {
 export async function batchCategorizeUnsortedItems(): Promise<{ processed: number; updated: number }> {
   try {
     const { storage } = await import("../storage");
-    const unsortedItems = await storage.getKnowledgeItemsByCategory("Unsorted");
+    
+    // Get all items that need categorization
+    const allItems = await storage.getAllKnowledgeItems();
+    const itemsToProcess = allItems.filter(item => 
+      !item.category || 
+      item.category === 'Unsorted' || 
+      item.category === 'Other' ||
+      !item.subCategory ||
+      !item.description ||
+      !item.tags || 
+      item.tags.length === 0
+    );
+    
+    console.log(`Found ${itemsToProcess.length} items needing categorization out of ${allItems.length} total items`);
     
     let processed = 0;
     let updated = 0;
     
-    for (const item of unsortedItems) {
+    for (const item of itemsToProcess) {
       try {
+        console.log(`Processing item ${item.id}: ${item.name || item.url}`);
+        
         const suggestion = await categorizeKnowledgeItem(item);
         
-        // Always update if we have a reasonable suggestion
-        if (suggestion.confidence > 0.4) {
+        // Lower threshold to ensure everything gets categorized
+        if (suggestion.confidence > 0.3) {
           const updates: Partial<InsertKnowledgeItem> = {
             category: suggestion.category,
             subCategory: suggestion.subCategory,
@@ -177,13 +192,14 @@ export async function batchCategorizeUnsortedItems(): Promise<{ processed: numbe
           const updatedItem = await storage.updateKnowledgeItem(item.id, updates);
           if (updatedItem) {
             updated++;
+            console.log(`✓ Updated item ${item.id}: ${suggestion.category} / ${suggestion.subCategory}`);
           }
         }
         
         processed++;
         
         // Rate limiting to avoid overwhelming the API
-        await new Promise(resolve => setTimeout(resolve, 200));
+        await new Promise(resolve => setTimeout(resolve, 150));
         
       } catch (error) {
         console.error(`Error processing item ${item.id}:`, error);
@@ -191,6 +207,7 @@ export async function batchCategorizeUnsortedItems(): Promise<{ processed: numbe
       }
     }
     
+    console.log(`Batch categorization complete: ${updated}/${processed} items updated`);
     return { processed, updated };
   } catch (error) {
     console.error("Error in batch categorization:", error);

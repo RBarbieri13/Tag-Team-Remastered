@@ -88,7 +88,13 @@ const NameCellRenderer = (params: ICellRendererParams) => {
           {data.name?.charAt(0)?.toUpperCase() || '?'}
         </AvatarFallback>
       </Avatar>
-      <span className="text-xs truncate font-medium">{data.name || 'Untitled'}</span>
+      <button
+        onClick={() => window.open(data.url, '_blank')}
+        className="text-xs truncate font-medium text-blue-600 hover:text-blue-800 hover:underline cursor-pointer text-left"
+        title={`${data.name || 'Untitled'} - Click to open`}
+      >
+        {data.name || 'Untitled'}
+      </button>
     </div>
   );
 };
@@ -304,6 +310,23 @@ export function DenseKnowledgeTable({
       field: "category",
       cellRenderer: CategoryCellRenderer,
       width: 80,
+      sortable: true,
+      filter: true,
+      editable: true,
+    },
+    {
+      headerName: "Subcategory",
+      field: "subCategory",
+      cellRenderer: (params: ICellRendererParams) => {
+        const { value } = params;
+        if (!value) return <span className="text-gray-400 text-xs">-</span>;
+        return (
+          <Badge variant="outline" className="text-[10px] px-1 py-0 h-4 bg-blue-50 text-blue-700 border-blue-200">
+            {value}
+          </Badge>
+        );
+      },
+      width: 90,
       sortable: true,
       filter: true,
       editable: true,
