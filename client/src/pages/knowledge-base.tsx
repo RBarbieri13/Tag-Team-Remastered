@@ -18,8 +18,8 @@ import { AnalyticsDashboard } from "@/components/analytics-dashboard";
 import { TopNavigation } from "@/components/top-navigation";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { EnhancedAddItemModal } from "@/components/enhanced-add-item-modal";
-import { EnhancedSearchBar } from "@/components/enhanced-search-bar";
-import { BulkOperationsToolbar } from "@/components/bulk-operations-toolbar";
+import { SimpleEnhancedSearch } from "@/components/simple-enhanced-search";
+import { SimpleBulkToolbar } from "@/components/simple-bulk-toolbar";
 import { useNotificationContext } from "@/components/notification-provider";
 import { MLRecommendations } from "@/components/ml-recommendations";
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
@@ -451,21 +451,17 @@ export default function KnowledgeBase() {
           
           {/* Enhanced Search and Filters */}
           <div className="p-4 border-b border-gray-200 space-y-4">
-            <EnhancedSearchBar
+            <SimpleEnhancedSearch
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               onSemanticSearch={handleSemanticSearch}
-              categories={categories}
-              selectedCategories={selectedCategories}
-              onCategoriesChange={setSelectedCategories}
             />
             
             {/* Bulk Operations Toolbar */}
-            <BulkOperationsToolbar
+            <SimpleBulkToolbar
               selectedItems={selectedItems}
               totalItems={filteredItems.length}
               onClearSelection={() => setSelectedItems([])}
-              categories={categories.map(c => c.name)}
             />
           </div>
 
