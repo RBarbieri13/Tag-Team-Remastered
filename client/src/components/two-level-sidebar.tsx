@@ -242,7 +242,10 @@ export function TwoLevelSidebar({
             return (
               <div key={category.name}>
                 <button
-                  onClick={() => toggleCategory(category.name)}
+                  onClick={() => {
+                    onCategoryFilter(category.name);
+                    toggleCategory(category.name);
+                  }}
                   className={`flex items-center justify-between w-full text-left px-3 py-2 h-8 rounded-md transition-all duration-150 ${
                     selectedCategory === category.name
                       ? 'bg-white/90 text-gray-900 border border-gray-200/50 shadow-sm backdrop-blur-sm' 
@@ -250,9 +253,7 @@ export function TwoLevelSidebar({
                   }`}
                 >
                   <div className="flex items-center space-x-2">
-                    <div className={`w-4 h-4 rounded flex items-center justify-center shadow-sm ${
-                      isAICategory ? 'bg-purple-500' : 'bg-blue-500'
-                    }`}>
+                    <div className={`w-4 h-4 rounded flex items-center justify-center shadow-sm ${getCategoryIconColor(category.name)}`}>
                       <IconComponent className="h-2 w-2 text-white" />
                     </div>
                     <span className="text-sm font-medium truncate">{category.name}</span>
@@ -385,6 +386,46 @@ export function TwoLevelSidebar({
       </div>
     </div>
   );
+
+  function getCategoryIconColor(categoryName: string): string {
+    // AI Tool Categories - Purple/Blue spectrum
+    if (categoryName.includes('AI Chatbots')) return 'bg-purple-500';
+    if (categoryName.includes('AI Code')) return 'bg-blue-600';
+    if (categoryName.includes('AI Writing')) return 'bg-violet-500';
+    if (categoryName.includes('AI Image')) return 'bg-pink-500';
+    if (categoryName.includes('AI Voice')) return 'bg-indigo-500';
+    if (categoryName.includes('AI Video')) return 'bg-purple-600';
+    if (categoryName.includes('AI Research')) return 'bg-cyan-500';
+    if (categoryName.includes('AI Data')) return 'bg-teal-500';
+    if (categoryName.includes('AI Agents')) return 'bg-orange-500';
+    if (categoryName.includes('AI Training')) return 'bg-green-500';
+    if (categoryName.includes('Prompt Engineering')) return 'bg-yellow-500';
+    if (categoryName.includes('Machine Learning')) return 'bg-emerald-500';
+    if (categoryName.includes('AI Business')) return 'bg-blue-500';
+    if (categoryName.includes('AI Security')) return 'bg-red-500';
+    if (categoryName.includes('AI Infrastructure')) return 'bg-gray-600';
+    
+    // General Categories - Varied spectrum
+    if (categoryName.includes('Developer Tools')) return 'bg-slate-600';
+    if (categoryName.includes('Healthcare')) return 'bg-red-400';
+    if (categoryName.includes('Real Estate')) return 'bg-green-600';
+    if (categoryName.includes('Finance')) return 'bg-emerald-600';
+    if (categoryName.includes('News')) return 'bg-blue-400';
+    if (categoryName.includes('Education')) return 'bg-amber-500';
+    if (categoryName.includes('Business')) return 'bg-gray-500';
+    if (categoryName.includes('Social Media')) return 'bg-pink-400';
+    if (categoryName.includes('E-commerce')) return 'bg-orange-400';
+    if (categoryName.includes('Government')) return 'bg-blue-700';
+    if (categoryName.includes('Entertainment')) return 'bg-purple-400';
+    if (categoryName.includes('Productivity')) return 'bg-teal-400';
+    if (categoryName.includes('Home Automation')) return 'bg-lime-500';
+    if (categoryName.includes('Research')) return 'bg-cyan-600';
+    if (categoryName.includes('Miscellaneous')) return 'bg-gray-400';
+    
+    // Fallback for existing categories
+    if (categoryName.includes('AI')) return 'bg-purple-500';
+    return 'bg-blue-500';
+  }
 
   const renderMainContent = () => {
     switch (activeMainSection) {
