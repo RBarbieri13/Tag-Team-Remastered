@@ -27,7 +27,8 @@ URL: ${item.url}
 Description: ${description || 'N/A'}
 
 Based on the content, provide a JSON response with:
-1. A primary category from: "Programming", "AI Tools", "Documentation", "News", "Research", "Design", "Business", "Learning", "Videos", "Tools", "Reference", "Social"
+1. A primary category from these AI Tool Categories: "AI Chatbots & Conversational AI", "AI Code Generation & Development", "AI Writing & Content Creation", "AI Image Generation & Editing", "AI Voice & Audio Tools", "AI Video Generation & Editing", "AI Research & Academic Tools", "AI Data Analysis & Visualization", "AI Agents & Automation", "AI Training & Education Platforms", "Prompt Engineering & Optimization", "Machine Learning Platforms & APIs", "AI Business & Productivity Tools", "AI Security & Safety Tools", "AI Infrastructure & DevOps"
+OR from these General Categories: "Developer Tools & Resources", "Healthcare & Medical Services", "Real Estate & Home Services", "Finance & Insurance", "News & Media Publications", "Education & Online Learning", "Business & Professional Tools", "Social Media & Communities", "E-commerce & Shopping", "Government & Legal Resources", "Entertainment & Gaming", "Personal Productivity & Organization", "Home Automation & IoT", "Research & Reference", "Miscellaneous & Uncategorized"
 2. A brief 6-10 word description summarizing the resource
 3. 3-5 relevant tags as an array
 4. Confidence score (0-1)

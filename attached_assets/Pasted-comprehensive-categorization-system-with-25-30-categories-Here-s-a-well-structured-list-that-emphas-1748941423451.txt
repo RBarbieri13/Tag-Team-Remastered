@@ -1,0 +1,69 @@
+comprehensive categorization system with 25-30 categories. Here's a well-structured list that emphasizes AI tools while covering other bookmark types:
+AI Tool Categories (15 categories)
+1. **AI Chatbots & Conversational AI**
+   * ChatGPT, Claude, Gemini, Perplexity, character AI platforms
+2. **AI Code Generation & Development**
+   * GitHub Copilot, Cursor, Codeium, AI pair programming tools
+3. **AI Writing & Content Creation**
+   * Copy.ai, Jasper, Writesonic, AI blog generators
+4. **AI Image Generation & Editing**
+   * DALL-E, Midjourney, Stable Diffusion, AI photo editors
+5. **AI Voice & Audio Tools**
+   * Text-to-speech, voice cloning, AI music generation, audio enhancement
+6. **AI Video Generation & Editing**
+   * Synthesia, RunwayML, AI video creators, deepfake tools
+7. **AI Research & Academic Tools**
+   * Research assistants, paper summarizers, citation tools
+8. **AI Data Analysis & Visualization**
+   * Data interpretation tools, AI-powered analytics platforms
+9. **AI Agents & Automation**
+   * Autonomous agents, workflow automation, AI task managers
+10. **AI Training & Education Platforms**
+   * AI courses, certifications, tutorials, learning resources
+11. **Prompt Engineering & Optimization**
+   * Prompt libraries, optimization tools, prompt marketplaces
+12. **Machine Learning Platforms & APIs**
+   * Google Colab, Hugging Face, model hosting services
+13. **AI Business & Productivity Tools**
+   * AI meeting assistants, email writers, productivity enhancers
+14. **AI Security & Safety Tools**
+   * AI detection tools, safety frameworks, ethical AI resources
+15. **AI Infrastructure & DevOps**
+   * Model deployment, MLOps tools, AI monitoring services
+General Categories (15 categories)
+1. **Developer Tools & Resources**
+   * GitHub repos, APIs, documentation, code libraries
+2. **Healthcare & Medical Services**
+   * Medical providers, health information, insurance tools
+3. **Real Estate & Home Services**
+   * Property listings, home builders, real estate tools
+4. **Finance & Insurance**
+   * Financial services, price comparison, insurance providers
+5. **News & Media Publications**
+   * News sites, tech blogs, industry publications
+6. **Education & Online Learning**
+   * Online courses, educational resources, tutorials
+7. **Business & Professional Tools**
+   * Business software, productivity apps, professional services
+8. **Social Media & Communities**
+   * Reddit threads, forums, social platforms
+9. **E-commerce & Shopping**
+   * Online stores, price tracking, product reviews
+10. **Government & Legal Resources**
+   * Government websites, legal information, public services
+11. **Entertainment & Gaming**
+   * Streaming services, games, entertainment platforms
+12. **Personal Productivity & Organization**
+   * Note-taking apps, task managers, personal tools
+13. **Home Automation & IoT**
+   * Smart home tools, automation platforms, IoT devices
+14. **Research & Reference**
+   * Wikipedia, research databases, reference materials
+15. **Miscellaneous & Uncategorized**
+   * Items that don't fit other categories clearly
+This categorization system provides:
+* **15 AI-specific categories** covering the full spectrum of AI tools
+* **15 general categories** for non-AI bookmarks
+* Room for growth as new AI tool types emerge
+* Clear distinctions between different use cases
+* Flexibility to handle edge cases with the miscellaneous category

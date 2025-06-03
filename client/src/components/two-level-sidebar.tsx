@@ -177,47 +177,47 @@ export function TwoLevelSidebar({
   const renderKnowledgeHubContent = () => (
     <div className="space-y-4">
       {/* Search */}
-      <div className="relative">
-        <div className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 bg-blue-600 rounded flex items-center justify-center">
+      <div className="relative mb-4">
+        <div className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 bg-blue-500 rounded flex items-center justify-center shadow-sm">
           <Search className="w-2 h-2 text-white" />
         </div>
         <Input
           placeholder="Search knowledge items..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10 bg-white border-blue-200 focus:border-blue-400 focus:ring-blue-300 shadow-sm text-blue-900 placeholder-blue-400"
+          className="pl-10 h-8 bg-white/90 border-gray-200/50 focus:border-blue-400 focus:ring-1 focus:ring-blue-200 shadow-sm text-gray-900 placeholder-gray-500 text-sm backdrop-blur-sm"
         />
       </div>
 
       {/* Quick Access */}
-      <div>
-        <h3 className="text-xs font-medium text-blue-700 mb-3 uppercase tracking-wide">Navigation</h3>
+      <div className="mb-4">
+        <h3 className="text-xs font-medium text-gray-700 mb-2 uppercase tracking-wide px-1">Navigation</h3>
         <div className="space-y-1">
           <button
             onClick={() => onCategoryFilter('')}
-            className={`flex items-center justify-between w-full text-left p-3 rounded-lg transition-colors ${
+            className={`flex items-center justify-between w-full text-left px-3 py-2 h-8 rounded-md transition-all duration-150 ${
               selectedCategory === '' 
-                ? 'bg-white text-blue-700 border border-blue-300 shadow-sm' 
-                : 'hover:bg-white/50 text-blue-600'
+                ? 'bg-white/90 text-gray-900 border border-gray-200/50 shadow-sm backdrop-blur-sm' 
+                : 'hover:bg-white/60 text-gray-700 hover:shadow-sm'
             }`}
           >
-            <div className="flex items-center space-x-3">
-              <div className="w-4 h-4 bg-blue-600 rounded flex items-center justify-center">
+            <div className="flex items-center space-x-2">
+              <div className="w-4 h-4 bg-blue-500 rounded flex items-center justify-center shadow-sm">
                 <Archive className="h-2 w-2 text-white" />
               </div>
               <span className="text-sm font-medium">All Items</span>
             </div>
-            <Badge variant="secondary" className="bg-blue-100 text-blue-700 text-xs border-blue-200">
+            <Badge variant="secondary" className="bg-gray-100 text-gray-700 text-xs border-gray-200">
               {items.length}
             </Badge>
           </button>
           
           <button
             onClick={() => onCategoryFilter('favorites')}
-            className="flex items-center justify-between w-full text-left p-3 rounded-lg hover:bg-white/50 transition-colors text-blue-600"
+            className="flex items-center justify-between w-full text-left px-3 py-2 h-8 rounded-md hover:bg-white/60 transition-all duration-150 text-gray-700 hover:shadow-sm"
           >
-            <div className="flex items-center space-x-3">
-              <div className="w-4 h-4 bg-amber-500 rounded flex items-center justify-center">
+            <div className="flex items-center space-x-2">
+              <div className="w-4 h-4 bg-amber-500 rounded flex items-center justify-center shadow-sm">
                 <Star className="h-2 w-2 text-white" />
               </div>
               <span className="text-sm font-medium">Starred Items</span>
@@ -231,58 +231,61 @@ export function TwoLevelSidebar({
 
       {/* AI Generated Categories */}
       <div>
-        <h3 className="text-xs font-medium text-blue-700 mb-3 uppercase tracking-wide">AI Categories</h3>
+        <h3 className="text-xs font-medium text-gray-700 mb-2 uppercase tracking-wide px-1">AI Categories</h3>
         <div className="space-y-1">
           {categories.map((category) => {
             const IconComponent = getCategoryIcon(category.name);
             const isExpanded = expandedCategories.has(category.name);
             const categoryItems = items.filter(item => item.category === category.name);
+            const isAICategory = category.name.includes('AI');
             
             return (
               <div key={category.name}>
                 <button
                   onClick={() => toggleCategory(category.name)}
-                  className={`flex items-center justify-between w-full text-left p-3 rounded-lg transition-colors ${
+                  className={`flex items-center justify-between w-full text-left px-3 py-2 h-8 rounded-md transition-all duration-150 ${
                     selectedCategory === category.name
-                      ? 'bg-white text-blue-700 border border-blue-300 shadow-sm' 
-                      : 'hover:bg-white/50 text-blue-600'
+                      ? 'bg-white/90 text-gray-900 border border-gray-200/50 shadow-sm backdrop-blur-sm' 
+                      : 'hover:bg-white/60 text-gray-700 hover:shadow-sm'
                   }`}
                 >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-4 h-4 bg-blue-600 rounded flex items-center justify-center">
+                  <div className="flex items-center space-x-2">
+                    <div className={`w-4 h-4 rounded flex items-center justify-center shadow-sm ${
+                      isAICategory ? 'bg-purple-500' : 'bg-blue-500'
+                    }`}>
                       <IconComponent className="h-2 w-2 text-white" />
                     </div>
-                    <span className="text-sm font-medium">{category.name}</span>
+                    <span className="text-sm font-medium truncate">{category.name}</span>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <Badge variant="secondary" className="bg-blue-100 text-blue-700 text-xs border-blue-200">
+                  <div className="flex items-center space-x-1">
+                    <Badge variant="secondary" className="bg-gray-100 text-gray-700 text-xs border-gray-200 px-1.5 py-0">
                       {category.count}
                     </Badge>
                     {isExpanded ? (
-                      <ChevronDown className="h-3 w-3 text-blue-400" />
+                      <ChevronDown className="h-3 w-3 text-gray-500" />
                     ) : (
-                      <ChevronRight className="h-3 w-3 text-blue-400" />
+                      <ChevronRight className="h-3 w-3 text-gray-500" />
                     )}
                   </div>
                 </button>
                 
                 {isExpanded && (
-                  <div className="ml-6 mt-1 space-y-1">
+                  <div className="ml-5 mt-1 space-y-1">
                     {categoryItems.slice(0, 8).map((item) => (
                       <button
                         key={item.id}
                         onClick={() => onQuickSearch(item.name || '')}
-                        className="flex items-center space-x-2 w-full text-left p-2 rounded-lg hover:bg-white/30 transition-colors text-blue-600"
+                        className="flex items-center space-x-2 w-full text-left px-2 py-1.5 h-7 rounded-md hover:bg-white/40 transition-all duration-150 text-gray-600 hover:shadow-sm text-xs"
                       >
-                        <Hash className="h-3 w-3" />
-                        <span className="text-xs font-medium truncate">{item.name}</span>
-                        {item.favorite && <Star className="h-3 w-3 text-amber-500 ml-auto" />}
+                        <Hash className="h-2.5 w-2.5 text-gray-400" />
+                        <span className="font-medium truncate">{item.name}</span>
+                        {item.favorite && <Star className="h-2.5 w-2.5 text-amber-500 ml-auto" />}
                       </button>
                     ))}
                     {categoryItems.length > 8 && (
                       <button
                         onClick={() => onCategoryFilter(category.name)}
-                        className="text-xs text-blue-700 hover:text-blue-900 ml-5 p-1 font-medium"
+                        className="text-xs text-blue-600 hover:text-blue-800 ml-4 p-1 font-medium"
                       >
                         View all {categoryItems.length} items →
                       </button>
@@ -401,9 +404,9 @@ export function TwoLevelSidebar({
   return (
     <div className="flex h-full relative">
       {/* Outer Icon Strip */}
-      <div className="w-16 bg-gradient-to-b from-blue-50 to-blue-100 border-r border-blue-200 flex flex-col items-center py-6 space-y-3 shadow-sm">
+      <div className="w-16 bg-gradient-to-b from-gray-100/80 to-gray-200/80 backdrop-blur-sm border-r border-gray-300/50 flex flex-col items-center py-4 space-y-2 shadow-lg">
         {/* Logo area */}
-        <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center mb-4 shadow-lg">
+        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mb-3 shadow-md">
           <span className="text-white font-bold text-sm">T</span>
         </div>
         
@@ -415,10 +418,10 @@ export function TwoLevelSidebar({
             <button
               key={section.id}
               onClick={() => setActiveMainSection(section.id)}
-              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 ${
+              className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-200 backdrop-blur-sm ${
                 isActive 
-                  ? 'bg-blue-600 text-white shadow-lg' 
-                  : 'text-blue-400 hover:text-blue-600 hover:bg-blue-200'
+                  ? 'bg-white/90 text-blue-600 shadow-md border border-blue-200/50' 
+                  : 'text-gray-600 hover:text-blue-600 hover:bg-white/70 hover:shadow-sm'
               }`}
               title={section.tooltip}
             >
@@ -430,42 +433,42 @@ export function TwoLevelSidebar({
 
       {/* Main Navigation Area */}
       <div 
-        className="bg-gradient-to-br from-blue-50 to-blue-100 border-r border-blue-200 relative"
+        className="bg-gradient-to-br from-white/85 to-gray-50/85 backdrop-blur-md border-r border-gray-200/50 relative shadow-xl"
         style={{ width: `${localWidth - 64}px` }}
       >
         {/* Header */}
-        <div className="p-6 border-b border-blue-200 bg-gradient-to-r from-blue-100 to-blue-50 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-blue-900 tracking-tight">
+        <div className="px-4 py-3 border-b border-gray-200/30 bg-gradient-to-r from-white/90 to-gray-50/90 backdrop-blur-sm shadow-sm">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-gray-900 tracking-tight">
               {mainSections.find(s => s.id === activeMainSection)?.label}
             </h2>
             <Button
               variant="ghost"
               size="sm"
               onClick={onToggleCollapse}
-              className="w-8 h-8 p-0 text-blue-600 hover:text-blue-800 hover:bg-blue-200 rounded-lg"
+              className="w-7 h-7 p-0 text-gray-600 hover:text-gray-900 hover:bg-white/60 rounded-md"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-3 w-3" />
             </Button>
           </div>
         </div>
 
         {/* Content */}
-        <ScrollArea className="h-[calc(100vh-200px)]">
-          <div className="p-6">
+        <ScrollArea className="h-[calc(100vh-140px)]">
+          <div className="p-4">
             {renderMainContent()}
           </div>
         </ScrollArea>
 
         {/* Footer */}
-        <div className="p-6 border-t border-blue-200 bg-gradient-to-r from-blue-100 to-blue-50 shadow-inner">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center shadow-lg">
-              <span className="text-white font-bold text-sm">TT</span>
+        <div className="px-4 py-3 border-t border-gray-200/30 bg-gradient-to-r from-white/90 to-gray-50/90 backdrop-blur-sm shadow-inner">
+          <div className="flex items-center space-x-2">
+            <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-blue-600 rounded-md flex items-center justify-center shadow-sm">
+              <span className="text-white font-bold text-xs">TT</span>
             </div>
             <div className="flex-1">
-              <div className="text-sm font-semibold text-blue-900 tracking-tight">TagTeam</div>
-              <div className="text-xs text-blue-600">Knowledge Hub</div>
+              <div className="text-xs font-semibold text-gray-900 tracking-tight">TagTeam</div>
+              <div className="text-xs text-gray-600">Knowledge Hub</div>
             </div>
           </div>
         </div>
@@ -475,7 +478,7 @@ export function TwoLevelSidebar({
       <div
         ref={resizeRef}
         onMouseDown={handleMouseDown}
-        className={`w-1 bg-blue-200 hover:bg-blue-400 cursor-col-resize transition-all duration-200 relative group ${
+        className={`w-1 bg-gray-200/50 hover:bg-blue-400 cursor-col-resize transition-all duration-200 relative group ${
           isResizing ? 'bg-blue-400 w-2' : ''
         }`}
       >
