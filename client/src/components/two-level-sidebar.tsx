@@ -82,7 +82,60 @@ export function TwoLevelSidebar({
   const [searchQuery, setSearchQuery] = useState("");
   const [isResizing, setIsResizing] = useState(false);
   const [localWidth, setLocalWidth] = useState(width);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isTablet, setIsTablet] = useState(false);
+  const [adaptiveWidth, setAdaptiveWidth] = useState(width);
   const resizeRef = useRef<HTMLDivElement>(null);
+
+  // Responsive breakpoints
+  const BREAKPOINTS = {
+    mobile: 768,
+    tablet: 1024,
+    desktop: 1280
+  };
+
+  const ADAPTIVE_WIDTHS = {
+    mobile: 280,
+    tablet: 320,
+    desktop: 380,
+    wide: 420
+  };
+
+  // Detect screen size and set responsive state
+  useEffect(() => {
+    const handleResize = () => {
+      const screenWidth = window.innerWidth;
+      const newIsMobile = screenWidth < BREAKPOINTS.mobile;
+      const newIsTablet = screenWidth >= BREAKPOINTS.mobile && screenWidth < BREAKPOINTS.tablet;
+      
+      setIsMobile(newIsMobile);
+      setIsTablet(newIsTablet);
+
+      // Calculate adaptive width based on screen size
+      let newAdaptiveWidth;
+      if (newIsMobile) {
+        newAdaptiveWidth = ADAPTIVE_WIDTHS.mobile;
+      } else if (newIsTablet) {
+        newAdaptiveWidth = ADAPTIVE_WIDTHS.tablet;
+      } else if (screenWidth < 1400) {
+        newAdaptiveWidth = ADAPTIVE_WIDTHS.desktop;
+      } else {
+        newAdaptiveWidth = ADAPTIVE_WIDTHS.wide;
+      }
+
+      setAdaptiveWidth(newAdaptiveWidth);
+      
+      // Update local width if not manually resized
+      if (!isResizing) {
+        setLocalWidth(newAdaptiveWidth);
+        onWidthChange(newAdaptiveWidth);
+      }
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isResizing, onWidthChange]);
 
   // Handle resize functionality
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
@@ -177,15 +230,17 @@ export function TwoLevelSidebar({
   const renderKnowledgeHubContent = () => (
     <div className="space-y-4">
       {/* Search */}
-      <div className="relative mb-4">
-        <div className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 bg-blue-500 rounded flex items-center justify-center shadow-sm">
-          <Search className="w-2 h-2 text-white" />
+      <div className={`relative ${isMobile ? 'mb-3' : 'mb-4'}`}>
+        <div className={`absolute left-3 top-1/2 transform -translate-y-1/2 bg-blue-500 rounded flex items-center justify-center shadow-sm ${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`}>
+          <Search className={`text-white ${isMobile ? 'w-1.5 h-1.5' : 'w-2 h-2'}`} />
         </div>
         <Input
-          placeholder="Search knowledge items..."
+          placeholder={isMobile ? "Search..." : "Search knowledge items..."}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10 h-8 bg-white/90 border-gray-200/50 focus:border-blue-400 focus:ring-1 focus:ring-blue-200 shadow-sm text-gray-900 placeholder-gray-500 text-sm backdrop-blur-sm"
+          className={`bg-white/90 border-gray-200/50 focus:border-blue-400 focus:ring-1 focus:ring-blue-200 shadow-sm text-gray-900 placeholder-gray-500 backdrop-blur-sm ${
+            isMobile ? 'pl-8 h-7 text-xs' : 'pl-10 h-8 text-sm'
+          }`}
         />
       </div>
 
@@ -443,12 +498,17 @@ export function TwoLevelSidebar({
   };
 
   return (
-    <div className="flex h-full relative">
+    <div className={`flex h-full relative ${isMobile ? 'fixed inset-y-0 left-0 z-50' : ''} ${isCollapsed && isMobile ? 'hidden' : ''}`}>
+      {/* Mobile Backdrop */}
+      {isMobile && !isCollapsed && (
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40" onClick={onToggleCollapse} />
+      )}
+      
       {/* Outer Icon Strip */}
-      <div className="w-16 bg-gradient-to-b from-gray-100/80 to-gray-200/80 backdrop-blur-sm border-r border-gray-300/50 flex flex-col items-center py-4 space-y-2 shadow-lg">
+      <div className={`${isMobile ? 'w-12' : 'w-16'} bg-gradient-to-b from-gray-100/80 to-gray-200/80 backdrop-blur-sm border-r border-gray-300/50 flex flex-col items-center py-4 space-y-2 shadow-lg ${isMobile ? 'z-50' : ''}`}>
         {/* Logo area */}
-        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mb-3 shadow-md">
-          <span className="text-white font-bold text-sm">T</span>
+        <div className={`${isMobile ? 'w-8 h-8' : 'w-10 h-10'} bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mb-3 shadow-md`}>
+          <span className={`text-white font-bold ${isMobile ? 'text-xs' : 'text-sm'}`}>T</span>
         </div>
         
         {mainSections.map((section) => {
@@ -459,14 +519,14 @@ export function TwoLevelSidebar({
             <button
               key={section.id}
               onClick={() => setActiveMainSection(section.id)}
-              className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-200 backdrop-blur-sm ${
+              className={`${isMobile ? 'w-8 h-8' : 'w-10 h-10'} rounded-lg flex items-center justify-center transition-all duration-200 backdrop-blur-sm ${
                 isActive 
                   ? 'bg-white/90 text-blue-600 shadow-md border border-blue-200/50' 
                   : 'text-gray-600 hover:text-blue-600 hover:bg-white/70 hover:shadow-sm'
               }`}
               title={section.tooltip}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className={`${isMobile ? 'h-4 w-4' : 'h-5 w-5'}`} />
             </button>
           );
         })}
@@ -474,55 +534,63 @@ export function TwoLevelSidebar({
 
       {/* Main Navigation Area */}
       <div 
-        className="bg-gradient-to-br from-white/85 to-gray-50/85 backdrop-blur-md border-r border-gray-200/50 relative shadow-xl"
-        style={{ width: `${localWidth - 64}px` }}
+        className={`bg-gradient-to-br from-white/85 to-gray-50/85 backdrop-blur-md border-r border-gray-200/50 relative shadow-xl ${isMobile ? 'z-50' : ''}`}
+        style={{ width: `${localWidth - (isMobile ? 48 : 64)}px` }}
       >
         {/* Header */}
-        <div className="px-4 py-3 border-b border-gray-200/30 bg-gradient-to-r from-white/90 to-gray-50/90 backdrop-blur-sm shadow-sm">
+        <div className={`px-4 py-3 border-b border-gray-200/30 bg-gradient-to-r from-white/90 to-gray-50/90 backdrop-blur-sm shadow-sm ${isMobile ? 'px-3 py-2' : ''}`}>
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-900 tracking-tight">
-              {mainSections.find(s => s.id === activeMainSection)?.label}
+            <h2 className={`font-semibold text-gray-900 tracking-tight ${isMobile ? 'text-xs' : 'text-sm'}`}>
+              {isMobile ? 
+                mainSections.find(s => s.id === activeMainSection)?.label.split(' ')[0] :
+                mainSections.find(s => s.id === activeMainSection)?.label
+              }
             </h2>
             <Button
               variant="ghost"
               size="sm"
               onClick={onToggleCollapse}
-              className="w-7 h-7 p-0 text-gray-600 hover:text-gray-900 hover:bg-white/60 rounded-md"
+              className={`p-0 text-gray-600 hover:text-gray-900 hover:bg-white/60 rounded-md ${isMobile ? 'w-6 h-6' : 'w-7 h-7'}`}
             >
-              <ChevronRight className="h-3 w-3" />
+              <ChevronRight className={`${isMobile ? 'h-2.5 w-2.5' : 'h-3 w-3'}`} />
             </Button>
           </div>
         </div>
 
         {/* Content */}
-        <ScrollArea className="h-[calc(100vh-140px)]">
-          <div className="p-4">
+        <ScrollArea className={`${isMobile ? 'h-[calc(100vh-120px)]' : 'h-[calc(100vh-140px)]'}`}>
+          <div className={`${isMobile ? 'p-3' : 'p-4'}`}>
             {renderMainContent()}
           </div>
         </ScrollArea>
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-gray-200/30 bg-gradient-to-r from-white/90 to-gray-50/90 backdrop-blur-sm shadow-inner">
-          <div className="flex items-center space-x-2">
-            <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-blue-600 rounded-md flex items-center justify-center shadow-sm">
-              <span className="text-white font-bold text-xs">TT</span>
+        <div className={`border-t border-gray-200/30 bg-gradient-to-r from-white/90 to-gray-50/90 backdrop-blur-sm shadow-inner ${isMobile ? 'px-3 py-2' : 'px-4 py-3'}`}>
+          <div className={`flex items-center ${isMobile ? 'space-x-1.5' : 'space-x-2'}`}>
+            <div className={`bg-gradient-to-br from-blue-500 to-blue-600 rounded-md flex items-center justify-center shadow-sm ${isMobile ? 'w-5 h-5' : 'w-6 h-6'}`}>
+              <span className={`text-white font-bold ${isMobile ? 'text-xs' : 'text-xs'}`}>TT</span>
             </div>
             <div className="flex-1">
-              <div className="text-xs font-semibold text-gray-900 tracking-tight">TagTeam</div>
-              <div className="text-xs text-gray-600">Knowledge Hub</div>
+              <div className={`font-semibold text-gray-900 tracking-tight ${isMobile ? 'text-xs' : 'text-xs'}`}>
+                {isMobile ? 'TagTeam' : 'TagTeam'}
+              </div>
+              {!isMobile && (
+                <div className="text-xs text-gray-600">Knowledge Hub</div>
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Resize Handle */}
-      <div
-        ref={resizeRef}
-        onMouseDown={handleMouseDown}
-        className={`w-1 bg-gray-200/50 hover:bg-blue-400 cursor-col-resize transition-all duration-200 relative group ${
-          isResizing ? 'bg-blue-400 w-2' : ''
-        }`}
-      >
+      {/* Resize Handle - Hidden on mobile */}
+      {!isMobile && (
+        <div
+          ref={resizeRef}
+          onMouseDown={handleMouseDown}
+          className={`w-1 bg-gray-200/50 hover:bg-blue-400 cursor-col-resize transition-all duration-200 relative group ${
+            isResizing ? 'bg-blue-400 w-2' : ''
+          }`}
+        >
         <div className="absolute inset-y-0 -left-1 -right-1 flex items-center justify-center">
           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200">
             <GripVertical className="h-4 w-4 text-gray-600" />
@@ -535,6 +603,7 @@ export function TwoLevelSidebar({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }
