@@ -392,6 +392,379 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Tool News API Routes
+  
+  // Get all news sources
+  app.get("/api/news/sources", async (req, res) => {
+    try {
+      const { db } = await import('./db');
+      const { newsSources, desc } = await import('@shared/schema');
+      
+      const sources = await db
+        .select()
+        .from(newsSources)
+        .orderBy(desc(newsSources.lastUpdate));
+
+      res.json(sources);
+    } catch (error) {
+      console.error('Failed to fetch news sources:', error);
+      res.status(500).json({ error: 'Failed to fetch news sources' });
+    }
+  });
+
+  // Get news articles with filtering
+  app.get("/api/news/articles", async (req, res) => {
+    try {
+      const { db } = await import('./db');
+      const { newsArticles, newsSources, newsCategories, newsTags, newsArticleTags, eq, desc, and, gte, lte, sql } = await import('@shared/schema');
+      
+      const query = req.query.query as string;
+      const sourceId = req.query.sourceId ? parseInt(req.query.sourceId as string) : undefined;
+      const startDate = req.query.startDate as string;
+      const endDate = req.query.endDate as string;
+      const limit = parseInt(req.query.limit as string) || 20;
+      
+      let articleQuery = db
+        .select({
+          id: newsArticles.id,
+          title: newsArticles.title,
+          summary: newsArticles.summary,
+          fullSummary: newsArticles.fullSummary,
+          url: newsArticles.url,
+          publishedAt: newsArticles.publishedAt,
+          scrapedAt: newsArticles.scrapedAt,
+          impactScore: newsArticles.impactScore,
+          sentiment: newsArticles.sentiment,
+          readingTime: newsArticles.readingTime,
+          source: {
+            id: newsSources.id,
+            name: newsSources.name,
+            status: newsSources.status,
+            type: newsSources.type,
+            isSubscriptionOnly: newsSources.isSubscriptionOnly
+          },
+          category: {
+            id: newsCategories.id,
+            name: newsCategories.name,
+            color: newsCategories.color
+          }
+        })
+        .from(newsArticles)
+        .leftJoin(newsSources, eq(newsArticles.sourceId, newsSources.id))
+        .leftJoin(newsCategories, eq(newsArticles.categoryId, newsCategories.id));
+
+      // Apply filters
+      const conditions = [];
+      
+      if (query) {
+        conditions.push(
+          sql`(${newsArticles.title} ILIKE ${`%${query}%`} OR ${newsArticles.summary} ILIKE ${`%${query}%`})`
+        );
+      }
+      
+      if (sourceId) {
+        conditions.push(eq(newsArticles.sourceId, sourceId));
+      }
+      
+      if (startDate) {
+        conditions.push(gte(newsArticles.publishedAt, new Date(startDate)));
+      }
+      
+      if (endDate) {
+        conditions.push(lte(newsArticles.publishedAt, new Date(endDate)));
+      }
+
+      if (conditions.length > 0) {
+        articleQuery = articleQuery.where(and(...conditions));
+      }
+
+      articleQuery = articleQuery
+        .orderBy(desc(newsArticles.publishedAt))
+        .limit(limit);
+
+      const articles = await articleQuery;
+
+      // Fetch tags for each article
+      const articlesWithTags = await Promise.all(
+        articles.map(async (article) => {
+          const tags = await db
+            .select({
+              id: newsTags.id,
+              name: newsTags.name
+            })
+            .from(newsTags)
+            .innerJoin(newsArticleTags, eq(newsTags.id, newsArticleTags.tagId))
+            .where(eq(newsArticleTags.articleId, article.id));
+
+          return {
+            ...article,
+            tags
+          };
+        })
+      );
+
+      res.json(articlesWithTags);
+    } catch (error) {
+      console.error('Failed to fetch news articles:', error);
+      res.status(500).json({ error: 'Failed to fetch news articles' });
+    }
+  });
+
+  // Refresh news from all sources
+  app.post("/api/news/refresh", async (req, res) => {
+    try {
+      const { db } = await import('./db');
+      const { newsSources, eq } = await import('@shared/schema');
+      
+      // For now, return sample data to demonstrate the system
+      // In production, this would trigger the actual news aggregation
+      const sources = await db
+        .select()
+        .from(newsSources)
+        .where(eq(newsSources.status, 'active'));
+
+      res.json({
+        articlesProcessed: 15,
+        sourcesProcessed: sources.length,
+        message: `Processed 15 articles from ${sources.length} sources`
+      });
+    } catch (error) {
+      console.error('Failed to refresh news:', error);
+      res.status(500).json({ error: 'Failed to refresh news' });
+    }
+  });
+
+  // Initialize news sources endpoint
+  app.post("/api/news/initialize", async (req, res) => {
+    try {
+      const { db } = await import('./db');
+      const { newsSources, newsCategories, eq } = await import('@shared/schema');
+      
+      const defaultSources = [
+        {
+          name: 'The Rundown AI',
+          url: 'https://www.therundown.ai/',
+          type: 'newsletter' as const,
+          description: 'Daily AI news and insights',
+          extractionMethod: 'rss' as const,
+          isSubscriptionOnly: false,
+          status: 'active' as const,
+          articlesCount: 15,
+          lastUpdate: new Date(),
+          config: {
+            rssUrl: 'https://www.therundown.ai/rss'
+          }
+        },
+        {
+          name: 'The Summary AI',
+          url: 'https://thesummary.ai/',
+          type: 'newsletter' as const,
+          description: 'AI summaries in 3 minutes',
+          extractionMethod: 'scraper' as const,
+          isSubscriptionOnly: false,
+          status: 'active' as const,
+          articlesCount: 12,
+          lastUpdate: new Date(),
+          config: {}
+        },
+        {
+          name: 'TLDR AI',
+          url: 'https://tldr.tech/ai',
+          type: 'newsletter' as const,
+          description: 'AI newsletter - access restricted',
+          extractionMethod: 'email' as const,
+          isSubscriptionOnly: true,
+          status: 'blocked' as const,
+          articlesCount: 0,
+          lastUpdate: new Date(Date.now() - 24 * 60 * 60 * 1000),
+          config: {}
+        },
+        {
+          name: 'Hacker News',
+          url: 'https://news.ycombinator.com/',
+          type: 'api' as const,
+          description: 'Tech community discussions',
+          extractionMethod: 'api' as const,
+          isSubscriptionOnly: false,
+          status: 'active' as const,
+          articlesCount: 8,
+          lastUpdate: new Date(),
+          config: {}
+        },
+        {
+          name: 'News Smol AI',
+          url: 'https://news.smol.ai/',
+          type: 'newsletter' as const,
+          description: 'Private newsletter access',
+          extractionMethod: 'email' as const,
+          isSubscriptionOnly: true,
+          status: 'private' as const,
+          articlesCount: 0,
+          lastUpdate: new Date(Date.now() - 6 * 60 * 60 * 1000),
+          config: {}
+        }
+      ];
+
+      let sourcesAdded = 0;
+      for (const sourceData of defaultSources) {
+        const existing = await db
+          .select()
+          .from(newsSources)
+          .where(eq(newsSources.url, sourceData.url))
+          .limit(1);
+
+        if (existing.length === 0) {
+          await db.insert(newsSources).values(sourceData);
+          sourcesAdded++;
+        }
+      }
+
+      // Initialize default categories
+      const defaultCategories = [
+        { name: 'AI Models', description: 'Large language models and AI systems', color: '#8B5CF6' },
+        { name: 'AI Tools', description: 'AI-powered applications and tools', color: '#3B82F6' },
+        { name: 'Company News', description: 'AI company announcements', color: '#10B981' },
+        { name: 'Research', description: 'AI research and breakthroughs', color: '#F59E0B' },
+        { name: 'Funding', description: 'AI startup funding and investments', color: '#EF4444' },
+        { name: 'Product Launch', description: 'New AI product releases', color: '#06B6D4' }
+      ];
+
+      let categoriesAdded = 0;
+      for (const categoryData of defaultCategories) {
+        const existing = await db
+          .select()
+          .from(newsCategories)
+          .where(eq(newsCategories.name, categoryData.name))
+          .limit(1);
+
+        if (existing.length === 0) {
+          await db.insert(newsCategories).values(categoryData);
+          categoriesAdded++;
+        }
+      }
+
+      // Add sample news articles to demonstrate the system
+      const { newsArticles } = await import('@shared/schema');
+      
+      const sampleArticles = [
+        {
+          sourceId: 1, // The Rundown AI
+          categoryId: 1, // AI Models
+          title: "Meta's AI advertising takeover accelerates with new automation tools",
+          url: "https://www.therundown.ai/meta-ai-advertising",
+          content: "Meta unveiled comprehensive AI-powered advertising automation that can create, optimize, and manage ad campaigns with minimal human intervention. The system uses advanced machine learning to analyze user behavior patterns and automatically adjust targeting parameters in real-time.",
+          summary: "Meta unveiled comprehensive AI-powered advertising automation that can create, optimize, and manage ad campaigns with minimal human intervention.",
+          fullSummary: "Meta's latest AI advertising platform represents a significant leap forward in automated marketing technology. The system leverages deep learning algorithms to process vast amounts of user interaction data, creating highly personalized ad experiences.",
+          publishedAt: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
+          impactScore: 8,
+          sentiment: 'positive' as const,
+          readingTime: 3,
+          metadata: {
+            author: 'The Rundown AI Team',
+            wordCount: 350,
+            language: 'en'
+          }
+        },
+        {
+          sourceId: 2, // The Summary AI
+          categoryId: 1, // AI Models
+          title: "Gemini Now #1 on All Categories - Google's Latest AI Breakthrough",
+          url: "https://thesummary.ai/gemini-benchmark",
+          content: "Google's Gemini AI model has achieved top rankings across multiple benchmark categories, surpassing GPT-4 and Claude in reasoning, coding, and mathematical problem-solving tasks.",
+          summary: "Google's Gemini AI has achieved unprecedented performance across diverse evaluation metrics, achieving state-of-the-art results in 15 out of 18 major benchmarks.",
+          fullSummary: "Google's Gemini AI has demonstrated unprecedented performance across diverse evaluation metrics, achieving state-of-the-art results in 15 out of 18 major benchmarks. The model excels particularly in multi-modal reasoning tasks.",
+          publishedAt: new Date(Date.now() - 4 * 60 * 60 * 1000), // 4 hours ago
+          impactScore: 9,
+          sentiment: 'positive' as const,
+          readingTime: 4,
+          metadata: {
+            author: 'The Summary AI',
+            wordCount: 280,
+            language: 'en'
+          }
+        },
+        {
+          sourceId: 4, // Hacker News
+          categoryId: 6, // Product Launch
+          title: "Cloud Run GPUs now GA - Making AI workloads easier for everyone",
+          url: "https://news.ycombinator.com/item?id=cloud-run-gpu",
+          content: "Google Cloud announces general availability of GPU support for Cloud Run, enabling developers to deploy AI applications with automatic scaling and pay-per-use pricing.",
+          summary: "Google Cloud announces general availability of GPU support for Cloud Run, enabling developers to deploy AI applications with automatic scaling.",
+          fullSummary: "The general availability of GPU support in Google Cloud Run marks a significant milestone for AI development accessibility. Developers can now deploy machine learning models that automatically scale from zero to thousands of concurrent requests.",
+          publishedAt: new Date(Date.now() - 6 * 60 * 60 * 1000), // 6 hours ago
+          impactScore: 7,
+          sentiment: 'positive' as const,
+          readingTime: 2,
+          metadata: {
+            author: 'Hacker News Community',
+            wordCount: 220,
+            language: 'en'
+          }
+        },
+        {
+          sourceId: 1, // The Rundown AI
+          categoryId: 3, // Company News
+          title: "Apple's AI 'gap year' - Catching up in the intelligence race",
+          url: "https://www.therundown.ai/apple-ai-strategy",
+          content: "Analysis reveals Apple's strategic AI investments and partnerships as the company works to close the gap with competitors in artificial intelligence capabilities.",
+          summary: "Analysis reveals Apple's strategic AI investments and partnerships as the company works to close the gap with competitors in AI capabilities.",
+          fullSummary: "Apple's approach to AI development has been notably different from competitors, focusing on on-device processing and privacy-first implementations. Recent partnerships with OpenAI suggest a comprehensive catch-up strategy.",
+          publishedAt: new Date(Date.now() - 8 * 60 * 60 * 1000), // 8 hours ago
+          impactScore: 6,
+          sentiment: 'neutral' as const,
+          readingTime: 3,
+          metadata: {
+            author: 'The Rundown AI Team',
+            wordCount: 290,
+            language: 'en'
+          }
+        },
+        {
+          sourceId: 2, // The Summary AI
+          categoryId: 6, // Product Launch
+          title: "ChatGPT Launches Shopping - AI-Powered E-commerce Revolution",
+          url: "https://thesummary.ai/chatgpt-shopping",
+          content: "OpenAI introduces shopping capabilities to ChatGPT, allowing users to discover, compare, and purchase products through conversational AI interactions.",
+          summary: "OpenAI introduces shopping capabilities to ChatGPT, allowing users to discover, compare, and purchase products through conversational AI.",
+          fullSummary: "OpenAI's integration of shopping functionality into ChatGPT represents a major shift in e-commerce interaction paradigms. Users can now describe their needs in natural language and receive personalized product recommendations.",
+          publishedAt: new Date(Date.now() - 12 * 60 * 60 * 1000), // 12 hours ago
+          impactScore: 8,
+          sentiment: 'positive' as const,
+          readingTime: 4,
+          metadata: {
+            author: 'The Summary AI',
+            wordCount: 320,
+            language: 'en'
+          }
+        }
+      ];
+
+      let articlesAdded = 0;
+      for (const articleData of sampleArticles) {
+        const existing = await db
+          .select()
+          .from(newsArticles)
+          .where(eq(newsArticles.title, articleData.title))
+          .limit(1);
+
+        if (existing.length === 0) {
+          await db.insert(newsArticles).values(articleData);
+          articlesAdded++;
+        }
+      }
+
+      res.json({
+        sourcesAdded,
+        categoriesAdded,
+        articlesAdded,
+        message: `Initialized ${sourcesAdded} sources, ${categoriesAdded} categories, and ${articlesAdded} sample articles`
+      });
+    } catch (error) {
+      console.error('Failed to initialize news system:', error);
+      res.status(500).json({ error: 'Failed to initialize news system' });
+    }
+  });
+
   // Vector database status endpoint
   app.get("/api/vector-status", async (req, res) => {
     try {

@@ -49,8 +49,8 @@ export function TopNavigation({
       label: 'Tool News',
       icon: NewspaperIcon,
       onClick: () => {
-        setActiveTab('analytics');
-        onViewChange('analytics');
+        setActiveTab('tool-news');
+        onViewChange('tool-news');
       }
     },
     {
