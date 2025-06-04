@@ -773,6 +773,134 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Trending Dashboard API Routes
+  
+  // Get trending tools with filtering and sorting
+  app.get("/api/trending/tools", async (req, res) => {
+    try {
+      const { db } = await import('./db');
+      const { trendingTools } = await import('@shared/schema');
+      const { eq, desc, gte, like, and } = await import('drizzle-orm');
+      
+      const category = req.query.category as string;
+      const minTrendingScore = parseInt(req.query.minTrendingScore as string) || 0;
+      const sortBy = req.query.sortBy as string || 'trendingScore';
+      const sortOrder = req.query.sortOrder as string || 'desc';
+      const search = req.query.search as string || '';
+      
+      let query = db.select().from(trendingTools);
+      
+      // Apply filters
+      const conditions = [];
+      if (category && category !== 'all') {
+        conditions.push(eq(trendingTools.category, category));
+      }
+      if (minTrendingScore > 0) {
+        conditions.push(gte(trendingTools.trendingScore, minTrendingScore));
+      }
+      if (search) {
+        conditions.push(like(trendingTools.name, `%${search}%`));
+      }
+      
+      if (conditions.length > 0) {
+        query = query.where(and(...conditions));
+      }
+      
+      // Apply sorting
+      switch (sortBy) {
+        case 'growthRate':
+          query = sortOrder === 'desc' 
+            ? query.orderBy(desc(trendingTools.growthRate))
+            : query.orderBy(trendingTools.growthRate);
+          break;
+        case 'monthlyVisits':
+          query = sortOrder === 'desc' 
+            ? query.orderBy(desc(trendingTools.monthlyVisits))
+            : query.orderBy(trendingTools.monthlyVisits);
+          break;
+        case 'name':
+          query = sortOrder === 'desc' 
+            ? query.orderBy(desc(trendingTools.name))
+            : query.orderBy(trendingTools.name);
+          break;
+        default:
+          query = sortOrder === 'desc' 
+            ? query.orderBy(desc(trendingTools.trendingScore))
+            : query.orderBy(trendingTools.trendingScore);
+      }
+      
+      const tools = await query;
+      res.json(tools);
+    } catch (error) {
+      console.error('Failed to fetch trending tools:', error);
+      res.status(500).json({ error: 'Failed to fetch trending tools' });
+    }
+  });
+
+  // Get trending dashboard statistics
+  app.get("/api/trending/stats", async (req, res) => {
+    try {
+      const { db } = await import('./db');
+      const { trendingTools } = await import('@shared/schema');
+      const { avg, count } = await import('drizzle-orm');
+      
+      const stats = await db
+        .select({
+          totalTools: count(),
+          avgTrendingScore: avg(trendingTools.trendingScore),
+          avgGrowthRate: avg(trendingTools.growthRate)
+        })
+        .from(trendingTools);
+      
+      const result = stats[0] || { totalTools: 0, avgTrendingScore: 0, avgGrowthRate: 0 };
+      
+      res.json({
+        totalTools: result.totalTools,
+        avgTrendingScore: Math.round(result.avgTrendingScore || 0),
+        avgGrowthRate: Math.round(result.avgGrowthRate || 0),
+        lastUpdated: new Date().toLocaleDateString()
+      });
+    } catch (error) {
+      console.error('Failed to fetch trending stats:', error);
+      res.status(500).json({ error: 'Failed to fetch trending stats' });
+    }
+  });
+
+  // Refresh trending data
+  app.post("/api/trending/refresh", async (req, res) => {
+    try {
+      const { trendingAnalyticsService } = await import('./services/trendingAnalyticsService');
+      
+      const result = await trendingAnalyticsService.refreshAllToolMetrics();
+      
+      res.json({
+        toolsProcessed: result.toolsProcessed,
+        toolsUpdated: result.toolsUpdated,
+        message: `Updated ${result.toolsUpdated} of ${result.toolsProcessed} tools with latest metrics`
+      });
+    } catch (error) {
+      console.error('Failed to refresh trending data:', error);
+      res.status(500).json({ error: 'Failed to refresh trending data' });
+    }
+  });
+
+  // Initialize trending tools
+  app.post("/api/trending/initialize", async (req, res) => {
+    try {
+      const { trendingAnalyticsService } = await import('./services/trendingAnalyticsService');
+      
+      const toolsAdded = await trendingAnalyticsService.initializeDefaultTools();
+      
+      res.json({
+        toolsAdded,
+        message: `Initialized ${toolsAdded} trending AI tools with authentic data`
+      });
+    } catch (error) {
+      console.error('Failed to initialize trending tools:', error);
+      res.status(500).json({ error: 'Failed to initialize trending tools' });
+    }
+  });
+
   // YouTube Summarizer API Routes
   
   // Process single YouTube video

@@ -23,6 +23,7 @@ import { SimpleBulkToolbar } from "@/components/simple-bulk-toolbar";
 import { useNotificationContext } from "@/components/notification-provider";
 import { MLRecommendations } from "@/components/ml-recommendations";
 import { ToolNews } from "@/components/tool-news";
+import { TrendingDashboard } from "@/components/trending-dashboard";
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
 import type { KnowledgeItem } from "@shared/schema";
 
@@ -52,7 +53,7 @@ export default function KnowledgeBase() {
     'name', 'category', 'url', 'tags', 'rating', 'dateAdded', 'status'
   ]);
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
-  const [currentView, setCurrentView] = useState<'grid' | 'tool-news' | 'ml-recommendations'>('grid');
+  const [currentView, setCurrentView] = useState<'grid' | 'tool-news' | 'trending-dashboard' | 'ml-recommendations'>('grid');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [semanticSearchMode, setSemanticSearchMode] = useState(false);
   const [isEnhancedModal, setIsEnhancedModal] = useState(true);
@@ -471,6 +472,10 @@ export default function KnowledgeBase() {
           {currentView === 'tool-news' ? (
             <div className="h-full">
               <ToolNews />
+            </div>
+          ) : currentView === 'trending-dashboard' ? (
+            <div className="h-full">
+              <TrendingDashboard />
             </div>
           ) : currentView === 'ml-recommendations' ? (
             <div className="h-full flex gap-4">

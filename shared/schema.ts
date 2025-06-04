@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb, varchar, real } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -278,3 +278,65 @@ export const searchNewsRequestSchema = z.object({
 
 export type AddNewsSourceRequest = z.infer<typeof addNewsSourceRequestSchema>;
 export type SearchNewsRequest = z.infer<typeof searchNewsRequestSchema>;
+
+// Trending Dashboard Tables
+export const trendingTools = pgTable("trending_tools", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  category: varchar("category", { length: 100 }).notNull(),
+  website: varchar("website", { length: 255 }).notNull(),
+  githubUrl: varchar("github_url", { length: 255 }),
+  trendingScore: integer("trending_score").notNull().default(0),
+  growthRate: real("growth_rate").notNull().default(0),
+  monthlyVisits: integer("monthly_visits").default(0),
+  githubStars: integer("github_stars").default(0),
+  sentiment: real("sentiment").default(0),
+  funding: varchar("funding", { length: 255 }),
+  teamSize: integer("team_size"),
+  useCases: text("use_cases").array(),
+  metrics: jsonb("metrics").default({}),
+  createdAt: timestamp("created_at").defaultNow(),
+  lastUpdated: timestamp("last_updated").defaultNow()
+});
+
+export const trendingMetrics = pgTable("trending_metrics", {
+  id: serial("id").primaryKey(),
+  toolId: integer("tool_id").notNull().references(() => trendingTools.id),
+  metricType: varchar("metric_type", { length: 50 }).notNull(),
+  value: real("value").notNull(),
+  previousValue: real("previous_value"),
+  source: varchar("source", { length: 100 }).notNull(),
+  recordedAt: timestamp("recorded_at").defaultNow()
+});
+
+export const trendingCategories = pgTable("trending_categories", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull().unique(),
+  description: text("description"),
+  color: varchar("color", { length: 7 }).default("#3B82F6"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Trending Dashboard Schema Types
+export const insertTrendingToolSchema = createInsertSchema(trendingTools).pick({
+  name: true,
+  description: true,
+  category: true,
+  website: true,
+  githubUrl: true,
+  trendingScore: true,
+  growthRate: true,
+  monthlyVisits: true,
+  githubStars: true,
+  sentiment: true,
+  funding: true,
+  teamSize: true,
+  useCases: true,
+  metrics: true
+});
+
+export type InsertTrendingTool = z.infer<typeof insertTrendingToolSchema>;
+export type TrendingTool = typeof trendingTools.$inferSelect;
+export type TrendingMetric = typeof trendingMetrics.$inferSelect;
+export type TrendingCategory = typeof trendingCategories.$inferSelect;
