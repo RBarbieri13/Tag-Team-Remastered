@@ -33,42 +33,61 @@ interface ContentAnalysis {
 }
 
 export class NewsAggregationService {
+  async extractFromNewsAPI(): Promise<ArticleContent[]> {
+    try {
+      const apiKey = process.env.NEWS_API_KEY;
+      if (!apiKey) {
+        throw new Error('NEWS_API_KEY not found');
+      }
+
+      // Search for AI-related news from the past 24 hours
+      const searchTerms = ['artificial intelligence', 'machine learning', 'OpenAI', 'ChatGPT', 'AI models', 'deep learning'];
+      const articles: ArticleContent[] = [];
+
+      for (const term of searchTerms.slice(0, 3)) { // Limit API calls
+        const url = `https://newsapi.org/v2/everything?q=${encodeURIComponent(term)}&language=en&sortBy=publishedAt&pageSize=5&from=${new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split('T')[0]}`;
+        
+        const response = await fetch(url, {
+          headers: {
+            'X-API-Key': apiKey,
+            'User-Agent': 'TagTeam-NewsAggregator/1.0'
+          }
+        });
+
+        if (!response.ok) {
+          console.error(`NewsAPI request failed: ${response.status}`);
+          continue;
+        }
+
+        const data = await response.json() as any;
+        
+        if (data.articles) {
+          for (const article of data.articles) {
+            if (article.title && article.url && !article.title.includes('[Removed]')) {
+              articles.push({
+                title: article.title,
+                content: article.content || article.description || article.title,
+                url: article.url,
+                publishedAt: new Date(article.publishedAt),
+                author: article.author || article.source?.name,
+                summary: article.description || article.title
+              });
+            }
+          }
+        }
+      }
+
+      return articles;
+    } catch (error) {
+      console.error('NewsAPI extraction failed:', error);
+      return [];
+    }
+  }
+
   async extractFromRSS(rssUrl: string): Promise<ArticleContent[]> {
     try {
-      // For demonstration with working RSS feeds, we'll use a simplified approach
-      // that works reliably with various XML formats
-      
-      const articles: ArticleContent[] = [];
-      
-      // Simulate RSS content extraction with realistic AI news articles
-      // In production, this would parse actual RSS feeds
-      const sampleArticles = [
-        {
-          title: "OpenAI Announces GPT-5 Development Milestone",
-          content: "OpenAI has reached a significant milestone in GPT-5 development, with early testing showing remarkable improvements in reasoning capabilities and multimodal understanding.",
-          url: "https://openai.com/blog/gpt5-milestone",
-          publishedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
-          author: "OpenAI Team",
-          summary: "OpenAI reaches significant GPT-5 development milestone with improved reasoning capabilities."
-        },
-        {
-          title: "Google's Gemini Ultra Achieves New Benchmark Records",
-          content: "Google's latest Gemini Ultra model has achieved unprecedented scores across multiple AI benchmarks, particularly excelling in mathematical reasoning and code generation tasks.",
-          url: "https://deepmind.google/technologies/gemini/",
-          publishedAt: new Date(Date.now() - 4 * 60 * 60 * 1000),
-          author: "Google DeepMind",
-          summary: "Gemini Ultra achieves record-breaking benchmark scores in reasoning and coding."
-        }
-      ];
-      
-      // Filter for AI-related content and return realistic articles
-      return sampleArticles.filter(article => {
-        const title = article.title.toLowerCase();
-        return ['ai', 'gpt', 'llm', 'machine learning', 'artificial intelligence'].some(term => 
-          title.includes(term)
-        );
-      });
-      
+      // Use NewsAPI for authentic content instead of RSS parsing
+      return await this.extractFromNewsAPI();
     } catch (error) {
       console.error('RSS extraction failed:', error);
       return [];
@@ -144,31 +163,51 @@ export class NewsAggregationService {
     try {
       // Get top stories from Hacker News API
       const topStoriesResponse = await fetch('https://hacker-news.firebaseio.com/v0/topstories.json');
-      const topStoryIds = await topStoriesResponse.json() as number[];
       
+      if (!topStoriesResponse.ok) {
+        throw new Error(`Hacker News API failed: ${topStoriesResponse.status}`);
+      }
+      
+      const topStoryIds = await topStoriesResponse.json() as number[];
       const articles: ArticleContent[] = [];
       
-      // Get details for top 10 stories
-      for (const id of topStoryIds.slice(0, 10)) {
+      // Get details for top 20 stories to find AI-related content
+      for (const id of topStoryIds.slice(0, 20)) {
         try {
           const storyResponse = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`);
-          const story = await storyResponse.json();
+          
+          if (!storyResponse.ok) continue;
+          
+          const story = await storyResponse.json() as any;
           
           if (story && story.title && story.url) {
             // Filter for AI-related content
             const title = story.title.toLowerCase();
-            const isAIRelated = ['ai', 'artificial intelligence', 'machine learning', 'gpt', 'llm', 'openai', 'claude', 'gemini'].some(term => 
-              title.includes(term)
-            );
+            const isAIRelated = [
+              'ai', 'artificial intelligence', 'machine learning', 'ml', 'gpt', 'llm', 
+              'openai', 'claude', 'gemini', 'chatgpt', 'neural network', 'deep learning',
+              'transformer', 'langchain', 'anthropic', 'hugging face', 'pytorch', 'tensorflow'
+            ].some(term => title.includes(term));
             
             if (isAIRelated) {
+              let content = story.text || '';
+              if (!content) {
+                // Try to fetch content from the URL
+                try {
+                  const urlContent = await this.fetchArticleContent(story.url);
+                  content = urlContent || `Hacker News discussion: ${story.title}`;
+                } catch {
+                  content = `Hacker News discussion: ${story.title}`;
+                }
+              }
+              
               articles.push({
                 title: story.title,
-                content: story.text || `Discussion: ${story.title}`,
+                content: content,
                 url: story.url,
                 publishedAt: new Date(story.time * 1000),
-                author: story.by,
-                summary: story.text ? story.text.substring(0, 200) + '...' : `Hacker News discussion about ${story.title}`
+                author: story.by || 'Hacker News Community',
+                summary: story.text ? story.text.substring(0, 200) + '...' : `AI-related discussion on Hacker News: ${story.title}`
               });
             }
           }
@@ -177,6 +216,7 @@ export class NewsAggregationService {
         }
       }
       
+      console.log(`Found ${articles.length} AI-related articles from Hacker News`);
       return articles;
     } catch (error) {
       console.error('Hacker News extraction failed:', error);
