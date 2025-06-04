@@ -7,15 +7,16 @@ import {
   MagnifyingGlassIcon,
   BellIcon,
   UserIcon,
-  SparklesIcon
+  SparklesIcon,
+  ChartBarIcon
 } from "@heroicons/react/24/outline";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 interface TopNavigationProps {
-  currentView: 'grid' | 'tool-news' | 'ml-recommendations';
-  onViewChange: (view: 'grid' | 'tool-news' | 'ml-recommendations') => void;
+  currentView: 'grid' | 'tool-news' | 'trending-dashboard' | 'ml-recommendations';
+  onViewChange: (view: 'grid' | 'tool-news' | 'trending-dashboard' | 'ml-recommendations') => void;
   onAddNew: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -51,6 +52,15 @@ export function TopNavigation({
       onClick: () => {
         setActiveTab('tool-news');
         onViewChange('tool-news');
+      }
+    },
+    {
+      key: 'trending-dashboard',
+      label: 'Trending Dashboard',
+      icon: ChartBarIcon,
+      onClick: () => {
+        setActiveTab('trending-dashboard');
+        onViewChange('trending-dashboard');
       }
     },
     {
