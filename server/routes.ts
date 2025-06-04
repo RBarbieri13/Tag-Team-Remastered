@@ -398,7 +398,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/news/sources", async (req, res) => {
     try {
       const { db } = await import('./db');
-      const { newsSources, desc } = await import('@shared/schema');
+      const { newsSources } = await import('@shared/schema');
+      const { desc } = await import('drizzle-orm');
       
       const sources = await db
         .select()
@@ -416,7 +417,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/news/articles", async (req, res) => {
     try {
       const { db } = await import('./db');
-      const { newsArticles, newsSources, newsCategories, newsTags, newsArticleTags, eq, desc, and, gte, lte, sql } = await import('@shared/schema');
+      const { newsArticles, newsSources, newsCategories, newsTags, newsArticleTags } = await import('@shared/schema');
+      const { eq, desc, and, gte, lte, sql } = await import('drizzle-orm');
       
       const query = req.query.query as string;
       const sourceId = req.query.sourceId ? parseInt(req.query.sourceId as string) : undefined;
@@ -513,20 +515,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Refresh news from all sources
   app.post("/api/news/refresh", async (req, res) => {
     try {
-      const { db } = await import('./db');
-      const { newsSources, eq } = await import('@shared/schema');
+      const { newsAggregationService } = await import('./services/newsAggregationService');
       
-      // For now, return sample data to demonstrate the system
-      // In production, this would trigger the actual news aggregation
-      const sources = await db
-        .select()
-        .from(newsSources)
-        .where(eq(newsSources.status, 'active'));
+      const result = await newsAggregationService.refreshAllSources();
 
       res.json({
-        articlesProcessed: 15,
-        sourcesProcessed: sources.length,
-        message: `Processed 15 articles from ${sources.length} sources`
+        articlesProcessed: result.articlesProcessed,
+        sourcesProcessed: result.sourcesProcessed,
+        message: `Processed ${result.articlesProcessed} articles from ${result.sourcesProcessed} sources`
       });
     } catch (error) {
       console.error('Failed to refresh news:', error);
@@ -538,7 +534,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/news/initialize", async (req, res) => {
     try {
       const { db } = await import('./db');
-      const { newsSources, newsCategories, eq } = await import('@shared/schema');
+      const { newsSources, newsCategories } = await import('@shared/schema');
+      const { eq } = await import('drizzle-orm');
       
       const defaultSources = [
         {

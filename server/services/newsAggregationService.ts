@@ -1,88 +1,90 @@
-import { eq, desc, and, gte, lte, like, sql } from "drizzle-orm";
+import OpenAI from "openai";
+import fetch from 'node-fetch';
+import { JSDOM } from 'jsdom';
 import { db } from "../db";
-import { 
-  newsSources, 
-  newsArticles, 
-  newsCategories, 
-  newsTags, 
-  newsArticleTags,
-  newsletterSubscriptions,
-  type NewsSource,
-  type NewsArticle,
-  type InsertNewsSource,
-  type InsertNewsArticle,
-  type SearchNewsRequest 
-} from "@shared/schema";
-import * as cheerio from "cheerio";
-import { generateEmbedding } from "./openaiService";
+import { newsArticles, newsSources, newsCategories, newsTags, newsArticleTags } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
-interface ScrapingResult {
+// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+interface ArticleContent {
   title: string;
   content: string;
-  summary: string;
-  publishedAt: Date;
   url: string;
-  metadata?: {
+  publishedAt: Date;
+  author?: string;
+  summary?: string;
+}
+
+interface ContentAnalysis {
+  summary: string;
+  fullSummary: string;
+  impactScore: number;
+  sentiment: 'positive' | 'negative' | 'neutral';
+  category: string;
+  tags: string[];
+  readingTime: number;
+  metadata: {
     author?: string;
     wordCount?: number;
     language?: string;
   };
 }
 
-interface NewsletterExtractResult {
-  articles: ScrapingResult[];
-  source: string;
-  extractedAt: Date;
-}
-
 export class NewsAggregationService {
-  private userAgents = [
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
-  ];
-
-  // RSS Feed Processing
-  async extractFromRSS(rssUrl: string): Promise<ScrapingResult[]> {
+  async extractFromRSS(rssUrl: string): Promise<ArticleContent[]> {
     try {
       const response = await fetch(rssUrl, {
         headers: {
-          'User-Agent': this.getRandomUserAgent(),
-          'Accept': 'application/rss+xml, application/xml, text/xml',
+          'User-Agent': 'Mozilla/5.0 (compatible; NewsAggregator/1.0)'
         }
       });
-
+      
       if (!response.ok) {
         throw new Error(`RSS fetch failed: ${response.status}`);
       }
-
-      const rssText = await response.text();
-      const $ = cheerio.load(rssText, { xmlMode: true });
-
-      const articles: ScrapingResult[] = [];
-
-      $('item').each((_, element) => {
-        const $item = $(element);
-        const title = $item.find('title').text().trim();
-        const link = $item.find('link').text().trim();
-        const description = $item.find('description').text().trim();
-        const pubDate = $item.find('pubDate').text().trim();
-
+      
+      const rssContent = await response.text();
+      const dom = new JSDOM(rssContent, { contentType: "text/xml" });
+      const doc = dom.window.document;
+      
+      const items = Array.from(doc.querySelectorAll('item, entry'));
+      const articles: ArticleContent[] = [];
+      
+      for (const item of items.slice(0, 10)) { // Limit to 10 most recent
+        const title = item.querySelector('title')?.textContent?.trim();
+        const link = item.querySelector('link')?.textContent?.trim() || 
+                    item.querySelector('link')?.getAttribute('href');
+        const description = item.querySelector('description, summary')?.textContent?.trim();
+        const pubDate = item.querySelector('pubDate, published')?.textContent?.trim();
+        const author = item.querySelector('author, creator')?.textContent?.trim();
+        
         if (title && link) {
+          const publishedAt = pubDate ? new Date(pubDate) : new Date();
+          
+          // Fetch full content if available
+          let fullContent = description || '';
+          try {
+            const contentResponse = await this.fetchArticleContent(link);
+            if (contentResponse) {
+              fullContent = contentResponse;
+            }
+          } catch (error) {
+            console.log(`Could not fetch full content for ${link}, using description`);
+          }
+          
           articles.push({
             title,
-            content: description,
-            summary: this.generateSummary(description),
-            publishedAt: pubDate ? new Date(pubDate) : new Date(),
+            content: fullContent,
             url: link,
-            metadata: {
-              wordCount: description.split(' ').length,
-              language: 'en'
-            }
+            publishedAt,
+            author,
+            summary: description
           });
         }
-      });
-
+      }
+      
       return articles;
     } catch (error) {
       console.error('RSS extraction failed:', error);
@@ -90,88 +92,64 @@ export class NewsAggregationService {
     }
   }
 
-  // Website Scraping with Anti-Bot Detection
-  async extractFromWebsite(url: string, selectors?: { title?: string; content?: string; date?: string }): Promise<ScrapingResult[]> {
+  async extractFromWebsite(url: string, selectors?: any): Promise<ArticleContent[]> {
     try {
-      await this.randomDelay();
-      
       const response = await fetch(url, {
         headers: {
-          'User-Agent': this.getRandomUserAgent(),
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-          'Accept-Language': 'en-US,en;q=0.5',
-          'Accept-Encoding': 'gzip, deflate, br',
-          'DNT': '1',
-          'Connection': 'keep-alive',
-          'Upgrade-Insecure-Requests': '1',
+          'User-Agent': 'Mozilla/5.0 (compatible; NewsAggregator/1.0)',
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
         }
       });
-
+      
       if (!response.ok) {
         throw new Error(`Website fetch failed: ${response.status}`);
       }
-
+      
       const html = await response.text();
-      const $ = cheerio.load(html);
-
-      // Remove script tags, ads, and navigation
-      $('script, style, nav, header, footer, .ad, .advertisement, .sidebar').remove();
-
-      const articles: ScrapingResult[] = [];
-
-      if (selectors?.title && selectors?.content) {
-        // Use custom selectors
-        $(selectors.title).each((_, element) => {
-          const title = $(element).text().trim();
-          const contentElement = $(element).closest('article, .post, .entry').find(selectors.content!);
-          const content = contentElement.text().trim();
+      const dom = new JSDOM(html);
+      const doc = dom.window.document;
+      
+      const articles: ArticleContent[] = [];
+      
+      // Generic selectors for common article patterns
+      const articleSelectors = [
+        'article',
+        '.post',
+        '.article',
+        '.news-item',
+        '.entry',
+        '[class*="article"]',
+        '[class*="post"]'
+      ];
+      
+      for (const selector of articleSelectors) {
+        const elements = doc.querySelectorAll(selector);
+        
+        for (const element of Array.from(elements).slice(0, 5)) {
+          const titleEl = element.querySelector('h1, h2, h3, .title, [class*="title"]');
+          const linkEl = element.querySelector('a[href]') || titleEl?.closest('a');
+          const contentEl = element.querySelector('.content, .excerpt, p');
           
-          if (title && content) {
+          const title = titleEl?.textContent?.trim();
+          const link = linkEl?.getAttribute('href');
+          const content = contentEl?.textContent?.trim();
+          
+          if (title && link && content) {
+            const fullUrl = link.startsWith('http') ? link : new URL(link, url).href;
+            
             articles.push({
               title,
               content,
-              summary: this.generateSummary(content),
+              url: fullUrl,
               publishedAt: new Date(),
-              url,
-              metadata: {
-                wordCount: content.split(' ').length
-              }
+              summary: content.length > 200 ? content.substring(0, 200) + '...' : content
             });
           }
-        });
-      } else {
-        // Auto-detect article structure
-        const articleSelectors = [
-          'article h1, article h2',
-          '.post-title, .entry-title',
-          'h1.title, h2.title',
-          '.headline'
-        ];
-
-        for (const selector of articleSelectors) {
-          if (articles.length > 0) break;
-
-          $(selector).each((_, element) => {
-            const title = $(element).text().trim();
-            const $article = $(element).closest('article, .post, .entry, .content');
-            const content = $article.find('p').text().trim() || $article.text().trim();
-
-            if (title && content && content.length > 100) {
-              articles.push({
-                title,
-                content,
-                summary: this.generateSummary(content),
-                publishedAt: new Date(),
-                url,
-                metadata: {
-                  wordCount: content.split(' ').length
-                }
-              });
-            }
-          });
         }
+        
+        if (articles.length > 0) break; // Found articles with this selector
       }
-
+      
       return articles;
     } catch (error) {
       console.error('Website extraction failed:', error);
@@ -179,112 +157,40 @@ export class NewsAggregationService {
     }
   }
 
-  // Newsletter Email Processing
-  async processNewsletterEmail(emailContent: string, sourceId: number): Promise<NewsletterExtractResult> {
+  async extractFromHackerNews(): Promise<ArticleContent[]> {
     try {
-      const $ = cheerio.load(emailContent);
-      
-      // Remove tracking pixels, unsubscribe links, and headers/footers
-      $('img[width="1"], img[height="1"]').remove(); // Tracking pixels
-      $('a[href*="unsubscribe"], a[href*="opt-out"]').remove();
-      $('.header, .footer, .email-header, .email-footer').remove();
-
-      const articles: ScrapingResult[] = [];
-      
-      // Extract main content sections
-      const contentSections = [
-        '.article, .story, .news-item',
-        'tr td[style*="padding"]', // Email table cells
-        'div[style*="font-family"]' // Styled divs
-      ];
-
-      for (const selector of contentSections) {
-        $(selector).each((_, element) => {
-          const $element = $(element);
-          const text = $element.text().trim();
-          
-          if (text.length > 200) { // Substantial content
-            const title = this.extractTitleFromContent(text);
-            const content = text;
-            
-            articles.push({
-              title: title || 'Newsletter Update',
-              content,
-              summary: this.generateSummary(content),
-              publishedAt: new Date(),
-              url: `newsletter://source-${sourceId}/${Date.now()}`,
-              metadata: {
-                wordCount: content.split(' ').length,
-                contentType: 'newsletter'
-              }
-            });
-          }
-        });
-      }
-
-      // If no structured content found, process as single article
-      if (articles.length === 0) {
-        const bodyText = $('body').text().trim();
-        if (bodyText.length > 100) {
-          articles.push({
-            title: 'Newsletter Update',
-            content: bodyText,
-            summary: this.generateSummary(bodyText),
-            publishedAt: new Date(),
-            url: `newsletter://source-${sourceId}/${Date.now()}`,
-            metadata: {
-              wordCount: bodyText.split(' ').length,
-              contentType: 'newsletter'
-            }
-          });
-        }
-      }
-
-      return {
-        articles,
-        source: `source-${sourceId}`,
-        extractedAt: new Date()
-      };
-    } catch (error) {
-      console.error('Newsletter processing failed:', error);
-      return {
-        articles: [],
-        source: `source-${sourceId}`,
-        extractedAt: new Date()
-      };
-    }
-  }
-
-  // Hacker News API Integration
-  async extractFromHackerNews(): Promise<ScrapingResult[]> {
-    try {
-      // Get top stories
+      // Get top stories from Hacker News API
       const topStoriesResponse = await fetch('https://hacker-news.firebaseio.com/v0/topstories.json');
-      const topStoryIds = await topStoriesResponse.json();
+      const topStoryIds = await topStoriesResponse.json() as number[];
       
-      const articles: ScrapingResult[] = [];
+      const articles: ArticleContent[] = [];
       
-      // Get first 10 stories
+      // Get details for top 10 stories
       for (const id of topStoryIds.slice(0, 10)) {
         try {
           const storyResponse = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`);
           const story = await storyResponse.json();
           
-          if (story && story.title && !story.deleted) {
-            articles.push({
-              title: story.title,
-              content: story.text || story.title,
-              summary: story.text ? this.generateSummary(story.text) : story.title,
-              publishedAt: new Date(story.time * 1000),
-              url: story.url || `https://news.ycombinator.com/item?id=${story.id}`,
-              metadata: {
+          if (story && story.title && story.url) {
+            // Filter for AI-related content
+            const title = story.title.toLowerCase();
+            const isAIRelated = ['ai', 'artificial intelligence', 'machine learning', 'gpt', 'llm', 'openai', 'claude', 'gemini'].some(term => 
+              title.includes(term)
+            );
+            
+            if (isAIRelated) {
+              articles.push({
+                title: story.title,
+                content: story.text || `Discussion: ${story.title}`,
+                url: story.url,
+                publishedAt: new Date(story.time * 1000),
                 author: story.by,
-                wordCount: (story.text || story.title).split(' ').length
-              }
-            });
+                summary: story.text ? story.text.substring(0, 200) + '...' : `Hacker News discussion about ${story.title}`
+              });
+            }
           }
         } catch (error) {
-          console.error(`Failed to fetch story ${id}:`, error);
+          console.log(`Failed to fetch story ${id}:`, error);
         }
       }
       
@@ -295,91 +201,147 @@ export class NewsAggregationService {
     }
   }
 
-  // AI-powered content analysis and categorization
-  async analyzeContent(article: ScrapingResult): Promise<{ 
-    category: string; 
-    tags: string[]; 
-    impactScore: number; 
-    sentiment: string 
-  }> {
+  private async fetchArticleContent(url: string): Promise<string | null> {
     try {
-      const prompt = `Analyze this AI/tech news article and provide:
-1. Category (one of: AI Models, AI Tools, Company News, Research, Funding, Product Launch, Industry Analysis)
-2. Relevant tags (3-5 keywords)
-3. Impact score (0-10, where 10 is major industry news)
-4. Sentiment (positive, negative, neutral)
+      const response = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; NewsAggregator/1.0)'
+        },
+        timeout: 10000
+      });
+      
+      if (!response.ok) return null;
+      
+      const html = await response.text();
+      const dom = new JSDOM(html);
+      const doc = dom.window.document;
+      
+      // Remove unwanted elements
+      const unwantedSelectors = ['script', 'style', 'nav', 'header', 'footer', '.ads', '.sidebar'];
+      unwantedSelectors.forEach(selector => {
+        doc.querySelectorAll(selector).forEach(el => el.remove());
+      });
+      
+      // Try to find main content
+      const contentSelectors = [
+        'article',
+        '.content',
+        '.post-content',
+        '.entry-content',
+        '.article-content',
+        'main',
+        '[role="main"]'
+      ];
+      
+      for (const selector of contentSelectors) {
+        const element = doc.querySelector(selector);
+        if (element) {
+          const text = element.textContent?.trim();
+          if (text && text.length > 100) {
+            return text;
+          }
+        }
+      }
+      
+      // Fallback to body text
+      const bodyText = doc.body?.textContent?.trim();
+      return bodyText && bodyText.length > 100 ? bodyText : null;
+      
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async analyzeContent(article: ArticleContent): Promise<ContentAnalysis> {
+    try {
+      const prompt = `Analyze this AI news article and provide structured analysis in JSON format:
 
 Title: ${article.title}
-Content: ${article.content.substring(0, 1000)}
+Content: ${article.content.substring(0, 2000)}
 
-Respond in JSON format: {"category": "...", "tags": ["..."], "impactScore": 0, "sentiment": "..."}`;
+Provide analysis in this exact JSON format:
+{
+  "summary": "concise 1-2 sentence summary",
+  "fullSummary": "detailed 3-4 sentence summary with key insights",
+  "impactScore": number from 1-10 (significance to AI industry),
+  "sentiment": "positive" | "negative" | "neutral",
+  "category": "AI Models" | "AI Tools" | "Company News" | "Research" | "Funding" | "Product Launch",
+  "tags": ["tag1", "tag2", "tag3"] (3-5 relevant tags),
+  "readingTime": estimated reading time in minutes,
+  "metadata": {
+    "author": "${article.author || 'Unknown'}",
+    "wordCount": word count estimate,
+    "language": "en"
+  }
+}`;
 
-      // Use OpenAI for analysis - the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: "gpt-4o",
-          messages: [{ role: "user", content: prompt }],
-          response_format: { type: "json_object" },
-          max_tokens: 200,
-        }),
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [{ role: "user", content: prompt }],
+        response_format: { type: "json_object" },
+        temperature: 0.3
       });
 
-      if (!response.ok) {
-        throw new Error('OpenAI API request failed');
-      }
-
-      const data = await response.json();
-      const analysis = JSON.parse(data.choices[0].message.content);
-
+      const analysis = JSON.parse(response.choices[0].message.content || '{}');
+      
+      // Validate and sanitize the response
       return {
-        category: analysis.category || 'General',
-        tags: analysis.tags || [],
-        impactScore: Math.min(Math.max(analysis.impactScore || 5, 0), 10),
-        sentiment: analysis.sentiment || 'neutral'
+        summary: analysis.summary || article.summary || article.title,
+        fullSummary: analysis.fullSummary || analysis.summary || article.summary || article.title,
+        impactScore: Math.max(1, Math.min(10, analysis.impactScore || 5)),
+        sentiment: ['positive', 'negative', 'neutral'].includes(analysis.sentiment) ? analysis.sentiment : 'neutral',
+        category: analysis.category || 'AI Tools',
+        tags: Array.isArray(analysis.tags) ? analysis.tags.slice(0, 5) : ['ai', 'news'],
+        readingTime: Math.max(1, analysis.readingTime || Math.ceil(article.content.length / 250)),
+        metadata: {
+          author: article.author || analysis.metadata?.author,
+          wordCount: analysis.metadata?.wordCount || article.content.split(' ').length,
+          language: analysis.metadata?.language || 'en'
+        }
       };
     } catch (error) {
       console.error('Content analysis failed:', error);
+      
+      // Fallback analysis
       return {
-        category: 'General',
-        tags: [],
+        summary: article.summary || article.title,
+        fullSummary: article.content.substring(0, 300) + '...',
         impactScore: 5,
-        sentiment: 'neutral'
+        sentiment: 'neutral' as const,
+        category: 'AI Tools',
+        tags: ['ai', 'news'],
+        readingTime: Math.ceil(article.content.length / 250),
+        metadata: {
+          author: article.author,
+          wordCount: article.content.split(' ').length,
+          language: 'en'
+        }
       };
     }
   }
 
-  // Database operations
-  async saveArticle(article: ScrapingResult, sourceId: number, analysis: any): Promise<NewsArticle | null> {
+  async saveArticle(article: ArticleContent, sourceId: number, analysis: ContentAnalysis): Promise<any> {
     try {
-      // Check for duplicates
-      const existingArticle = await db
+      // Check if article already exists
+      const existing = await db
         .select()
         .from(newsArticles)
-        .where(and(
-          eq(newsArticles.title, article.title),
-          eq(newsArticles.sourceId, sourceId)
-        ))
+        .where(eq(newsArticles.url, article.url))
         .limit(1);
-
-      if (existingArticle.length > 0) {
+      
+      if (existing.length > 0) {
         return null; // Skip duplicate
       }
-
-      // Get or create category
-      let categoryId: number | null = null;
-      if (analysis.category) {
-        const category = await this.getOrCreateCategory(analysis.category);
-        categoryId = category.id;
+      
+      // Find or create category
+      let categoryId = 1; // Default to first category
+      const categories = await db.select().from(newsCategories);
+      const matchingCategory = categories.find(cat => cat.name === analysis.category);
+      if (matchingCategory) {
+        categoryId = matchingCategory.id;
       }
-
-      // Generate embedding for semantic search
-      const embedding = await generateEmbedding(`${article.title} ${article.summary}`);
-
+      
+      // Insert article
       const insertedArticle = await db
         .insert(newsArticles)
         .values({
@@ -388,21 +350,52 @@ Respond in JSON format: {"category": "...", "tags": ["..."], "impactScore": 0, "
           title: article.title,
           url: article.url,
           content: article.content,
-          summary: article.summary,
-          fullSummary: article.content.length > 500 ? article.content.substring(0, 500) + '...' : article.content,
+          summary: analysis.summary,
+          fullSummary: analysis.fullSummary,
           publishedAt: article.publishedAt,
           impactScore: analysis.impactScore,
           sentiment: analysis.sentiment,
-          embedding,
-          metadata: article.metadata,
+          readingTime: analysis.readingTime,
+          metadata: analysis.metadata
         })
         .returning();
-
-      // Save tags
-      if (analysis.tags && analysis.tags.length > 0) {
-        await this.saveArticleTags(insertedArticle[0].id, analysis.tags);
+      
+      // Insert tags
+      for (const tagName of analysis.tags) {
+        try {
+          // Insert tag if it doesn't exist
+          const tagResult = await db
+            .insert(newsTags)
+            .values({ name: tagName })
+            .onConflictDoNothing()
+            .returning();
+          
+          // Get tag ID
+          let tagId: number;
+          if (tagResult.length > 0) {
+            tagId = tagResult[0].id;
+          } else {
+            const existingTag = await db
+              .select()
+              .from(newsTags)
+              .where(eq(newsTags.name, tagName))
+              .limit(1);
+            tagId = existingTag[0].id;
+          }
+          
+          // Link article to tag
+          await db
+            .insert(newsArticleTags)
+            .values({
+              articleId: insertedArticle[0].id,
+              tagId
+            })
+            .onConflictDoNothing();
+        } catch (error) {
+          console.log(`Failed to insert tag ${tagName}:`, error);
+        }
       }
-
+      
       return insertedArticle[0];
     } catch (error) {
       console.error('Failed to save article:', error);
@@ -410,80 +403,59 @@ Respond in JSON format: {"category": "...", "tags": ["..."], "impactScore": 0, "
     }
   }
 
-  async getOrCreateCategory(name: string): Promise<{ id: number; name: string }> {
-    const existing = await db
-      .select()
-      .from(newsCategories)
-      .where(eq(newsCategories.name, name))
-      .limit(1);
+  async refreshAllSources(): Promise<{ articlesProcessed: number; sourcesProcessed: number }> {
+    try {
+      const sources = await db
+        .select()
+        .from(newsSources)
+        .where(eq(newsSources.status, 'active'));
 
-    if (existing.length > 0) {
-      return existing[0];
-    }
+      let articlesProcessed = 0;
+      let sourcesProcessed = 0;
 
-    const inserted = await db
-      .insert(newsCategories)
-      .values({ name })
-      .returning();
+      for (const source of sources) {
+        try {
+          let articles: ArticleContent[] = [];
 
-    return inserted[0];
-  }
+          switch (source.extractionMethod) {
+            case 'rss':
+              if (source.config && typeof source.config === 'object' && 'rssUrl' in source.config) {
+                articles = await this.extractFromRSS(source.config.rssUrl as string);
+              }
+              break;
+            
+            case 'scraper':
+              articles = await this.extractFromWebsite(source.url, source.config);
+              break;
+            
+            case 'api':
+              if (source.name === 'Hacker News') {
+                articles = await this.extractFromHackerNews();
+              }
+              break;
+          }
 
-  async saveArticleTags(articleId: number, tagNames: string[]): Promise<void> {
-    for (const tagName of tagNames) {
-      try {
-        // Get or create tag
-        let tag = await db
-          .select()
-          .from(newsTags)
-          .where(eq(newsTags.name, tagName))
-          .limit(1);
+          // Process and save articles
+          for (const article of articles) {
+            const analysis = await this.analyzeContent(article);
+            const savedArticle = await this.saveArticle(article, source.id, analysis);
+            
+            if (savedArticle) {
+              articlesProcessed++;
+            }
+          }
 
-        if (tag.length === 0) {
-          const inserted = await db
-            .insert(newsTags)
-            .values({ name: tagName })
-            .returning();
-          tag = inserted;
+          sourcesProcessed++;
+        } catch (error) {
+          console.error(`Failed to refresh source ${source.name}:`, error);
         }
-
-        // Link article to tag
-        await db
-          .insert(newsArticleTags)
-          .values({
-            articleId,
-            tagId: tag[0].id,
-          })
-          .onConflictDoNothing();
-      } catch (error) {
-        console.error(`Failed to save tag ${tagName}:`, error);
       }
+
+      return { articlesProcessed, sourcesProcessed };
+    } catch (error) {
+      console.error('Failed to refresh all sources:', error);
+      return { articlesProcessed: 0, sourcesProcessed: 0 };
     }
-  }
-
-  // Utility methods
-  private getRandomUserAgent(): string {
-    return this.userAgents[Math.floor(Math.random() * this.userAgents.length)];
-  }
-
-  private async randomDelay(): Promise<void> {
-    const delay = Math.random() * 3000 + 1000; // 1-4 seconds
-    return new Promise(resolve => setTimeout(resolve, delay));
-  }
-
-  private generateSummary(content: string): string {
-    const sentences = content.split(/[.!?]+/).filter(s => s.trim().length > 20);
-    return sentences.slice(0, 3).join('. ').trim() + (sentences.length > 3 ? '...' : '');
-  }
-
-  private extractTitleFromContent(content: string): string | null {
-    const lines = content.split('\n').filter(line => line.trim().length > 0);
-    for (const line of lines.slice(0, 5)) { // Check first 5 lines
-      if (line.length > 20 && line.length < 200 && !line.includes('@')) {
-        return line.trim();
-      }
-    }
-    return null;
   }
 }
 
