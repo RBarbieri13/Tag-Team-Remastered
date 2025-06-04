@@ -1,382 +1,290 @@
-import { useState } from "react";
-import { Link, useLocation } from "wouter";
-import { 
-  HomeIcon, 
-  MagnifyingGlassIcon, 
-  CogIcon, 
-  ChartBarIcon,
-  BookOpenIcon,
-  StarIcon,
-  TagIcon,
-  BuildingOfficeIcon,
-  FolderIcon,
-  PlusIcon,
-  BoltIcon,
-  LightBulbIcon,
-  ArchiveBoxIcon,
-  CalendarIcon,
-  FireIcon,
-  ArrowTrendingUpIcon,
-  ChevronRightIcon,
-  ChevronDownIcon,
-  Bars3Icon,
-  XMarkIcon
-} from "@heroicons/react/24/outline";
-import { 
-  HomeIcon as HomeIconSolid,
-  StarIcon as StarIconSolid,
-  FolderIcon as FolderIconSolid,
-  FireIcon as FireIconSolid
-} from "@heroicons/react/24/solid";
-import { Badge } from "@/components/ui/badge";
+import { useState, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { 
+  Brain, 
+  Star, 
+  Archive,
+  Search,
+  ChevronDown,
+  ChevronRight,
+  Globe,
+  Video,
+  FileText,
+  Code,
+  Lightbulb,
+  Database,
+  Plus
+} from "lucide-react";
+import type { KnowledgeItem } from "@shared/schema";
+
+interface EnhancedSidebarProps {
+  items: KnowledgeItem[];
+  onCategoryFilter: (category: string) => void;
+  selectedCategory: string;
+  onQuickSearch: (query: string) => void;
+  onAddNew: () => void;
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
+  width: number;
+  onWidthChange: (width: number) => void;
+}
 
 interface Category {
   name: string;
   count: number;
-  subCategories?: { name: string; count: number }[];
 }
 
-interface EnhancedSidebarProps {
-  categories: Category[];
-  onCategoryFilter: (category: string) => void;
-  selectedCategory: string;
-  stats?: {
-    total: number;
-    active: number;
-    pending: number;
-    favorites: number;
-  };
-  onQuickSearch?: (query: string) => void;
-  isCollapsed?: boolean;
-  onToggleCollapse?: () => void;
-}
+const getCategoryIcon = (categoryName: string) => {
+  const name = categoryName.toLowerCase();
+  if (name.includes('ai') || name.includes('tools')) return Brain;
+  if (name.includes('video')) return Video;
+  if (name.includes('documentation') || name.includes('docs')) return FileText;
+  if (name.includes('programming') || name.includes('code')) return Code;
+  if (name.includes('design')) return Lightbulb;
+  if (name.includes('database')) return Database;
+  return Globe;
+};
 
-export function EnhancedSidebar({ 
-  categories, 
-  onCategoryFilter, 
+export function EnhancedSidebar({
+  items,
+  onCategoryFilter,
   selectedCategory,
-  stats,
   onQuickSearch,
-  isCollapsed = false,
-  onToggleCollapse
+  onAddNew,
+  isCollapsed,
+  width
 }: EnhancedSidebarProps) {
-  const [location] = useLocation();
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
-  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['categories', 'insights']));
 
-  const toggleSection = (section: string) => {
-    const newExpanded = new Set(expandedSections);
-    if (newExpanded.has(section)) {
-      newExpanded.delete(section);
+  // Fetch categories
+  const { data: categories = [] } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
+  });
+
+  const starredItems = items.filter(item => item.favorite);
+
+  const toggleCategory = useCallback((categoryName: string) => {
+    const newExpanded = new Set(expandedCategories);
+    if (expandedCategories.has(categoryName)) {
+      newExpanded.delete(categoryName);
     } else {
-      newExpanded.add(section);
+      newExpanded.add(categoryName);
     }
-    setExpandedSections(newExpanded);
-  };
-
-  const handleSearch = (value: string) => {
-    setSearchQuery(value);
-    onQuickSearch?.(value);
-  };
-
-  const navigationItems = [
-    {
-      name: "Dashboard",
-      href: "/",
-      icon: HomeIcon,
-      iconSolid: HomeIconSolid,
-      current: location === "/"
-    },
-    {
-      name: "Knowledge Base",
-      href: "/knowledge",
-      icon: BookOpenIcon,
-      iconSolid: BookOpenIcon,
-      current: location === "/knowledge"
-    },
-    {
-      name: "Analytics",
-      href: "/analytics",
-      icon: ChartBarIcon,
-      iconSolid: ChartBarIcon,
-      current: location === "/analytics"
-    },
-    {
-      name: "Settings",
-      href: "/settings",
-      icon: CogIcon,
-      iconSolid: CogIcon,
-      current: location === "/settings"
-    }
-  ];
-
-  const quickActions = [
-    { name: "Add Knowledge", icon: PlusIcon, action: "add", color: "bg-blue-500" },
-    { name: "AI Insights", icon: LightBulbIcon, action: "insights", color: "bg-purple-500" },
-    { name: "Export Data", icon: ArchiveBoxIcon, action: "export", color: "bg-green-500" },
-    { name: "Smart Categorize", icon: BoltIcon, action: "categorize", color: "bg-orange-500" }
-  ];
+    setExpandedCategories(newExpanded);
+  }, [expandedCategories]);
 
   if (isCollapsed) {
     return (
-      <div className="w-16 bg-white border-r border-gray-200 flex flex-col items-center py-4 space-y-4">
+      <div className="w-16 h-full bg-gradient-to-b from-gray-50 to-gray-100 border-r border-gray-200 flex flex-col items-center py-4">
         <Button
-          variant="ghost"
+          onClick={onAddNew}
           size="sm"
-          onClick={onToggleCollapse}
-          className="p-2"
+          className="w-10 h-10 rounded-full bg-blue-600 hover:bg-blue-700 mb-4"
         >
-          <Bars3Icon className="w-5 h-5" />
+          <Plus className="h-4 w-4" />
         </Button>
-        
-        {navigationItems.map((item) => {
-          const Icon = item.current ? item.iconSolid : item.icon;
-          return (
-            <Link key={item.name} href={item.href}>
-              <Button
-                variant={item.current ? "default" : "ghost"}
-                size="sm"
-                className="p-2"
-                title={item.name}
-              >
-                <Icon className="w-5 h-5" />
-              </Button>
-            </Link>
-          );
-        })}
       </div>
     );
   }
 
   return (
-    <div className="w-80 bg-white border-r border-gray-200 flex flex-col h-full overflow-hidden">
+    <div 
+      className="h-full bg-gradient-to-b from-gray-50 to-gray-100 border-r border-gray-200 flex flex-col"
+      style={{ width }}
+    >
       {/* Header */}
-      <div className="p-6 border-b border-gray-200">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-teal-500 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">TT</span>
-            </div>
-            <div>
-              <h1 className="text-lg font-semibold text-gray-900">TagTeam</h1>
-              <p className="text-xs text-gray-500">Knowledge Hub</p>
-            </div>
+      <div className="p-4 border-b border-gray-200">
+        <h2 className="text-lg font-semibold text-gray-900 mb-3">Knowledge Hub</h2>
+        
+        {/* Search */}
+        <div className="relative mb-4">
+          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-blue-500 rounded flex items-center justify-center shadow-sm w-4 h-4">
+            <Search className="text-white w-2 h-2" />
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onToggleCollapse}
-            className="p-1"
-          >
-            <XMarkIcon className="w-4 h-4" />
-          </Button>
-        </div>
-
-        {/* Quick Search */}
-        <div className="relative">
-          <MagnifyingGlassIcon className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
           <Input
-            placeholder="Quick search..."
+            placeholder="Search knowledge items..."
             value={searchQuery}
-            onChange={(e) => handleSearch(e.target.value)}
-            className="pl-10 h-9"
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              onQuickSearch(e.target.value);
+            }}
+            className="bg-white/90 border-gray-200/50 focus:border-blue-400 focus:ring-1 focus:ring-blue-200 shadow-sm text-gray-900 placeholder-gray-500 backdrop-blur-sm pl-10 h-8 text-sm"
           />
         </div>
+
+        {/* Add New Button */}
+        <Button
+          onClick={onAddNew}
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          size="sm"
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          Add Knowledge Item
+        </Button>
       </div>
 
-      {/* Navigation */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="p-4 space-y-1">
-          {navigationItems.map((item) => {
-            const Icon = item.current ? item.iconSolid : item.icon;
-            return (
-              <Link key={item.name} href={item.href}>
-                <Button
-                  variant={item.current ? "default" : "ghost"}
-                  className="w-full justify-start h-9"
-                >
-                  <Icon className="w-4 h-4 mr-3" />
-                  {item.name}
-                </Button>
-              </Link>
-            );
-          })}
-        </div>
-
-        <Separator className="mx-4" />
-
-        {/* Quick Actions */}
-        <div className="p-4">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-semibold text-gray-900">Quick Actions</h3>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {quickActions.map((action) => (
-              <Button
-                key={action.name}
-                variant="outline"
-                size="sm"
-                className="h-16 flex-col gap-1 text-xs"
-              >
-                <div className={`w-6 h-6 rounded ${action.color} flex items-center justify-center`}>
-                  <action.icon className="w-3 h-3 text-white" />
-                </div>
-                {action.name}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        <Separator className="mx-4" />
-
-        {/* Stats Overview */}
-        {stats && (
-          <div className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-gray-900">Overview</h3>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <Card className="p-3">
-                <div className="text-center">
-                  <div className="text-xl font-bold text-blue-600">{stats.total}</div>
-                  <div className="text-xs text-gray-500">Total Items</div>
-                </div>
-              </Card>
-              <Card className="p-3">
-                <div className="text-center">
-                  <div className="text-xl font-bold text-green-600">{stats.active}</div>
-                  <div className="text-xs text-gray-500">Active</div>
-                </div>
-              </Card>
-              <Card className="p-3">
-                <div className="text-center">
-                  <div className="text-xl font-bold text-orange-600">{stats.pending}</div>
-                  <div className="text-xs text-gray-500">Processing</div>
-                </div>
-              </Card>
-              <Card className="p-3">
-                <div className="text-center">
-                  <div className="text-xl font-bold text-purple-600">{stats.favorites}</div>
-                  <div className="text-xs text-gray-500">Favorites</div>
-                </div>
-              </Card>
-            </div>
-          </div>
-        )}
-
-        <Separator className="mx-4" />
-
-        {/* Categories Section */}
-        <div className="p-4">
-          <button
-            onClick={() => toggleSection('categories')}
-            className="flex items-center justify-between w-full mb-3 text-sm font-semibold text-gray-900 hover:text-gray-700"
-          >
-            <div className="flex items-center gap-2">
-              <FolderIcon className="w-4 h-4" />
-              Categories
-            </div>
-            {expandedSections.has('categories') ? (
-              <ChevronDownIcon className="w-4 h-4" />
-            ) : (
-              <ChevronRightIcon className="w-4 h-4" />
-            )}
-          </button>
-
-          {expandedSections.has('categories') && (
-            <div className="space-y-1 max-h-40 overflow-y-auto">
+      {/* Content */}
+      <ScrollArea className="flex-1">
+        <div className="p-4 space-y-4">
+          {/* Quick Access */}
+          <div>
+            <h3 className="font-medium text-gray-700 uppercase tracking-wide px-1 text-xs mb-2">Navigation</h3>
+            <div className="space-y-1">
               <button
-                onClick={() => onCategoryFilter("")}
-                className={`w-full flex items-center justify-between px-2 py-2 text-sm rounded-md transition-colors ${
-                  selectedCategory === ""
-                    ? "bg-indigo-100 text-indigo-900"
-                    : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                onClick={() => onCategoryFilter('')}
+                className={`flex items-center justify-between w-full text-left rounded-md transition-all duration-150 px-3 py-2 h-8 ${
+                  selectedCategory === '' 
+                    ? 'bg-white/90 text-gray-900 border border-gray-200/50 shadow-sm backdrop-blur-sm' 
+                    : 'hover:bg-white/60 text-gray-700 hover:shadow-sm'
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <FolderIcon className="w-4 h-4" />
-                  All Categories
+                <div className="flex items-center space-x-2">
+                  <div className="bg-blue-500 rounded flex items-center justify-center shadow-sm w-4 h-4">
+                    <Archive className="text-white h-2 w-2" />
+                  </div>
+                  <span className="font-medium text-sm">All Items</span>
                 </div>
-                <Badge variant="outline" className="text-xs">
-                  {categories.reduce((sum, cat) => sum + cat.count, 0)}
+                <Badge variant="secondary" className="bg-gray-100 text-gray-700 border-gray-200 text-xs">
+                  {items.length}
                 </Badge>
               </button>
-
-              {categories.map((category) => (
-                <button
-                  key={category.name}
-                  onClick={() => onCategoryFilter(category.name)}
-                  className={`w-full flex items-center justify-between px-2 py-2 text-sm rounded-md transition-colors ${
-                    selectedCategory === category.name
-                      ? "bg-indigo-100 text-indigo-900"
-                      : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    {selectedCategory === category.name ? (
-                      <FolderIconSolid className="w-4 h-4" />
-                    ) : (
-                      <FolderIcon className="w-4 h-4" />
-                    )}
-                    {category.name}
+              
+              <button
+                onClick={() => onCategoryFilter('favorites')}
+                className="flex items-center justify-between w-full text-left rounded-md hover:bg-white/60 transition-all duration-150 text-gray-700 hover:shadow-sm px-3 py-2 h-8"
+              >
+                <div className="flex items-center space-x-2">
+                  <div className="bg-amber-500 rounded flex items-center justify-center shadow-sm w-4 h-4">
+                    <Star className="text-white h-2 w-2" />
                   </div>
-                  <Badge variant="outline" className="text-xs">
-                    {category.count}
-                  </Badge>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <Separator className="mx-4" />
-
-        {/* AI Insights Section */}
-        <div className="p-4">
-          <button
-            onClick={() => toggleSection('insights')}
-            className="flex items-center justify-between w-full mb-3 text-sm font-semibold text-gray-900 hover:text-gray-700"
-          >
-            <div className="flex items-center gap-2">
-              <LightBulbIcon className="w-4 h-4" />
-              AI Insights
-            </div>
-            {expandedSections.has('insights') ? (
-              <ChevronDownIcon className="w-4 h-4" />
-            ) : (
-              <ChevronRightIcon className="w-4 h-4" />
-            )}
-          </button>
-
-          {expandedSections.has('insights') && (
-            <div className="space-y-2">
-              <Card className="p-3 bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">
-                <div className="flex items-center gap-2 mb-2">
-                  <FireIconSolid className="w-4 h-4 text-purple-500" />
-                  <span className="text-sm font-medium text-purple-900">Trending Now</span>
+                  <span className="font-medium text-sm">Starred Items</span>
                 </div>
-                <p className="text-xs text-purple-700">
-                  Programming resources are getting more attention this week
-                </p>
-              </Card>
-
-              <Card className="p-3 bg-gradient-to-r from-green-50 to-teal-50 border-green-200">
-                <div className="flex items-center gap-2 mb-2">
-                  <ArrowTrendingUpIcon className="w-4 h-4 text-green-500" />
-                  <span className="text-sm font-medium text-green-900">Recommendation</span>
-                </div>
-                <p className="text-xs text-green-700">
-                  Consider organizing similar items into sub-categories
-                </p>
-              </Card>
+                <Badge variant="secondary" className="bg-amber-100 text-amber-700 border-amber-200 text-xs">
+                  {starredItems.length}
+                </Badge>
+              </button>
             </div>
-          )}
+          </div>
+
+          {/* AI Generated Categories with Expand/Collapse */}
+          <div>
+            <h3 className="text-xs font-medium text-gray-700 mb-2 uppercase tracking-wide px-1">AI Categories</h3>
+            <div className="space-y-1">
+              {categories.map((category) => {
+                const IconComponent = getCategoryIcon(category.name);
+                const isExpanded = expandedCategories.has(category.name);
+                const categoryItems = items.filter(item => item.category === category.name);
+                const isAICategory = category.name.includes('AI');
+                
+                return (
+                  <div key={category.name}>
+                    {/* Category Header with Expand/Collapse */}
+                    <button
+                      onClick={() => toggleCategory(category.name)}
+                      className={`flex items-center justify-between w-full text-left rounded-md transition-all duration-150 group px-3 py-2 h-8 ${
+                        selectedCategory === category.name 
+                          ? 'bg-white/90 text-gray-900 border border-gray-200/50 shadow-sm backdrop-blur-sm' 
+                          : 'hover:bg-white/60 text-gray-700 hover:shadow-sm'
+                      }`}
+                    >
+                      <div className="flex items-center space-x-2">
+                        {/* Expand/Collapse Chevron */}
+                        <div className="flex items-center justify-center w-4 h-4">
+                          {isExpanded ? (
+                            <ChevronDown className="text-gray-500 group-hover:text-gray-700 transition-colors h-3 w-3" />
+                          ) : (
+                            <ChevronRight className="text-gray-500 group-hover:text-gray-700 transition-colors h-3 w-3" />
+                          )}
+                        </div>
+                        
+                        {/* Category Icon */}
+                        <div className={`${isAICategory ? 'bg-gradient-to-br from-purple-500 to-indigo-600' : 'bg-gradient-to-br from-blue-500 to-cyan-600'} rounded flex items-center justify-center shadow-sm w-4 h-4`}>
+                          <IconComponent className="text-white h-2 w-2" />
+                        </div>
+                        
+                        <span className="font-medium truncate text-sm">
+                          {category.name}
+                        </span>
+                      </div>
+                      
+                      <Badge 
+                        variant="secondary" 
+                        className={`${isAICategory ? 'bg-purple-100 text-purple-700 border-purple-200' : 'bg-blue-100 text-blue-700 border-blue-200'} flex-shrink-0 text-xs`}
+                      >
+                        {category.count}
+                      </Badge>
+                    </button>
+                    
+                    {/* Expanded Items List */}
+                    {isExpanded && categoryItems.length > 0 && (
+                      <div className="ml-6 mt-1 space-y-1 border-l-2 border-gray-100 pl-3">
+                        {categoryItems.slice(0, 8).map((item) => {
+                          const isSelected = selectedCategory === `${category.name}/${item.subCategory || 'uncategorized'}`;
+                          const logoUrl = item.url ? `https://www.google.com/s2/favicons?domain=${new URL(item.url).hostname}&sz=16` : null;
+                          
+                          return (
+                            <button
+                              key={item.id}
+                              onClick={() => onCategoryFilter(`${category.name}/${item.subCategory || 'uncategorized'}`)}
+                              className={`flex items-center w-full text-left rounded-md transition-all duration-150 group px-2 py-1.5 h-7 ${
+                                isSelected 
+                                  ? 'bg-white/80 text-gray-900 border border-gray-200/30 shadow-sm' 
+                                  : 'hover:bg-white/40 text-gray-600 hover:text-gray-800'
+                              }`}
+                            >
+                              <div className="flex items-center space-x-1.5">
+                                {/* Item Icon/Favicon */}
+                                <div className="flex items-center justify-center w-3 h-3">
+                                  {logoUrl ? (
+                                    <img 
+                                      src={logoUrl} 
+                                      alt="" 
+                                      className="rounded-sm w-3 h-3"
+                                      onError={(e) => {
+                                        (e.target as HTMLImageElement).style.display = 'none';
+                                      }}
+                                    />
+                                  ) : (
+                                    <div className="w-1 h-1 bg-gray-400 rounded-full" />
+                                  )}
+                                </div>
+                                
+                                <span className="truncate font-normal text-xs">
+                                  {item.name || new URL(item.url).hostname.replace('www.', '')}
+                                </span>
+                                
+                                {item.favorite && (
+                                  <Star className="text-amber-500 flex-shrink-0 h-2.5 w-2.5" fill="currentColor" />
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                        
+                        {categoryItems.length > 8 && (
+                          <button
+                            onClick={() => onCategoryFilter(category.name)}
+                            className="flex items-center w-full text-left rounded-md transition-all duration-150 text-gray-500 hover:text-gray-700 hover:bg-white/30 px-2 py-1.5 h-7"
+                          >
+                            <span className="text-xs italic">
+                              +{categoryItems.length - 8} more items...
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
-      </div>
+      </ScrollArea>
     </div>
   );
 }

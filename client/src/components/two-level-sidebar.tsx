@@ -298,25 +298,106 @@ export function TwoLevelSidebar({
               <div key={category.name}>
                 <button
                   onClick={() => {
-                    onCategoryFilter(category.name);
-                    toggleCategory(category.name);
+                    const newExpanded = new Set(expandedCategories);
+                    if (isExpanded) {
+                      newExpanded.delete(category.name);
+                    } else {
+                      newExpanded.add(category.name);
+                    }
+                    setExpandedCategories(newExpanded);
                   }}
-                  className={`flex items-center justify-between w-full text-left px-3 py-2 h-8 rounded-md transition-all duration-150 ${
-                    selectedCategory === category.name
+                  className={`flex items-center justify-between w-full text-left rounded-md transition-all duration-150 group ${
+                    selectedCategory === category.name 
                       ? 'bg-white/90 text-gray-900 border border-gray-200/50 shadow-sm backdrop-blur-sm' 
                       : 'hover:bg-white/60 text-gray-700 hover:shadow-sm'
-                  }`}
+                  } ${isMobile ? 'px-2 py-1.5 h-7' : 'px-3 py-2 h-8'}`}
                 >
-                  <div className="flex items-center space-x-2">
-                    <div className={`w-4 h-4 rounded flex items-center justify-center shadow-sm ${getCategoryIconColor(category.name)}`}>
-                      <IconComponent className="h-2 w-2 text-white" />
+                  <div className={`flex items-center ${isMobile ? 'space-x-1.5' : 'space-x-2'}`}>
+                    {/* Expand/Collapse Chevron */}
+                    <div className={`flex items-center justify-center ${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`}>
+                      {isExpanded ? (
+                        <ChevronDown className={`text-gray-500 group-hover:text-gray-700 transition-colors ${isMobile ? 'h-2.5 w-2.5' : 'h-3 w-3'}`} />
+                      ) : (
+                        <ChevronRight className={`text-gray-500 group-hover:text-gray-700 transition-colors ${isMobile ? 'h-2.5 w-2.5' : 'h-3 w-3'}`} />
+                      )}
                     </div>
-                    <span className="text-sm font-medium truncate">{category.name}</span>
+                    
+                    {/* Category Icon */}
+                    <div className={`${isAICategory ? 'bg-gradient-to-br from-purple-500 to-indigo-600' : 'bg-gradient-to-br from-blue-500 to-cyan-600'} rounded flex items-center justify-center shadow-sm ${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`}>
+                      <IconComponent className={`text-white ${isMobile ? 'h-1.5 w-1.5' : 'h-2 w-2'}`} />
+                    </div>
+                    
+                    <span className={`font-medium truncate ${isMobile ? 'text-xs' : 'text-sm'}`}>
+                      {category.name}
+                    </span>
                   </div>
-                  <div className="flex items-center space-x-1">
-                    <Badge variant="secondary" className="bg-gray-100 text-gray-700 text-xs border-gray-200 px-1.5 py-0">
-                      {category.count}
-                    </Badge>
+                  
+                  <Badge 
+                    variant="secondary" 
+                    className={`${isAICategory ? 'bg-purple-100 text-purple-700 border-purple-200' : 'bg-blue-100 text-blue-700 border-blue-200'} flex-shrink-0 ${isMobile ? 'text-xs px-1 py-0' : 'text-xs'}`}
+                  >
+                    {category.count}
+                  </Badge>
+                </button>
+                
+                {/* Subcategory/Items List */}
+                {isExpanded && categoryItems.length > 0 && (
+                  <div className={`ml-6 mt-1 space-y-1 border-l-2 border-gray-100 pl-3 ${isMobile ? 'ml-4 pl-2' : ''}`}>
+                    {categoryItems.slice(0, 8).map((item) => {
+                      const isSelected = selectedCategory === `${category.name}/${item.subCategory || 'uncategorized'}`;
+                      const logoUrl = item.url ? `https://www.google.com/s2/favicons?domain=${new URL(item.url).hostname}&sz=16` : null;
+                      
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => onCategoryFilter(`${category.name}/${item.subCategory || 'uncategorized'}`)}
+                          className={`flex items-center w-full text-left rounded-md transition-all duration-150 group ${
+                            isSelected 
+                              ? 'bg-white/80 text-gray-900 border border-gray-200/30 shadow-sm' 
+                              : 'hover:bg-white/40 text-gray-600 hover:text-gray-800'
+                          } ${isMobile ? 'px-2 py-1 h-6' : 'px-2 py-1.5 h-7'}`}
+                        >
+                          <div className={`flex items-center ${isMobile ? 'space-x-1' : 'space-x-1.5'}`}>
+                            {/* Item Icon/Favicon */}
+                            <div className={`flex items-center justify-center ${isMobile ? 'w-2.5 h-2.5' : 'w-3 h-3'}`}>
+                              {logoUrl ? (
+                                <img 
+                                  src={logoUrl} 
+                                  alt="" 
+                                  className={`rounded-sm ${isMobile ? 'w-2.5 h-2.5' : 'w-3 h-3'}`}
+                                  onError={(e) => {
+                                    (e.target as HTMLImageElement).style.display = 'none';
+                                  }}
+                                />
+                              ) : (
+                                <div className={`w-1 h-1 bg-gray-400 rounded-full`} />
+                              )}
+                            </div>
+                            
+                            <span className={`truncate font-normal ${isMobile ? 'text-xs' : 'text-xs'}`}>
+                              {item.name || new URL(item.url).hostname.replace('www.', '')}
+                            </span>
+                            
+                            {item.favorite && (
+                              <Star className={`text-amber-500 flex-shrink-0 ${isMobile ? 'h-2 w-2' : 'h-2.5 w-2.5'}`} fill="currentColor" />
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                    
+                    {categoryItems.length > 8 && (
+                      <button
+                        onClick={() => onCategoryFilter(category.name)}
+                        className={`flex items-center w-full text-left rounded-md transition-all duration-150 text-gray-500 hover:text-gray-700 hover:bg-white/30 ${isMobile ? 'px-2 py-1 h-6' : 'px-2 py-1.5 h-7'}`}
+                      >
+                        <span className={`text-xs italic`}>
+                          +{categoryItems.length - 8} more items...
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                )
                     {isExpanded ? (
                       <ChevronDown className="h-3 w-3 text-gray-500" />
                     ) : (
