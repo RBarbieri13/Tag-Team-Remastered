@@ -216,17 +216,17 @@ export function ToolNews() {
           </div>
           
           <Select
-            value={filters.sourceId?.toString() || ''}
+            value={filters.sourceId?.toString() || 'all'}
             onValueChange={(value) => setFilters(prev => ({ 
               ...prev, 
-              sourceId: value ? parseInt(value) : undefined 
+              sourceId: value === 'all' ? undefined : parseInt(value)
             }))}
           >
             <SelectTrigger>
               <SelectValue placeholder="All Sources" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Sources</SelectItem>
+              <SelectItem value="all">All Sources</SelectItem>
               {sources.map(source => (
                 <SelectItem key={source.id} value={source.id.toString()}>
                   {source.name}
