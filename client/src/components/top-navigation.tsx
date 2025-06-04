@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import {
   HomeIcon,
-  ChartBarIcon,
+  NewspaperIcon,
   Cog6ToothIcon,
   PlusIcon,
   MagnifyingGlassIcon,
@@ -14,8 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 interface TopNavigationProps {
-  currentView: 'grid' | 'analytics' | 'ml-recommendations';
-  onViewChange: (view: 'grid' | 'analytics' | 'ml-recommendations') => void;
+  currentView: 'grid' | 'tool-news' | 'ml-recommendations';
+  onViewChange: (view: 'grid' | 'tool-news' | 'ml-recommendations') => void;
   onAddNew: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -45,9 +45,9 @@ export function TopNavigation({
       }
     },
     {
-      key: 'analytics',
-      label: 'Analytics',
-      icon: ChartBarIcon,
+      key: 'tool-news',
+      label: 'Tool News',
+      icon: NewspaperIcon,
       onClick: () => {
         setActiveTab('analytics');
         onViewChange('analytics');
