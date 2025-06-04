@@ -5,19 +5,13 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { 
-  Brain, 
-  Star, 
-  Archive,
   Search,
   ChevronDown,
   ChevronRight,
-  Globe,
-  Video,
-  FileText,
-  Code,
-  Lightbulb,
-  Database,
-  Plus
+  Plus,
+  Hash,
+  Folder,
+  FolderOpen
 } from "lucide-react";
 import type { KnowledgeItem } from "@shared/schema";
 
@@ -38,17 +32,6 @@ interface Category {
   count: number;
 }
 
-const getCategoryIcon = (categoryName: string) => {
-  const name = categoryName.toLowerCase();
-  if (name.includes('ai') || name.includes('tools')) return Brain;
-  if (name.includes('video')) return Video;
-  if (name.includes('documentation') || name.includes('docs')) return FileText;
-  if (name.includes('programming') || name.includes('code')) return Code;
-  if (name.includes('design')) return Lightbulb;
-  if (name.includes('database')) return Database;
-  return Globe;
-};
-
 export function EnhancedSidebar({
   items,
   onCategoryFilter,
@@ -56,37 +39,54 @@ export function EnhancedSidebar({
   onQuickSearch,
   onAddNew,
   isCollapsed,
-  width
+  onToggleCollapse,
+  width,
+  onWidthChange
 }: EnhancedSidebarProps) {
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(['AI Tools', 'Development Tools']));
 
-  // Fetch categories
+  // Fetch categories from API
   const { data: categories = [] } = useQuery<Category[]>({
-    queryKey: ["/api/categories"],
+    queryKey: ['/api/categories'],
+    queryFn: async () => {
+      const response = await fetch('/api/categories');
+      if (!response.ok) throw new Error('Failed to fetch categories');
+      return response.json();
+    }
   });
 
-  const starredItems = items.filter(item => item.favorite);
+  const handleCategoryToggle = useCallback((categoryName: string) => {
+    setExpandedCategories(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(categoryName)) {
+        newSet.delete(categoryName);
+      } else {
+        newSet.add(categoryName);
+      }
+      return newSet;
+    });
+  }, []);
 
-  const toggleCategory = useCallback((categoryName: string) => {
-    const newExpanded = new Set(expandedCategories);
-    if (expandedCategories.has(categoryName)) {
-      newExpanded.delete(categoryName);
-    } else {
-      newExpanded.add(categoryName);
-    }
-    setExpandedCategories(newExpanded);
-  }, [expandedCategories]);
+  const handleSearchChange = useCallback((value: string) => {
+    setSearchQuery(value);
+    onQuickSearch(value);
+  }, [onQuickSearch]);
+
+  const allItems = items.length;
+  const activeItems = items.filter(item => item.status === 'Active').length;
+  const favoriteItems = items.filter(item => item.favorite).length;
 
   if (isCollapsed) {
     return (
-      <div className="w-16 h-full bg-gradient-to-b from-gray-50 to-gray-100 border-r border-gray-200 flex flex-col items-center py-4">
+      <div className="w-12 bg-white border-r border-gray-200 flex flex-col">
         <Button
-          onClick={onAddNew}
+          variant="ghost"
           size="sm"
-          className="w-10 h-10 rounded-full bg-blue-600 hover:bg-blue-700 mb-4"
+          onClick={onToggleCollapse}
+          className="h-10 w-10 m-1"
         >
-          <Plus className="h-4 w-4" />
+          <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
     );
@@ -94,188 +94,158 @@ export function EnhancedSidebar({
 
   return (
     <div 
-      className="h-full bg-gradient-to-b from-gray-50 to-gray-100 border-r border-gray-200 flex flex-col"
+      className="bg-white border-r border-gray-200 flex flex-col"
       style={{ width }}
     >
       {/* Header */}
-      <div className="p-4 border-b border-gray-200">
-        <h2 className="text-lg font-semibold text-gray-900 mb-3">Knowledge Hub</h2>
+      <div className="p-4 border-b border-gray-100">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-sm font-semibold text-gray-900">Knowledge Base</h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onToggleCollapse}
+            className="h-6 w-6 p-0"
+          >
+            <ChevronDown className="h-3 w-3" />
+          </Button>
+        </div>
         
         {/* Search */}
-        <div className="relative mb-4">
-          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-blue-500 rounded flex items-center justify-center shadow-sm w-4 h-4">
-            <Search className="text-white w-2 h-2" />
-          </div>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-3 w-3" />
           <Input
-            placeholder="Search knowledge items..."
+            placeholder="Search"
             value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              onQuickSearch(e.target.value);
-            }}
-            className="bg-white/90 border-gray-200/50 focus:border-blue-400 focus:ring-1 focus:ring-blue-200 shadow-sm text-gray-900 placeholder-gray-500 backdrop-blur-sm pl-10 h-8 text-sm"
+            onChange={(e) => handleSearchChange(e.target.value)}
+            className="pl-8 h-8 text-sm border-gray-200 focus:border-gray-300"
           />
         </div>
-
-        {/* Add New Button */}
-        <Button
-          onClick={onAddNew}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-          size="sm"
-        >
-          <Plus className="h-4 w-4 mr-2" />
-          Add Knowledge Item
-        </Button>
       </div>
 
-      {/* Content */}
       <ScrollArea className="flex-1">
-        <div className="p-4 space-y-4">
+        <div className="p-3 space-y-4">
+          
           {/* Quick Access */}
           <div>
-            <h3 className="font-medium text-gray-700 uppercase tracking-wide px-1 text-xs mb-2">Navigation</h3>
+            <h3 className="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">Quick Access</h3>
             <div className="space-y-1">
               <button
                 onClick={() => onCategoryFilter('')}
-                className={`flex items-center justify-between w-full text-left rounded-md transition-all duration-150 px-3 py-2 h-8 ${
+                className={`w-full text-left px-3 py-1.5 text-sm rounded-md transition-colors ${
                   selectedCategory === '' 
-                    ? 'bg-white/90 text-gray-900 border border-gray-200/50 shadow-sm backdrop-blur-sm' 
-                    : 'hover:bg-white/60 text-gray-700 hover:shadow-sm'
+                    ? 'bg-gray-100 text-gray-900' 
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                 }`}
               >
-                <div className="flex items-center space-x-2">
-                  <div className="bg-blue-500 rounded flex items-center justify-center shadow-sm w-4 h-4">
-                    <Archive className="text-white h-2 w-2" />
-                  </div>
-                  <span className="font-medium text-sm">All Items</span>
+                <div className="flex items-center justify-between">
+                  <span>All Items</span>
+                  <span className="text-xs text-gray-400">{allItems}</span>
                 </div>
-                <Badge variant="secondary" className="bg-gray-100 text-gray-700 border-gray-200 text-xs">
-                  {items.length}
-                </Badge>
+              </button>
+              
+              <button
+                onClick={() => onCategoryFilter('active')}
+                className={`w-full text-left px-3 py-1.5 text-sm rounded-md transition-colors ${
+                  selectedCategory === 'active' 
+                    ? 'bg-gray-100 text-gray-900' 
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span>Active</span>
+                  <span className="text-xs text-gray-400">{activeItems}</span>
+                </div>
               </button>
               
               <button
                 onClick={() => onCategoryFilter('favorites')}
-                className="flex items-center justify-between w-full text-left rounded-md hover:bg-white/60 transition-all duration-150 text-gray-700 hover:shadow-sm px-3 py-2 h-8"
+                className={`w-full text-left px-3 py-1.5 text-sm rounded-md transition-colors ${
+                  selectedCategory === 'favorites' 
+                    ? 'bg-gray-100 text-gray-900' 
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                }`}
               >
-                <div className="flex items-center space-x-2">
-                  <div className="bg-amber-500 rounded flex items-center justify-center shadow-sm w-4 h-4">
-                    <Star className="text-white h-2 w-2" />
-                  </div>
-                  <span className="font-medium text-sm">Starred Items</span>
+                <div className="flex items-center justify-between">
+                  <span>Favorites</span>
+                  <span className="text-xs text-gray-400">{favoriteItems}</span>
                 </div>
-                <Badge variant="secondary" className="bg-amber-100 text-amber-700 border-amber-200 text-xs">
-                  {starredItems.length}
-                </Badge>
               </button>
             </div>
           </div>
 
-          {/* AI Generated Categories with Expand/Collapse */}
+          {/* Categories */}
           <div>
-            <h3 className="text-xs font-medium text-gray-700 mb-2 uppercase tracking-wide px-1">AI Categories</h3>
+            <h3 className="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">Categories</h3>
             <div className="space-y-1">
               {categories.map((category) => {
-                const IconComponent = getCategoryIcon(category.name);
                 const isExpanded = expandedCategories.has(category.name);
-                const categoryItems = items.filter(item => item.category === category.name);
-                const isAICategory = category.name.includes('AI');
+                const isSelected = selectedCategory === category.name;
                 
                 return (
                   <div key={category.name}>
-                    {/* Category Header with Expand/Collapse */}
                     <button
-                      onClick={() => toggleCategory(category.name)}
-                      className={`flex items-center justify-between w-full text-left rounded-md transition-all duration-150 group px-3 py-2 h-8 ${
-                        selectedCategory === category.name 
-                          ? 'bg-white/90 text-gray-900 border border-gray-200/50 shadow-sm backdrop-blur-sm' 
-                          : 'hover:bg-white/60 text-gray-700 hover:shadow-sm'
+                      onClick={() => {
+                        onCategoryFilter(category.name);
+                        handleCategoryToggle(category.name);
+                      }}
+                      className={`w-full text-left px-3 py-1.5 text-sm rounded-md transition-colors flex items-center justify-between group ${
+                        isSelected 
+                          ? 'bg-gray-100 text-gray-900' 
+                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                       }`}
                     >
-                      <div className="flex items-center space-x-2">
-                        {/* Expand/Collapse Chevron */}
-                        <div className="flex items-center justify-center w-4 h-4">
-                          {isExpanded ? (
-                            <ChevronDown className="text-gray-500 group-hover:text-gray-700 transition-colors h-3 w-3" />
-                          ) : (
-                            <ChevronRight className="text-gray-500 group-hover:text-gray-700 transition-colors h-3 w-3" />
-                          )}
-                        </div>
-                        
-                        {/* Category Icon */}
-                        <div className={`${isAICategory ? 'bg-gradient-to-br from-purple-500 to-indigo-600' : 'bg-gradient-to-br from-blue-500 to-cyan-600'} rounded flex items-center justify-center shadow-sm w-4 h-4`}>
-                          <IconComponent className="text-white h-2 w-2" />
-                        </div>
-                        
-                        <span className="font-medium truncate text-sm">
-                          {category.name}
-                        </span>
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        {isExpanded ? (
+                          <FolderOpen className="h-3 w-3 text-gray-400 flex-shrink-0" />
+                        ) : (
+                          <Folder className="h-3 w-3 text-gray-400 flex-shrink-0" />
+                        )}
+                        <span className="truncate">{category.name}</span>
                       </div>
-                      
-                      <Badge 
-                        variant="secondary" 
-                        className={`${isAICategory ? 'bg-purple-100 text-purple-700 border-purple-200' : 'bg-blue-100 text-blue-700 border-blue-200'} flex-shrink-0 text-xs`}
-                      >
-                        {category.count}
-                      </Badge>
+                      <div className="flex items-center gap-1 flex-shrink-0">
+                        <span className="text-xs text-gray-400">{category.count}</span>
+                        {category.count > 0 && (
+                          <ChevronRight 
+                            className={`h-3 w-3 text-gray-400 transition-transform ${
+                              isExpanded ? 'rotate-90' : ''
+                            }`} 
+                          />
+                        )}
+                      </div>
                     </button>
                     
-                    {/* Expanded Items List */}
-                    {isExpanded && categoryItems.length > 0 && (
-                      <div className="ml-6 mt-1 space-y-1 border-l-2 border-gray-100 pl-3">
-                        {categoryItems.slice(0, 8).map((item) => {
-                          const isSelected = selectedCategory === `${category.name}/${item.subCategory || 'uncategorized'}`;
-                          const logoUrl = item.url ? `https://www.google.com/s2/favicons?domain=${new URL(item.url).hostname}&sz=16` : null;
-                          
-                          return (
-                            <button
-                              key={item.id}
-                              onClick={() => onCategoryFilter(`${category.name}/${item.subCategory || 'uncategorized'}`)}
-                              className={`flex items-center w-full text-left rounded-md transition-all duration-150 group px-2 py-1.5 h-7 ${
-                                isSelected 
-                                  ? 'bg-white/80 text-gray-900 border border-gray-200/30 shadow-sm' 
-                                  : 'hover:bg-white/40 text-gray-600 hover:text-gray-800'
-                              }`}
-                            >
-                              <div className="flex items-center space-x-1.5">
-                                {/* Item Icon/Favicon */}
-                                <div className="flex items-center justify-center w-3 h-3">
-                                  {logoUrl ? (
-                                    <img 
-                                      src={logoUrl} 
-                                      alt="" 
-                                      className="rounded-sm w-3 h-3"
-                                      onError={(e) => {
-                                        (e.target as HTMLImageElement).style.display = 'none';
-                                      }}
-                                    />
-                                  ) : (
-                                    <div className="w-1 h-1 bg-gray-400 rounded-full" />
-                                  )}
+                    {/* Subcategories */}
+                    {isExpanded && category.count > 0 && (
+                      <div className="ml-6 mt-1 space-y-1">
+                        {items
+                          .filter(item => item.category === category.name)
+                          .reduce((acc: string[], item) => {
+                            if (item.subCategory && !acc.includes(item.subCategory)) {
+                              acc.push(item.subCategory);
+                            }
+                            return acc;
+                          }, [])
+                          .slice(0, 5)
+                          .map((subCategory) => {
+                            const subCategoryCount = items.filter(
+                              item => item.category === category.name && item.subCategory === subCategory
+                            ).length;
+                            
+                            return (
+                              <button
+                                key={subCategory}
+                                onClick={() => onCategoryFilter(`${category.name}:${subCategory}`)}
+                                className="w-full text-left px-3 py-1 text-xs text-gray-500 hover:text-gray-700 hover:bg-gray-50 rounded-md transition-colors flex items-center justify-between"
+                              >
+                                <div className="flex items-center gap-2">
+                                  <Hash className="h-2.5 w-2.5 text-gray-300" />
+                                  <span className="truncate">{subCategory}</span>
                                 </div>
-                                
-                                <span className="truncate font-normal text-xs">
-                                  {item.name || new URL(item.url).hostname.replace('www.', '')}
-                                </span>
-                                
-                                {item.favorite && (
-                                  <Star className="text-amber-500 flex-shrink-0 h-2.5 w-2.5" fill="currentColor" />
-                                )}
-                              </div>
-                            </button>
-                          );
-                        })}
-                        
-                        {categoryItems.length > 8 && (
-                          <button
-                            onClick={() => onCategoryFilter(category.name)}
-                            className="flex items-center w-full text-left rounded-md transition-all duration-150 text-gray-500 hover:text-gray-700 hover:bg-white/30 px-2 py-1.5 h-7"
-                          >
-                            <span className="text-xs italic">
-                              +{categoryItems.length - 8} more items...
-                            </span>
-                          </button>
-                        )}
+                                <span className="text-xs text-gray-400">{subCategoryCount}</span>
+                              </button>
+                            );
+                          })}
                       </div>
                     )}
                   </div>
@@ -285,6 +255,18 @@ export function EnhancedSidebar({
           </div>
         </div>
       </ScrollArea>
+
+      {/* Footer */}
+      <div className="p-3 border-t border-gray-100">
+        <Button
+          onClick={onAddNew}
+          size="sm"
+          className="w-full justify-start h-8 text-sm"
+        >
+          <Plus className="h-3 w-3 mr-2" />
+          Add New Item
+        </Button>
+      </div>
     </div>
   );
 }
