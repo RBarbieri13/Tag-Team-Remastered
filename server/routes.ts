@@ -6,6 +6,8 @@ import { processKnowledgeItem, searchKnowledgeItems, getKnowledgeItemStats, getC
 import { semanticSearch, initializeVectorDatabase, getVectorDatabaseStatus } from "./services/vectorService";
 import { processYouTubeVideo, processBatchYouTubeVideos } from "./services/youtubeService";
 import { generateKnowledgeWebData, getFocusedKnowledgeWeb } from "./services/knowledgeWebService";
+import { knowledgeMappingService } from "./services/knowledgeMappingService";
+import { contentParsingService } from "./services/contentParsingService";
 import { addKnowledgeItemRequestSchema, searchKnowledgeRequestSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -338,6 +340,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error in semantic search:", error);
       res.status(500).json({ error: "Failed to perform semantic search" });
+    }
+  });
+
+  // Knowledge Mapping API Endpoints
+  
+  // Generate knowledge map for a specific item
+  app.post("/api/knowledge-items/:id/generate-map", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const item = await storage.getKnowledgeItem(id);
+      
+      if (!item) {
+        return res.status(404).json({ error: "Knowledge item not found" });
+      }
+
+      // Generate knowledge map from the item's URL or content
+      const knowledgeMap = await knowledgeMappingService.generateKnowledgeMap(item.url, 'url');
+      
+      // Store the generated map in the database
+      await storage.updateKnowledgeItem(id, {
+        summary: knowledgeMap.metadata.summary,
+        description: knowledgeMap.metadata.summary
+      });
+      
+      res.json(knowledgeMap);
+    } catch (error) {
+      console.error("Error generating knowledge map:", error);
+      res.status(500).json({ error: "Failed to generate knowledge map" });
+    }
+  });
+
+  // Parse content from file upload
+  app.post("/api/content/parse", async (req, res) => {
+    try {
+      const { source, contentType } = req.body;
+      
+      if (!source) {
+        return res.status(400).json({ error: "Source is required" });
+      }
+
+      const parsedContent = await contentParsingService.parseContent(source, contentType);
+      res.json(parsedContent);
+    } catch (error) {
+      console.error("Error parsing content:", error);
+      res.status(500).json({ error: "Failed to parse content" });
+    }
+  });
+
+  // Generate knowledge map from parsed content
+  app.post("/api/content/generate-map", async (req, res) => {
+    try {
+      const { source, contentType, title } = req.body;
+      
+      if (!source) {
+        return res.status(400).json({ error: "Source is required" });
+      }
+
+      const knowledgeMap = await knowledgeMappingService.generateKnowledgeMap(source, contentType);
+      res.json(knowledgeMap);
+    } catch (error) {
+      console.error("Error generating knowledge map:", error);
+      res.status(500).json({ error: "Failed to generate knowledge map" });
+    }
+  });
+
+  // Get supported content types for parsing
+  app.get("/api/content/supported-types", (req, res) => {
+    try {
+      const supportedExtensions = contentParsingService.getSupportedExtensions();
+      const supportedTypes = ['url', 'youtube', 'pdf', 'docx', 'csv', 'text', 'image'];
+      
+      res.json({
+        extensions: supportedExtensions,
+        types: supportedTypes
+      });
+    } catch (error) {
+      console.error("Error getting supported types:", error);
+      res.status(500).json({ error: "Failed to get supported types" });
     }
   });
 

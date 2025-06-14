@@ -23,6 +23,7 @@ import { SimpleBulkToolbar } from "@/components/simple-bulk-toolbar";
 import { useNotificationContext } from "@/components/notification-provider";
 import { MLRecommendations } from "@/components/ml-recommendations";
 import { ToolNews } from "@/components/tool-news";
+import { KnowledgeMapViewer } from "@/components/knowledge-map-viewer";
 
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
 import type { KnowledgeItem } from "@shared/schema";

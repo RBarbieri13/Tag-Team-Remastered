@@ -1,4 +1,4 @@
-import PDFParse from 'pdf-parse';
+// import PDFParse from 'pdf-parse';
 import mammoth from 'mammoth';
 import { parse as csvParse } from 'csv-parse/sync';
 import Tesseract from 'tesseract.js';
@@ -82,23 +82,8 @@ export class ContentParsingService {
    * Parse PDF documents using pdf-parse
    */
   async parsePDF(filePath: string): Promise<ParsedContent> {
-    try {
-      const dataBuffer = fs.readFileSync(filePath);
-      const data = await PDFParse(dataBuffer);
-      
-      return {
-        text: data.text,
-        metadata: {
-          title: data.info?.Title || path.basename(filePath),
-          pages: data.numpages,
-          wordCount: data.text.split(/\s+/).length,
-          contentType: 'pdf',
-          source: filePath
-        }
-      };
-    } catch (error) {
-      throw new Error(`Failed to parse PDF: ${(error as Error).message}`);
-    }
+    // Temporarily disabled due to dependency issues
+    throw new Error('PDF parsing temporarily unavailable. Please use web URLs or other supported formats.');
   }
 
   /**

@@ -73,7 +73,7 @@ export class KnowledgeMappingService {
         return await this.generateOutlineFromChunks(chunks, content.metadata.title || '');
       }
     } catch (error) {
-      throw new Error(`Failed to generate outline: ${error.message}`);
+      throw new Error(`Failed to generate outline: ${(error as Error).message}`);
     }
   }
 
