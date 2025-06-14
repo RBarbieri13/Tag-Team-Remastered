@@ -18,6 +18,7 @@ export const knowledgeItems = pgTable("knowledge_items", {
   lastModified: timestamp("last_modified").defaultNow().notNull(),
   tags: jsonb("tags").$type<string[]>().default([]),
   description: text("description"),
+  summary: text("summary"), // Short summary phrase for natural column fitting
   company: text("company"),
   status: text("status").default("Active").notNull(),
   favorite: boolean("favorite").default(false).notNull(),

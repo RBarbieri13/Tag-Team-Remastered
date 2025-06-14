@@ -387,7 +387,7 @@ export function DenseKnowledgeTable({
       headerName: "Name",
       field: "name",
       cellRenderer: NameCellRenderer,
-      width: 200,
+      width: 180,
       minWidth: 150,
       pinned: 'left',
       sortable: true,
@@ -398,24 +398,7 @@ export function DenseKnowledgeTable({
       headerName: "Category",
       field: "category",
       cellRenderer: CategoryCellRenderer,
-      width: 80,
-      sortable: true,
-      filter: true,
-      editable: true,
-    },
-    {
-      headerName: "Subcategory",
-      field: "subCategory",
-      cellRenderer: (params: ICellRendererParams) => {
-        const { value } = params;
-        if (!value) return <span className="text-gray-400 text-xs">-</span>;
-        return (
-          <Badge variant="outline" className="text-[10px] px-1 py-0 h-4 bg-blue-50 text-blue-700 border-blue-200">
-            {value}
-          </Badge>
-        );
-      },
-      width: 90,
+      width: 120,
       sortable: true,
       filter: true,
       editable: true,
@@ -424,33 +407,45 @@ export function DenseKnowledgeTable({
       headerName: "Company",
       field: "company",
       cellRenderer: CompanyCellRenderer,
-      width: 90,
+      width: 100,
       sortable: true,
       filter: true,
       editable: true,
     },
     {
-      headerName: "URL",
-      field: "url",
-      cellRenderer: URLCellRenderer,
-      width: 120,
-      sortable: true,
-      filter: true,
-      editable: true,
-    },
-    {
-      headerName: "Description",
-      field: "description",
-      width: 150,
+      headerName: "Summary",
+      field: "summary",
+      flex: 1,
+      minWidth: 120,
       sortable: true,
       filter: true,
       editable: true,
       cellRenderer: (params: ICellRendererParams) => {
-        const description = params.value || generateDescription(params.data.name, params.data.url);
+        const summary = params.value || generateDescription(params.data.name, params.data.url);
         return (
-          <span className="text-xs text-gray-600 truncate" title={description}>
-            {description}
+          <span className="text-xs text-gray-600 truncate" title={summary}>
+            {summary}
           </span>
+        );
+      }
+    },
+    {
+      headerName: "Description",
+      field: "description",
+      width: 200,
+      sortable: true,
+      filter: true,
+      editable: true,
+      hide: true,
+      cellRenderer: (params: ICellRendererParams) => {
+        const description = params.value;
+        if (!description) return <span className="text-gray-400 text-xs">-</span>;
+        return (
+          <div className="text-xs text-gray-600">
+            <div className="truncate" title={description}>
+              {description}
+            </div>
+          </div>
         );
       }
     },
@@ -492,15 +487,13 @@ export function DenseKnowledgeTable({
       )
     },
     {
-      headerName: "Actions",
-      field: "actions",
-      cellRenderer: ActionsCellRenderer,
-      width: 140,
-      minWidth: 140,
-      sortable: false,
-      filter: false,
-      pinned: 'right',
-      suppressSizeToFit: true,
+      headerName: "Status",
+      field: "status",
+      cellRenderer: StatusCellRenderer,
+      width: 80,
+      sortable: true,
+      filter: true,
+      editable: true,
     },
   ], []);
 
@@ -518,6 +511,13 @@ export function DenseKnowledgeTable({
     pagination: true,
     paginationPageSize: 100,
     paginationPageSizeSelector: [50, 100, 200, 500],
+    suppressColumnVirtualisation: true,
+    onGridReady: (params) => {
+      params.api.sizeColumnsToFit();
+    },
+    onGridSizeChanged: (params) => {
+      params.api.sizeColumnsToFit();
+    },
     rowSelection: {
       mode: 'multiRow',
       enableClickSelection: true,
