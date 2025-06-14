@@ -531,7 +531,6 @@ export function DenseKnowledgeTable({
         onSelectionChange(selectedIds);
       }
     },
-    suppressColumnVirtualisation: false,
     suppressRowVirtualisation: false,
     // Enhanced styling for better readability with hover effects
     rowClass: 'ag-row-hover-enabled',
