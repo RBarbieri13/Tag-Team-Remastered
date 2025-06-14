@@ -393,83 +393,11 @@ export function EnhancedSidebar({
             </div>
           </div>
 
-          {/* Categories */}
+          {/* Hierarchical Categories */}
           <div>
             <h3 className="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">Categories</h3>
             <div className="space-y-1">
-              {hierarchicalCategories.map((category) => {
-                const isExpanded = expandedCategories.has(category.name);
-                const isSelected = selectedCategory === category.name;
-                
-                return (
-                  <div key={category.name}>
-                    <button
-                      onClick={() => {
-                        onCategoryFilter(category.name);
-                        handleCategoryToggle(category.name);
-                      }}
-                      className={`w-full text-left px-3 py-1.5 text-sm rounded-md transition-colors flex items-center justify-between group ${
-                        isSelected 
-                          ? 'bg-gray-100 text-gray-900' 
-                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                        {isExpanded ? (
-                          <FolderOpen className="h-3 w-3 text-gray-400 flex-shrink-0" />
-                        ) : (
-                          <Folder className="h-3 w-3 text-gray-400 flex-shrink-0" />
-                        )}
-                        <span className="truncate">{category.name}</span>
-                      </div>
-                      <div className="flex items-center gap-1 flex-shrink-0">
-                        <span className="text-xs text-gray-400">{category.count}</span>
-                        {category.count > 0 && (
-                          <ChevronRight 
-                            className={`h-3 w-3 text-gray-400 transition-transform ${
-                              isExpanded ? 'rotate-90' : ''
-                            }`} 
-                          />
-                        )}
-                      </div>
-                    </button>
-                    
-                    {/* Subcategories */}
-                    {isExpanded && category.count > 0 && (
-                      <div className="ml-6 mt-1 space-y-1">
-                        {items
-                          .filter(item => item.category === category.name)
-                          .reduce((acc: string[], item) => {
-                            if (item.subCategory && !acc.includes(item.subCategory)) {
-                              acc.push(item.subCategory);
-                            }
-                            return acc;
-                          }, [])
-                          .slice(0, 5)
-                          .map((subCategory) => {
-                            const subCategoryCount = items.filter(
-                              item => item.category === category.name && item.subCategory === subCategory
-                            ).length;
-                            
-                            return (
-                              <button
-                                key={subCategory}
-                                onClick={() => onCategoryFilter(`${category.name}:${subCategory}`)}
-                                className="w-full text-left px-3 py-1 text-xs text-gray-500 hover:text-gray-700 hover:bg-gray-50 rounded-md transition-colors flex items-center justify-between"
-                              >
-                                <div className="flex items-center gap-2">
-                                  <Hash className="h-2.5 w-2.5 text-gray-300" />
-                                  <span className="truncate">{subCategory}</span>
-                                </div>
-                                <span className="text-xs text-gray-400">{subCategoryCount}</span>
-                              </button>
-                            );
-                          })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+              {renderHierarchicalCategories()}
             </div>
           </div>
         </div>
