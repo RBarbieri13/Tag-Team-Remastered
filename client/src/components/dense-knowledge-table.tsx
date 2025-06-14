@@ -6,12 +6,13 @@ import './dense-knowledge-table.css';
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
-import { Star, StarIcon, ExternalLink, Edit, Trash2, MoreVertical, Heart, HeartOff } from "lucide-react";
+import { Star, StarIcon, ExternalLink, Edit, Trash2, MoreVertical, Heart, HeartOff, Brain } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { KnowledgeMapModal } from "./knowledge-map-modal";
 import type { KnowledgeItem } from "@shared/schema";
 
 // Generate description from URL and title
