@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,9 +11,57 @@ import {
   Plus,
   Hash,
   Folder,
-  FolderOpen
+  FolderOpen,
+  Bot,
+  Code,
+  Database,
+  Globe,
+  Palette,
+  Shield,
+  Zap,
+  BookOpen,
+  Settings,
+  Users
 } from "lucide-react";
 import type { KnowledgeItem } from "@shared/schema";
+
+// Helper functions
+function getCategoryIcon(category: string): string {
+  const iconMap: { [key: string]: string } = {
+    'AI Tools': 'Bot',
+    'AI Assistants': 'Bot',
+    'AI Voice': 'Bot',
+    'AI Video': 'Bot',
+    'AI Writing': 'Bot',
+    'AI Image': 'Palette',
+    'AI Code': 'Code',
+    'Development Tools': 'Code',
+    'Web Development': 'Globe',
+    'Database': 'Database',
+    'Security': 'Shield',
+    'Productivity': 'Zap',
+    'Learning': 'BookOpen',
+    'Collaboration': 'Users',
+    'Other': 'Settings'
+  };
+  return iconMap[category] || 'Folder';
+}
+
+function getDomainFromUrl(url: string): string {
+  try {
+    const domain = new URL(url).hostname;
+    return domain.replace('www.', '');
+  } catch {
+    return 'Unknown';
+  }
+}
+
+function getIconComponent(iconName: string) {
+  const icons: { [key: string]: any } = {
+    Bot, Code, Database, Globe, Palette, Shield, Zap, BookOpen, Settings, Users, Folder, FolderOpen
+  };
+  return icons[iconName] || Folder;
+}
 
 interface EnhancedSidebarProps {
   items: KnowledgeItem[];
@@ -30,6 +78,30 @@ interface EnhancedSidebarProps {
 interface Category {
   name: string;
   count: number;
+  subcategories?: Subcategory[];
+}
+
+interface Subcategory {
+  name: string;
+  count: number;
+  items?: KnowledgeItem[];
+}
+
+interface HierarchicalCategory {
+  name: string;
+  count: number;
+  icon: string;
+  subcategories: {
+    [key: string]: {
+      count: number;
+      subSubcategories?: {
+        [key: string]: {
+          count: number;
+          items: KnowledgeItem[];
+        };
+      };
+    };
+  };
 }
 
 export function EnhancedSidebar({
@@ -44,17 +116,58 @@ export function EnhancedSidebar({
   onWidthChange
 }: EnhancedSidebarProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(['AI Tools', 'Development Tools']));
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(['AI Tools']));
+  const [expandedSubcategories, setExpandedSubcategories] = useState<Set<string>>(new Set());
 
-  // Fetch categories from API
-  const { data: categories = [] } = useQuery<Category[]>({
-    queryKey: ['/api/categories'],
-    queryFn: async () => {
-      const response = await fetch('/api/categories');
-      if (!response.ok) throw new Error('Failed to fetch categories');
-      return response.json();
-    }
-  });
+  // Create hierarchical structure from items
+  const hierarchicalCategories = useMemo(() => {
+    const categoryMap = new Map<string, HierarchicalCategory>();
+    
+    items.forEach(item => {
+      const mainCategory = item.category || 'Other';
+      const subCategory = item.subCategory || 'General';
+      
+      if (!categoryMap.has(mainCategory)) {
+        categoryMap.set(mainCategory, {
+          name: mainCategory,
+          count: 0,
+          icon: getCategoryIcon(mainCategory),
+          subcategories: {}
+        });
+      }
+      
+      const category = categoryMap.get(mainCategory)!;
+      category.count++;
+      
+      if (!category.subcategories[subCategory]) {
+        category.subcategories[subCategory] = {
+          count: 0,
+          subSubcategories: {}
+        };
+      }
+      
+      category.subcategories[subCategory].count++;
+      
+      // Group by company or domain for sub-subcategories
+      const subSubCategory = item.company || getDomainFromUrl(item.url) || 'Other';
+      
+      if (!category.subcategories[subCategory].subSubcategories) {
+        category.subcategories[subCategory].subSubcategories = {};
+      }
+      
+      if (!category.subcategories[subCategory].subSubcategories![subSubCategory]) {
+        category.subcategories[subCategory].subSubcategories![subSubCategory] = {
+          count: 0,
+          items: []
+        };
+      }
+      
+      category.subcategories[subCategory].subSubcategories![subSubCategory].count++;
+      category.subcategories[subCategory].subSubcategories![subSubCategory].items.push(item);
+    });
+    
+    return Array.from(categoryMap.values());
+  }, [items]);
 
   const handleCategoryToggle = useCallback((categoryName: string) => {
     setExpandedCategories(prev => {
@@ -68,10 +181,116 @@ export function EnhancedSidebar({
     });
   }, []);
 
+  const handleSubcategoryToggle = useCallback((subcategoryKey: string) => {
+    setExpandedSubcategories(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(subcategoryKey)) {
+        newSet.delete(subcategoryKey);
+      } else {
+        newSet.add(subcategoryKey);
+      }
+      return newSet;
+    });
+  }, []);
+
   const handleSearchChange = useCallback((value: string) => {
     setSearchQuery(value);
     onQuickSearch(value);
   }, [onQuickSearch]);
+
+  const renderHierarchicalCategories = () => {
+    return hierarchicalCategories.map((category) => {
+      const isExpanded = expandedCategories.has(category.name);
+      const isSelected = selectedCategory === category.name;
+      const IconComponent = getIconComponent(category.icon);
+      
+      return (
+        <div key={category.name} className="mb-1">
+          {/* Main Category */}
+          <button
+            onClick={() => {
+              onCategoryFilter(category.name);
+              handleCategoryToggle(category.name);
+            }}
+            className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors flex items-center justify-between group ${
+              isSelected 
+                ? 'bg-blue-50 text-blue-700 border-l-2 border-blue-500' 
+                : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+            }`}
+          >
+            <div className="flex items-center">
+              <IconComponent className="h-4 w-4 mr-2 text-gray-500" />
+              <span className="font-medium">{category.name}</span>
+              <Badge variant="secondary" className="ml-2 text-xs">
+                {category.count}
+              </Badge>
+            </div>
+            {Object.keys(category.subcategories).length > 0 && (
+              isExpanded ? (
+                <ChevronDown className="h-3 w-3 text-gray-400" />
+              ) : (
+                <ChevronRight className="h-3 w-3 text-gray-400" />
+              )
+            )}
+          </button>
+
+          {/* Subcategories */}
+          {isExpanded && Object.entries(category.subcategories).map(([subName, subData]) => {
+            const subcategoryKey = `${category.name}::${subName}`;
+            const isSubExpanded = expandedSubcategories.has(subcategoryKey);
+            const isSubSelected = selectedCategory === subName;
+            
+            return (
+              <div key={subcategoryKey} className="ml-4 mt-1">
+                <button
+                  onClick={() => {
+                    onCategoryFilter(subName);
+                    handleSubcategoryToggle(subcategoryKey);
+                  }}
+                  className={`w-full text-left px-3 py-1.5 text-xs rounded-md transition-colors flex items-center justify-between ${
+                    isSubSelected 
+                      ? 'bg-blue-50 text-blue-600' 
+                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-800'
+                  }`}
+                >
+                  <div className="flex items-center">
+                    <Folder className="h-3 w-3 mr-2 text-gray-400" />
+                    <span>{subName}</span>
+                    <Badge variant="outline" className="ml-2 text-[10px] px-1 py-0 h-4">
+                      {subData.count}
+                    </Badge>
+                  </div>
+                  {subData.subSubcategories && Object.keys(subData.subSubcategories).length > 0 && (
+                    isSubExpanded ? (
+                      <ChevronDown className="h-3 w-3 text-gray-400" />
+                    ) : (
+                      <ChevronRight className="h-3 w-3 text-gray-400" />
+                    )
+                  )}
+                </button>
+
+                {/* Sub-subcategories */}
+                {isSubExpanded && subData.subSubcategories && Object.entries(subData.subSubcategories).map(([subSubName, subSubData]) => (
+                  <div key={`${subcategoryKey}::${subSubName}`} className="ml-4 mt-1">
+                    <button
+                      onClick={() => onCategoryFilter(subSubName)}
+                      className="w-full text-left px-2 py-1 text-xs rounded-md transition-colors flex items-center text-gray-500 hover:bg-gray-50 hover:text-gray-700"
+                    >
+                      <Hash className="h-3 w-3 mr-2 text-gray-400" />
+                      <span className="truncate">{subSubName}</span>
+                      <Badge variant="outline" className="ml-2 text-[9px] px-1 py-0 h-3">
+                        {subSubData.count}
+                      </Badge>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      );
+    });
+  };
 
   const allItems = items.length;
   const activeItems = items.filter(item => item.status === 'Active').length;
@@ -178,7 +397,7 @@ export function EnhancedSidebar({
           <div>
             <h3 className="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">Categories</h3>
             <div className="space-y-1">
-              {categories.map((category) => {
+              {hierarchicalCategories.map((category) => {
                 const isExpanded = expandedCategories.has(category.name);
                 const isSelected = selectedCategory === category.name;
                 
