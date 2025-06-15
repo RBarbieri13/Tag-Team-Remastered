@@ -9,20 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { EnhancedSidebar } from "@/components/enhanced-sidebar";
-import { EnhancedKnowledgeGrid } from "@/components/enhanced-knowledge-grid";
-import { MobileKnowledgeTable } from "@/components/mobile-knowledge-table";
 import { DenseKnowledgeTable } from "@/components/dense-knowledge-table";
 import { AdvancedToolbar } from "@/components/advanced-toolbar";
-import { AnalyticsDashboard } from "@/components/analytics-dashboard";
-import { TopNavigation } from "@/components/top-navigation";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { EnhancedAddItemModal } from "@/components/enhanced-add-item-modal";
 import { SimpleEnhancedSearch } from "@/components/simple-enhanced-search";
 import { SimpleBulkToolbar } from "@/components/simple-bulk-toolbar";
 import { useNotificationContext } from "@/components/notification-provider";
-import { MLRecommendations } from "@/components/ml-recommendations";
-import { ToolNews } from "@/components/tool-news";
 import { KnowledgeMapViewer } from "@/components/knowledge-map-viewer";
 
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
@@ -425,30 +418,28 @@ export default function KnowledgeBase() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
-      {/* Top Navigation */}
-      <TopNavigation
-        currentView={currentView}
-        onViewChange={setCurrentView}
-        onAddNew={() => setIsAddModalOpen(true)}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        totalItems={stats?.total || 0}
-      />
+    <div className="min-h-screen bg-white">
+      {/* Page Header */}
+      <div className="border-b border-gray-200 bg-white px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold text-gray-900">Knowledge Base</h1>
+            <p className="text-sm text-gray-600 mt-1">
+              {stats?.total || 0} items • {filteredItems.length} filtered
+            </p>
+          </div>
+          <Button
+            onClick={() => setIsAddModalOpen(true)}
+            className="bg-purple-600 hover:bg-purple-700"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Add Knowledge Item
+          </Button>
+        </div>
+      </div>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 overflow-hidden bg-gray-100">
-        <EnhancedSidebar
-          items={knowledgeItems || []}
-          onCategoryFilter={setSelectedCategory}
-          selectedCategory={selectedCategory}
-          onQuickSearch={handleQuickSearch}
-          onAddNew={() => setIsAddModalOpen(true)}
-          isCollapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-          width={sidebarWidth}
-          onWidthChange={setSidebarWidth}
-        />
+      <div className="flex-1 overflow-hidden">{/* Content without sidebar */}
 
         <main className="flex-1 flex flex-col overflow-hidden bg-white rounded-xl shadow-lg m-4 border border-gray-200">
           
