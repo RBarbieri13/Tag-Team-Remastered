@@ -250,9 +250,11 @@ Return only the JSON array:`;
       }
 
       // Process children
-      outlineNode.children.forEach(child => {
-        processNode(child, nodeId, level + 1);
-      });
+      if (outlineNode.children && outlineNode.children.length > 0) {
+        outlineNode.children.forEach(child => {
+          processNode(child, nodeId, level + 1);
+        });
+      }
     };
 
     // Process all top-level outline nodes
