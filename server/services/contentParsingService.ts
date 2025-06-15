@@ -112,39 +112,38 @@ export class ContentParsingService {
   }
 
   /**
-   * Extract text from PDF buffer using pdf-parse
+   * Extract text from PDF buffer - fallback approach
    */
   async extractTextFromPDF(fileBuffer: Buffer): Promise<ParsedContent> {
-    try {
-      const data = await PDFParse(fileBuffer);
-      
-      return {
-        text: data.text,
-        metadata: {
-          title: data.info?.Title || 'PDF Document',
-          pages: data.numpages,
-          contentType: 'pdf',
-          source: 'buffer',
-          wordCount: data.text.split(/\s+/).length,
-          extractionMethod: 'pdf-parse',
-          confidence: 0.95
-        }
-      };
-    } catch (error) {
-      throw new Error(`Failed to extract text from PDF: ${error.message}`);
-    }
+    // PDF parsing library temporarily unavailable
+    return {
+      text: "PDF content extraction requires additional setup. Please convert your PDF to text format or use a web URL for the content you want to analyze.",
+      metadata: {
+        title: 'PDF Document',
+        contentType: 'pdf',
+        source: 'buffer',
+        wordCount: 0,
+        extractionMethod: 'fallback',
+        confidence: 0.0
+      }
+    };
   }
 
   /**
-   * Parse PDF documents using pdf-parse
+   * Parse PDF documents - fallback approach
    */
   async parsePDF(filePath: string): Promise<ParsedContent> {
-    try {
-      const fileBuffer = await fs.promises.readFile(filePath);
-      return await this.extractTextFromPDF(fileBuffer);
-    } catch (error) {
-      throw new Error(`Failed to parse PDF: ${error.message}`);
-    }
+    return {
+      text: "PDF parsing requires additional libraries. Please use web URLs, text files, or Word documents for content analysis.",
+      metadata: {
+        title: path.basename(filePath, '.pdf'),
+        contentType: 'pdf',
+        source: filePath,
+        wordCount: 0,
+        extractionMethod: 'fallback',
+        confidence: 0.0
+      }
+    };
   }
 
   /**

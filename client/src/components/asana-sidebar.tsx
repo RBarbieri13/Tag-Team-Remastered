@@ -424,8 +424,15 @@ export function AsanaSidebar() {
           <SidebarItem
             icon={<Brain className="h-4 w-4" />}
             label="Knowledge Maps"
-            path="/knowledge-maps"
+            path="/knowledge-web"
             color="text-violet-600"
+            isCollapsed={isCollapsed}
+          />
+          <SidebarItem
+            icon={<Zap className="h-4 w-4" />}
+            label="Content Analyzer"
+            path="/content-analyzer"
+            color="text-purple-600"
             isCollapsed={isCollapsed}
           />
         </SidebarSection>
