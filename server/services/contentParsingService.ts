@@ -1,4 +1,4 @@
-// import PDFParse from 'pdf-parse';
+import PDFParse from 'pdf-parse';
 import mammoth from 'mammoth';
 import { parse as csvParse } from 'csv-parse/sync';
 import Tesseract from 'tesseract.js';
@@ -16,6 +16,31 @@ export interface ParsedContent {
     wordCount: number;
     contentType: string;
     source: string;
+    extractionMethod?: string;
+    confidence?: number;
+  };
+}
+
+export interface OutlineNode {
+  id: string;
+  title: string;
+  description: string;
+  level: number;
+  children: OutlineNode[];
+  metadata?: {
+    wordCount?: number;
+    importance?: number;
+  };
+}
+
+export interface OutlineTree {
+  root: OutlineNode;
+  metadata: {
+    totalNodes: number;
+    maxDepth: number;
+    generatedAt: Date;
+    sourceType: string;
+    processingTime?: number;
   };
 }
 
@@ -79,11 +104,62 @@ export class ContentParsingService {
   }
 
   /**
+   * Extract text from PDF buffer using pdf-parse
+   */
+  async extractTextFromPDF(fileBuffer: Buffer): Promise<ParsedContent> {
+    try {
+      const data = await PDFParse(fileBuffer);
+      
+      return {
+        text: data.text,
+        metadata: {
+          title: data.info?.Title || 'PDF Document',
+          pages: data.numpages,
+          contentType: 'pdf',
+          source: 'buffer',
+          wordCount: data.text.split(/\s+/).length,
+          extractionMethod: 'pdf-parse',
+          confidence: 0.95
+        }
+      };
+    } catch (error) {
+      throw new Error(`Failed to extract text from PDF: ${error.message}`);
+    }
+  }
+
+  /**
    * Parse PDF documents using pdf-parse
    */
   async parsePDF(filePath: string): Promise<ParsedContent> {
-    // Temporarily disabled due to dependency issues
-    throw new Error('PDF parsing temporarily unavailable. Please use web URLs or other supported formats.');
+    try {
+      const fileBuffer = await fs.promises.readFile(filePath);
+      return await this.extractTextFromPDF(fileBuffer);
+    } catch (error) {
+      throw new Error(`Failed to parse PDF: ${error.message}`);
+    }
+  }
+
+  /**
+   * Extract text from DOCX buffer using mammoth
+   */
+  async extractTextFromDocx(fileBuffer: Buffer): Promise<ParsedContent> {
+    try {
+      const result = await mammoth.extractRawText({ buffer: fileBuffer });
+      
+      return {
+        text: result.value,
+        metadata: {
+          title: 'Word Document',
+          wordCount: result.value.split(/\s+/).length,
+          contentType: 'docx',
+          source: 'buffer',
+          extractionMethod: 'mammoth',
+          confidence: 0.98
+        }
+      };
+    } catch (error) {
+      throw new Error(`Failed to extract text from DOCX: ${error.message}`);
+    }
   }
 
   /**
@@ -91,19 +167,19 @@ export class ContentParsingService {
    */
   async parseWordDocument(filePath: string): Promise<ParsedContent> {
     try {
-      const result = await mammoth.extractRawText({ path: filePath });
+      const fileBuffer = await fs.promises.readFile(filePath);
+      const result = await this.extractTextFromDocx(fileBuffer);
       
       return {
-        text: result.value,
+        ...result,
         metadata: {
+          ...result.metadata,
           title: path.basename(filePath),
-          wordCount: result.value.split(/\s+/).length,
-          contentType: 'docx',
           source: filePath
         }
       };
     } catch (error) {
-      throw new Error(`Failed to parse Word document: ${(error as Error).message}`);
+      throw new Error(`Failed to parse Word document: ${error.message}`);
     }
   }
 
