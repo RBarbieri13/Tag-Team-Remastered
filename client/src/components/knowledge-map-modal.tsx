@@ -48,9 +48,13 @@ export function KnowledgeMapModal({ item, children }: KnowledgeMapModalProps) {
   // Generate knowledge map mutation
   const generateMapMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest(`/api/knowledge-items/${item.id}/generate-map`, {
+      const response = await fetch(`/api/knowledge-items/${item.id}/generate-map`, {
         method: 'POST'
       });
+      if (!response.ok) {
+        throw new Error('Failed to generate knowledge map');
+      }
+      return response.json();
     },
     onSuccess: () => {
       toast({

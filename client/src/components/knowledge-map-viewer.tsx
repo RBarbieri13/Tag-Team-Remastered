@@ -1,34 +1,26 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import ReactFlow, {
-  Node,
-  Edge,
-  addEdge,
-  Connection,
-  useNodesState,
-  useEdgesState,
+  MiniMap,
   Controls,
   Background,
-  MiniMap,
-  ReactFlowProvider,
+  useNodesState,
+  useEdgesState,
+  addEdge,
+  Connection,
+  Edge,
+  Node,
+  Handle,
   Position,
-  MarkerType
+  NodeProps,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { 
-  Eye, 
-  List, 
-  ZoomIn, 
-  ZoomOut, 
-  RotateCcw,
-  Maximize2,
-  Download,
-  Share2
-} from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ChevronDown, ChevronRight, Brain, List, Map, Lightbulb } from 'lucide-react';
 
 interface KnowledgeMapNode {
   id: string;
@@ -60,104 +52,179 @@ interface KnowledgeMap {
   };
 }
 
-interface OutlineNode {
-  id: string;
-  title: string;
-  description: string;
-  level: number;
-  children: OutlineNode[];
-}
-
 interface KnowledgeMapViewerProps {
   knowledgeMap: KnowledgeMap;
   onNodeSelect?: (nodeId: string) => void;
   className?: string;
 }
 
-// Custom node component for mind map
-const CustomMindMapNode = ({ data }: { data: any }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
+// Custom node component for the mind map
+const CustomNode: React.FC<NodeProps> = ({ data, selected }) => {
+  const { label, description, level } = data;
   
+  const getNodeColor = (level: number) => {
+    const colors = [
+      'bg-blue-100 border-blue-300 text-blue-900',
+      'bg-green-100 border-green-300 text-green-900',
+      'bg-purple-100 border-purple-300 text-purple-900',
+      'bg-orange-100 border-orange-300 text-orange-900',
+      'bg-pink-100 border-pink-300 text-pink-900',
+    ];
+    return colors[level % colors.length];
+  };
+
+  const getNodeSize = (level: number) => {
+    if (level === 0) return 'text-sm font-bold min-w-[200px]';
+    if (level === 1) return 'text-xs font-medium min-w-[160px]';
+    return 'text-xs min-w-[120px]';
+  };
+
   return (
-    <div className={`px-4 py-2 shadow-md rounded-lg border-2 bg-white min-w-[180px] max-w-[280px] ${
-      data.level === 0 ? 'border-blue-500 bg-blue-50' :
-      data.level === 1 ? 'border-green-500 bg-green-50' :
-      data.level === 2 ? 'border-yellow-500 bg-yellow-50' :
-      'border-gray-300 bg-gray-50'
-    }`}>
-      <div className="font-semibold text-sm text-gray-900 mb-1">
-        {data.label}
+    <div className={`
+      rounded-lg border-2 p-3 shadow-md transition-all duration-200
+      ${getNodeColor(level)}
+      ${selected ? 'ring-2 ring-blue-500 ring-offset-2' : ''}
+      ${getNodeSize(level)}
+      max-w-[250px]
+    `}>
+      <Handle type="target" position={Position.Top} className="opacity-0" />
+      
+      <div className="text-center">
+        <div className="font-medium mb-1 break-words">
+          {label}
+        </div>
+        {description && (
+          <div className="text-xs opacity-75 break-words">
+            {description.length > 60 ? `${description.substring(0, 60)}...` : description}
+          </div>
+        )}
       </div>
       
-      {data.level > 0 && (
-        <Badge variant="outline" className="text-xs mb-2">
-          Level {data.level}
-        </Badge>
-      )}
-      
-      <div className="text-xs text-gray-600 leading-relaxed">
-        {isExpanded ? data.description : `${data.description.substring(0, 60)}...`}
-      </div>
-      
-      {data.description.length > 60 && (
-        <button
-          onClick={() => setIsExpanded(!isExpanded)}
-          className="text-xs text-blue-600 hover:text-blue-800 mt-1"
-        >
-          {isExpanded ? 'Show less' : 'Show more'}
-        </button>
-      )}
+      <Handle type="source" position={Position.Bottom} className="opacity-0" />
     </div>
   );
 };
 
-const nodeTypes = {
-  mindMapNode: CustomMindMapNode,
+// Outline view component
+const OutlineView: React.FC<{ nodes: KnowledgeMapNode[]; onNodeSelect?: (nodeId: string) => void }> = ({ 
+  nodes, 
+  onNodeSelect 
+}) => {
+  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set(['root']));
+  
+  const toggleNode = (nodeId: string) => {
+    const newExpanded = new Set(expandedNodes);
+    if (newExpanded.has(nodeId)) {
+      newExpanded.delete(nodeId);
+    } else {
+      newExpanded.add(nodeId);
+    }
+    setExpandedNodes(newExpanded);
+  };
+  
+  const renderNode = (node: KnowledgeMapNode, depth: number = 0) => {
+    const hasChildren = node.children.length > 0;
+    const isExpanded = expandedNodes.has(node.id);
+    const childNodes = nodes.filter(n => node.children.includes(n.id));
+    
+    return (
+      <div key={node.id} className="mb-2">
+        <div 
+          className="flex items-start gap-2 p-2 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
+          style={{ marginLeft: `${depth * 20}px` }}
+          onClick={() => onNodeSelect?.(node.id)}
+        >
+          {hasChildren && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleNode(node.id);
+              }}
+              className="flex-shrink-0 mt-0.5"
+            >
+              {isExpanded ? (
+                <ChevronDown className="h-4 w-4 text-gray-500" />
+              ) : (
+                <ChevronRight className="h-4 w-4 text-gray-500" />
+              )}
+            </button>
+          )}
+          {!hasChildren && <div className="w-4" />}
+          
+          <div className="flex-1 min-w-0">
+            <div className="font-medium text-sm text-gray-900 break-words">
+              {node.label}
+            </div>
+            {node.description && (
+              <div className="text-xs text-gray-600 mt-1 break-words">
+                {node.description}
+              </div>
+            )}
+          </div>
+          
+          <Badge variant="secondary" className="text-xs flex-shrink-0">
+            L{node.level}
+          </Badge>
+        </div>
+        
+        {hasChildren && isExpanded && (
+          <div className="ml-4">
+            {childNodes.map(childNode => renderNode(childNode, depth + 1))}
+          </div>
+        )}
+      </div>
+    );
+  };
+  
+  const rootNodes = nodes.filter(node => node.level === 0);
+  
+  return (
+    <ScrollArea className="h-full">
+      <div className="p-4">
+        {rootNodes.map(node => renderNode(node))}
+      </div>
+    </ScrollArea>
+  );
 };
 
-export function KnowledgeMapViewer({ knowledgeMap, onNodeSelect, className }: KnowledgeMapViewerProps) {
-  const [activeView, setActiveView] = useState<'mindmap' | 'outline'>('mindmap');
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+export const KnowledgeMapViewer: React.FC<KnowledgeMapViewerProps> = ({ 
+  knowledgeMap, 
+  onNodeSelect,
+  className = ""
+}) => {
+  const [selectedNode, setSelectedNode] = useState<string | null>(null);
 
   // Convert knowledge map nodes to ReactFlow nodes
-  const reactFlowNodes: Node[] = useMemo(() => {
-    return knowledgeMap.nodes.map(node => ({
+  const flowNodes = useMemo(() => {
+    return knowledgeMap.nodes.map((node): Node => ({
       id: node.id,
-      type: 'mindMapNode',
+      type: 'custom',
       position: node.position || { x: 0, y: 0 },
       data: {
         label: node.label,
         description: node.description,
         level: node.level,
-        parentId: node.parentId,
-        children: node.children
       },
-      sourcePosition: Position.Bottom,
-      targetPosition: Position.Top,
     }));
   }, [knowledgeMap.nodes]);
 
   // Convert knowledge map edges to ReactFlow edges
-  const reactFlowEdges: Edge[] = useMemo(() => {
-    return knowledgeMap.edges.map(edge => ({
+  const flowEdges = useMemo(() => {
+    return knowledgeMap.edges.map((edge): Edge => ({
       id: edge.id,
       source: edge.source,
       target: edge.target,
       type: 'smoothstep',
-      animated: true,
-      style: { 
+      animated: edge.type === 'relation',
+      style: {
         stroke: edge.type === 'hierarchy' ? '#94a3b8' : '#3b82f6',
-        strokeWidth: 2
-      },
-      markerEnd: {
-        type: MarkerType.ArrowClosed,
-        color: edge.type === 'hierarchy' ? '#94a3b8' : '#3b82f6',
+        strokeWidth: edge.type === 'hierarchy' ? 2 : 1,
       },
     }));
   }, [knowledgeMap.edges]);
 
-  const [nodes, setNodes, onNodesChange] = useNodesState(reactFlowNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(reactFlowEdges);
+  const [nodes, setNodes, onNodesChange] = useNodesState(flowNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(flowEdges);
 
   const onConnect = useCallback(
     (params: Connection) => setEdges((eds) => addEdge(params, eds)),
@@ -165,191 +232,169 @@ export function KnowledgeMapViewer({ knowledgeMap, onNodeSelect, className }: Kn
   );
 
   const onNodeClick = useCallback((event: React.MouseEvent, node: Node) => {
-    setSelectedNodeId(node.id);
+    setSelectedNode(node.id);
     onNodeSelect?.(node.id);
   }, [onNodeSelect]);
 
-  // Convert knowledge map to outline structure
-  const convertToOutline = useCallback((): OutlineNode[] => {
-    const nodeMap = new Map(knowledgeMap.nodes.map(node => [node.id, node]));
-    const outline: OutlineNode[] = [];
+  const nodeTypes = useMemo(() => ({ custom: CustomNode }), []);
 
-    const buildOutlineNode = (nodeId: string): OutlineNode => {
-      const node = nodeMap.get(nodeId)!;
-      return {
-        id: node.id,
-        title: node.label,
-        description: node.description,
-        level: node.level,
-        children: node.children.map(childId => buildOutlineNode(childId))
-      };
-    };
-
-    // Find root nodes (level 0 or nodes without parents)
-    const rootNodes = knowledgeMap.nodes.filter(node => node.level === 0 || !node.parentId);
-    rootNodes.forEach(node => {
-      outline.push(buildOutlineNode(node.id));
-    });
-
-    return outline;
-  }, [knowledgeMap]);
-
-  const OutlineView = ({ nodes }: { nodes: OutlineNode[] }) => {
-    const renderOutlineNode = (node: OutlineNode, depth = 0) => (
-      <div key={node.id} className={`ml-${depth * 4} mb-2`}>
-        <div 
-          className={`p-3 rounded-lg border cursor-pointer transition-colors ${
-            selectedNodeId === node.id ? 'bg-blue-50 border-blue-300' : 'bg-white border-gray-200 hover:bg-gray-50'
-          }`}
-          onClick={() => setSelectedNodeId(node.id)}
-        >
-          <div className="font-semibold text-sm text-gray-900 mb-1">
-            {node.title}
-          </div>
-          <div className="text-xs text-gray-600">
-            {node.description}
-          </div>
-          <Badge variant="outline" className="text-xs mt-2">
-            Level {node.level}
-          </Badge>
-        </div>
-        {node.children.length > 0 && (
-          <div className="mt-2">
-            {node.children.map(child => renderOutlineNode(child, depth + 1))}
-          </div>
-        )}
-      </div>
-    );
-
-    return (
-      <ScrollArea className="h-full">
-        <div className="p-4">
-          {nodes.map(node => renderOutlineNode(node))}
-        </div>
-      </ScrollArea>
-    );
-  };
+  const selectedNodeData = knowledgeMap.nodes.find(n => n.id === selectedNode);
 
   return (
-    <div className={`h-full flex flex-col ${className}`}>
+    <div className={`flex flex-col h-full ${className}`}>
       {/* Header */}
-      <div className="p-4 border-b bg-white">
-        <div className="flex items-center justify-between mb-3">
+      <div className="flex-shrink-0 p-4 border-b bg-white">
+        <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h3 className="text-lg font-semibold flex items-center gap-2">
+              <Brain className="h-5 w-5 text-blue-600" />
               {knowledgeMap.metadata.title}
-            </h2>
-            <p className="text-sm text-gray-600">
+            </h3>
+            <p className="text-sm text-gray-600 mt-1">
               {knowledgeMap.metadata.summary}
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="text-xs">
-              {knowledgeMap.metadata.contentType.toUpperCase()}
-            </Badge>
-            <Badge variant="outline" className="text-xs">
+          <div className="flex items-center gap-4 text-sm text-gray-500">
+            <div className="flex items-center gap-1">
+              <Map className="h-4 w-4" />
               {knowledgeMap.metadata.totalNodes} nodes
-            </Badge>
+            </div>
+            <div className="flex items-center gap-1">
+              <Lightbulb className="h-4 w-4" />
+              {knowledgeMap.metadata.maxDepth} levels
+            </div>
           </div>
         </div>
+      </div>
 
-        {/* View Toggle */}
-        <Tabs value={activeView} onValueChange={(value) => setActiveView(value as 'mindmap' | 'outline')}>
-          <div className="flex items-center justify-between">
-            <TabsList className="grid w-[400px] grid-cols-2">
+      {/* Content */}
+      <div className="flex-1 flex">
+        {/* Main visualization area */}
+        <div className="flex-1">
+          <Tabs defaultValue="mindmap" className="h-full flex flex-col">
+            <TabsList className="flex-shrink-0 mx-4 mt-2">
               <TabsTrigger value="mindmap" className="flex items-center gap-2">
-                <Eye className="h-4 w-4" />
-                Mind Map View
+                <Map className="h-4 w-4" />
+                Mind Map
               </TabsTrigger>
               <TabsTrigger value="outline" className="flex items-center gap-2">
                 <List className="h-4 w-4" />
-                Outline View
+                Outline
               </TabsTrigger>
             </TabsList>
+            
+            <TabsContent value="mindmap" className="flex-1 mt-0">
+              <div className="h-full">
+                <ReactFlow
+                  nodes={nodes}
+                  edges={edges}
+                  onNodesChange={onNodesChange}
+                  onEdgesChange={onEdgesChange}
+                  onConnect={onConnect}
+                  onNodeClick={onNodeClick}
+                  nodeTypes={nodeTypes}
+                  fitView
+                  fitViewOptions={{ padding: 50 }}
+                >
+                  <Controls className="bg-white border border-gray-200" />
+                  <MiniMap 
+                    className="bg-white border border-gray-200" 
+                    nodeColor="#3b82f6"
+                  />
+                  <Background gap={12} size={1} color="#e5e7eb" />
+                </ReactFlow>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="outline" className="flex-1 mt-0">
+              <OutlineView 
+                nodes={knowledgeMap.nodes} 
+                onNodeSelect={(nodeId) => {
+                  setSelectedNode(nodeId);
+                  onNodeSelect?.(nodeId);
+                }}
+              />
+            </TabsContent>
+          </Tabs>
+        </div>
 
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm">
-                <Download className="h-4 w-4 mr-2" />
-                Export
-              </Button>
-              <Button variant="outline" size="sm">
-                <Share2 className="h-4 w-4 mr-2" />
-                Share
-              </Button>
-            </div>
-          </div>
-        </Tabs>
-      </div>
-
-      {/* Main Content */}
-      <div className="flex-1">
-        {activeView === 'mindmap' ? (
-          <ReactFlowProvider>
-            <div className="h-full w-full">
-              <ReactFlow
-                nodes={nodes}
-                edges={edges}
-                onNodesChange={onNodesChange}
-                onEdgesChange={onEdgesChange}
-                onConnect={onConnect}
-                onNodeClick={onNodeClick}
-                nodeTypes={nodeTypes}
-                fitView
-                attributionPosition="bottom-left"
-                className="bg-gray-50"
-              >
-                <Controls className="!bottom-4 !left-4" />
-                <MiniMap 
-                  className="!bottom-4 !right-4"
-                  nodeColor={(node) => {
-                    switch (node.data.level) {
-                      case 0: return '#3b82f6';
-                      case 1: return '#10b981';
-                      case 2: return '#f59e0b';
-                      default: return '#6b7280';
-                    }
-                  }}
-                />
-                <Background variant="dots" gap={12} size={1} />
-              </ReactFlow>
-            </div>
-          </ReactFlowProvider>
-        ) : (
-          <OutlineView nodes={convertToOutline()} />
-        )}
-      </div>
-
-      {/* Selected Node Details */}
-      {selectedNodeId && (
-        <div className="border-t bg-white p-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm">Node Details</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {(() => {
-                const selectedNode = knowledgeMap.nodes.find(n => n.id === selectedNodeId);
-                return selectedNode ? (
+        {/* Side panel for selected node details */}
+        {selectedNodeData && (
+          <div className="w-80 border-l bg-gray-50 flex-shrink-0">
+            <Card className="h-full rounded-none border-0">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Brain className="h-4 w-4 text-blue-600" />
+                  Node Details
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <div className="space-y-4">
                   <div>
-                    <div className="font-medium text-sm mb-2">{selectedNode.label}</div>
-                    <div className="text-xs text-gray-600 mb-2">{selectedNode.description}</div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="text-xs">
-                        Level {selectedNode.level}
-                      </Badge>
-                      {selectedNode.children.length > 0 && (
-                        <Badge variant="secondary" className="text-xs">
-                          {selectedNode.children.length} children
-                        </Badge>
-                      )}
+                    <div className="text-sm font-medium text-gray-700 mb-1">Title</div>
+                    <div className="text-sm text-gray-900 break-words">
+                      {selectedNodeData.label}
                     </div>
                   </div>
-                ) : null;
-              })()}
-            </CardContent>
-          </Card>
-        </div>
-      )}
+                  
+                  {selectedNodeData.description && (
+                    <div>
+                      <div className="text-sm font-medium text-gray-700 mb-1">Description</div>
+                      <div className="text-sm text-gray-600 break-words">
+                        {selectedNodeData.description}
+                      </div>
+                    </div>
+                  )}
+                  
+                  <Separator />
+                  
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <div className="font-medium text-gray-700">Level</div>
+                      <Badge variant="secondary" className="mt-1">
+                        {selectedNodeData.level}
+                      </Badge>
+                    </div>
+                    <div>
+                      <div className="font-medium text-gray-700">Children</div>
+                      <div className="text-gray-600 mt-1">
+                        {selectedNodeData.children.length}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {selectedNodeData.children.length > 0 && (
+                    <div>
+                      <div className="text-sm font-medium text-gray-700 mb-2">Child Nodes</div>
+                      <div className="space-y-1">
+                        {selectedNodeData.children.map(childId => {
+                          const childNode = knowledgeMap.nodes.find(n => n.id === childId);
+                          return childNode ? (
+                            <Button
+                              key={childId}
+                              variant="ghost"
+                              size="sm"
+                              className="w-full justify-start text-left h-auto p-2"
+                              onClick={() => {
+                                setSelectedNode(childId);
+                                onNodeSelect?.(childId);
+                              }}
+                            >
+                              <div className="text-xs break-words">
+                                {childNode.label}
+                              </div>
+                            </Button>
+                          ) : null;
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+      </div>
     </div>
   );
-}
+};

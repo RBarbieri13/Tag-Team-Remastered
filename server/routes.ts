@@ -212,6 +212,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate knowledge map for a specific item
+  app.post("/api/knowledge-items/:id/generate-map", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const item = await storage.getKnowledgeItem(id);
+      
+      if (!item) {
+        return res.status(404).json({ error: "Knowledge item not found" });
+      }
+
+      // Generate knowledge map using the mapping service
+      const knowledgeMap = await knowledgeMappingService.generateKnowledgeMap(item.url);
+      res.json(knowledgeMap);
+    } catch (error) {
+      console.error("Error generating knowledge map:", error);
+      res.status(500).json({ error: "Failed to generate knowledge map" });
+    }
+  });
+
   // Get knowledge base stats
   app.get("/api/knowledge-items/stats", async (req, res) => {
     try {

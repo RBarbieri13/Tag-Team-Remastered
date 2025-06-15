@@ -339,6 +339,12 @@ const ActionsCellRenderer = (params: ICellRendererParams) => {
             <ExternalLink className="mr-2 h-3 w-3" />
             Copy URL
           </DropdownMenuItem>
+          <KnowledgeMapModal item={data}>
+            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+              <Brain className="mr-2 h-3 w-3" />
+              Knowledge Map
+            </DropdownMenuItem>
+          </KnowledgeMapModal>
           <DropdownMenuItem onClick={() => context.onToggleFavorite(data.id, !data.favorite)}>
             {data.favorite ? (
               <>
