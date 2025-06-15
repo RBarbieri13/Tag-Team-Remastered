@@ -1,24 +1,18 @@
 import { useState, useCallback, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Search, Plus, Star } from "lucide-react";
-import { SparklesIcon, ChartBarIcon, BookOpenIcon, CubeIcon, BoltIcon, RocketLaunchIcon } from "@heroicons/react/24/outline";
-import { PlusIcon, MagnifyingGlassIcon } from "@heroicons/react/24/solid";
-import { DndContext, DragEndEvent, DragOverEvent } from '@dnd-kit/core';
+import { SparklesIcon } from "@heroicons/react/24/outline";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { DenseKnowledgeTable } from "@/components/dense-knowledge-table";
-import { AdvancedToolbar } from "@/components/advanced-toolbar";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { EnhancedAddItemModal } from "@/components/enhanced-add-item-modal";
 import { SimpleEnhancedSearch } from "@/components/simple-enhanced-search";
 import { SimpleBulkToolbar } from "@/components/simple-bulk-toolbar";
 import { useNotificationContext } from "@/components/notification-provider";
-import { KnowledgeMapViewer } from "@/components/knowledge-map-viewer";
-
-import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
 import type { KnowledgeItem } from "@shared/schema";
 
 interface Stats {
@@ -39,91 +33,44 @@ export default function KnowledgeBase() {
   const [selectedStatus, setSelectedStatus] = useState("");
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [selectedItems, setSelectedItems] = useState<number[]>([]);
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [visibleColumns, setVisibleColumns] = useState<string[]>([
-    'name', 'category', 'url', 'tags', 'rating', 'dateAdded', 'status'
-  ]);
-  const [activeFilters, setActiveFilters] = useState<any[]>([]);
-  const [currentView, setCurrentView] = useState<'grid' | 'tool-news' | 'ml-recommendations'>('grid');
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [semanticSearchMode, setSemanticSearchMode] = useState(false);
   const [isEnhancedModal, setIsEnhancedModal] = useState(true);
-  const [sidebarWidth, setSidebarWidth] = useState(320);
-  const [isMobile, setIsMobile] = useState(false);
-  const [selectedItemForRecommendations, setSelectedItemForRecommendations] = useState<number | null>(null);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { addNotification } = useNotificationContext();
 
   // Fetch knowledge items
-  const { data: knowledgeItems = [], isLoading: isLoadingItems } = useQuery<KnowledgeItem[]>({
+  const { data: knowledgeItems = [], isLoading: isLoadingItems } = useQuery({
     queryKey: ["/api/knowledge-items"],
+    queryFn: async () => {
+      const response = await apiRequest("GET", "/api/knowledge-items");
+      return response.json();
+    },
   });
 
-  // Detect mobile devices
-  useEffect(() => {
-    const checkMobile = () => {
-      const isMobileDevice = window.innerWidth <= 768 || /iPad|iPhone|iPod|Android/i.test(navigator.userAgent);
-      setIsMobile(isMobileDevice);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
   // Fetch stats
-  const { data: stats } = useQuery<Stats>({
+  const { data: stats } = useQuery({
     queryKey: ["/api/knowledge-items/stats"],
+    queryFn: async () => {
+      const response = await apiRequest("GET", "/api/knowledge-items/stats");
+      return response.json();
+    },
   });
 
   // Fetch categories
-  const { data: categories = [] } = useQuery<Category[]>({
+  const { data: categories = [] } = useQuery({
     queryKey: ["/api/categories"],
+    queryFn: async () => {
+      const response = await apiRequest("GET", "/api/categories");
+      return response.json();
+    },
   });
-
-  // WebSocket for real-time updates
-  const handleWebSocketMessage = useCallback((message: WebSocketMessage) => {
-    switch (message.type) {
-      case "knowledge-item-added":
-        queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items/stats"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
-        toast({
-          title: "Knowledge item added",
-          description: `"${message.data.name}" has been added to your knowledge base.`,
-        });
-        break;
-      case "knowledge-item-updated":
-        queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items/stats"] });
-        break;
-      case "knowledge-item-deleted":
-        queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items/stats"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
-        break;
-    }
-  }, [queryClient, toast]);
-
-  const { isConnected } = useWebSocket(handleWebSocketMessage);
 
   // Add knowledge item mutation
   const addKnowledgeItemMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await apiRequest("POST", "/api/knowledge-items", {
-        url: data.url,
-        name: data.name || undefined,
-        category: data.category || undefined,
-        subCategory: data.subCategory || undefined,
-        description: data.description || undefined,
-        company: data.company || undefined,
-        tags: Array.isArray(data.tags) ? data.tags : (data.tags ? data.tags.split(",").map((tag: string) => tag.trim()).filter(Boolean) : undefined),
-      });
+      const response = await apiRequest("POST", "/api/knowledge-items", data);
       return response.json();
     },
     onSuccess: () => {
@@ -133,46 +80,18 @@ export default function KnowledgeBase() {
       setIsAddModalOpen(false);
       addNotification({
         type: 'success',
-        title: 'Item Added Successfully',
-        description: 'Knowledge item is being processed and will appear shortly.'
+        title: 'Knowledge Item Added',
+        description: 'The knowledge item has been successfully added to your collection.'
       });
     },
     onError: (error: any) => {
       addNotification({
         type: 'error',
         title: 'Failed to Add Item',
-        description: error.message || "Failed to add knowledge item"
+        description: error.message || "An error occurred while adding the knowledge item"
       });
     },
   });
-
-  // Update knowledge item mutation
-  const updateKnowledgeItemMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: number; updates: any }) => {
-      const response = await apiRequest("PATCH", `/api/knowledge-items/${id}`, updates);
-      return response.json();
-    },
-    onSuccess: (data, { updates }) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items"] });
-      if (updates.category) {
-        queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
-      }
-      addNotification({
-        type: 'success',
-        title: 'Item Updated',
-        description: 'Knowledge item has been updated successfully.'
-      });
-    },
-    onError: (error: any) => {
-      addNotification({
-        type: 'error',
-        title: 'Update Failed',
-        description: error.message || "Failed to update knowledge item"
-      });
-    },
-  });
-
-
 
   // Toggle favorite mutation
   const toggleFavoriteMutation = useMutation({
@@ -182,13 +101,52 @@ export default function KnowledgeBase() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items"] });
+    },
+  });
+
+  // Delete knowledge item mutation
+  const deleteKnowledgeItemMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/knowledge-items/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items"] });
       queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      addNotification({
+        type: 'success',
+        title: 'Item Deleted',
+        description: 'Knowledge item has been deleted successfully.'
+      });
     },
     onError: (error: any) => {
       addNotification({
         type: 'error',
-        title: 'Favorite Update Failed',
-        description: error.message || "Failed to update favorite status"
+        title: 'Delete Failed',
+        description: error.message || "Failed to delete knowledge item"
+      });
+    },
+  });
+
+  // Update field mutation
+  const updateFieldMutation = useMutation({
+    mutationFn: async ({ id, field, value }: { id: number; field: string; value: any }) => {
+      const response = await apiRequest('PATCH', `/api/knowledge-items/${id}`, { [field]: value });
+      return response.json();
+    },
+    onSuccess: (_, { field }) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items'] });
+      addNotification({
+        type: 'success',
+        title: 'Field Updated',
+        description: `${field} updated successfully`
+      });
+    },
+    onError: (error: any, { field }) => {
+      addNotification({
+        type: 'error',
+        title: 'Update Failed',
+        description: error.message || `Failed to update ${field}`
       });
     },
   });
@@ -196,7 +154,7 @@ export default function KnowledgeBase() {
   // Fix categories mutation
   const fixCategoriesMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", "/api/knowledge-items/categorize-unsorted");
+      const response = await apiRequest("POST", "/api/knowledge-items/fix-categories");
       return response.json();
     },
     onSuccess: (data) => {
@@ -233,23 +191,13 @@ export default function KnowledgeBase() {
       if (!matchesSearch) return false;
     }
 
-    // Category filter - handle nested categories and special filters
-    if (selectedCategory) {
-      if (selectedCategory === "favorites") {
-        if (!item.favorite) return false;
-      } else if (selectedCategory.includes("/")) {
-        // Handle subcategory filtering (e.g., "Programming/Frontend")
-        const [mainCategory, subCategory] = selectedCategory.split("/");
-        if (item.category !== mainCategory || item.subCategory !== subCategory) {
-          return false;
-        }
-      } else if (selectedCategory !== "" && item.category !== selectedCategory) {
-        return false;
-      }
+    // Category filter
+    if (selectedCategory && selectedCategory !== "" && item.category !== selectedCategory) {
+      return false;
     }
 
     // Status filter
-    if (selectedStatus && item.status !== selectedStatus) {
+    if (selectedStatus && selectedStatus !== "" && item.status !== selectedStatus) {
       return false;
     }
 
@@ -261,28 +209,6 @@ export default function KnowledgeBase() {
     return true;
   });
 
-  // Handle search with debouncing
-  const handleSearch = (value: string) => {
-    if (searchTimeout) {
-      clearTimeout(searchTimeout);
-    }
-    
-    const timeout = setTimeout(() => {
-      setSearchQuery(value);
-    }, 300);
-    
-    setSearchTimeout(timeout);
-  };
-
-  // Cleanup timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (searchTimeout) {
-        clearTimeout(searchTimeout);
-      }
-    };
-  }, [searchTimeout]);
-
   const handleAddKnowledgeItem = async (data: any) => {
     await addKnowledgeItemMutation.mutateAsync(data);
   };
@@ -292,7 +218,6 @@ export default function KnowledgeBase() {
   };
 
   const handleEditItem = (item: KnowledgeItem) => {
-    // TODO: Implement edit functionality
     console.log("Edit item:", item);
   };
 
@@ -301,52 +226,6 @@ export default function KnowledgeBase() {
       deleteKnowledgeItemMutation.mutate(id);
     }
   };
-
-  const updateFieldMutation = useMutation({
-    mutationFn: async ({ id, field, value }: { id: number; field: string; value: any }) => {
-      const response = await apiRequest('PATCH', `/api/knowledge-items/${id}`, { [field]: value });
-      return response.json();
-    },
-    onSuccess: (_, { field }) => {
-      queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items'] });
-      addNotification({
-        type: 'success',
-        title: 'Field Updated',
-        description: `${field} updated successfully`
-      });
-    },
-    onError: (error: any, { field }) => {
-      addNotification({
-        type: 'error',
-        title: 'Update Failed',
-        description: error.message || `Failed to update ${field}`
-      });
-    }
-  });
-
-  // Delete knowledge item mutation (recreated)
-  const deleteKnowledgeItemMutation = useMutation({
-    mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/knowledge-items/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items/stats"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
-      addNotification({
-        type: 'success',
-        title: 'Item Deleted',
-        description: 'Knowledge item has been deleted successfully.'
-      });
-    },
-    onError: (error: any) => {
-      addNotification({
-        type: 'error',
-        title: 'Delete Failed',
-        description: error.message || "Failed to delete knowledge item"
-      });
-    },
-  });
 
   const handleUpdateField = (id: number, field: string, value: any) => {
     updateFieldMutation.mutate({ id, field, value });
@@ -368,53 +247,6 @@ export default function KnowledgeBase() {
         description: error.message || 'Failed to perform semantic search'
       });
     }
-  };
-
-
-
-  // Enhanced handlers for new functionality
-  const handleBulkAction = async (action: string, items: number[]) => {
-    try {
-      switch (action) {
-        case 'favorite':
-          // Bulk favorite logic
-          for (const id of items) {
-            await toggleFavoriteMutation.mutateAsync({ id, favorite: true });
-          }
-          toast({ title: "Success", description: `${items.length} items added to favorites` });
-          break;
-        case 'delete':
-          if (confirm(`Delete ${items.length} selected items?`)) {
-            for (const id of items) {
-              await deleteKnowledgeItemMutation.mutateAsync(id);
-            }
-            toast({ title: "Success", description: `${items.length} items deleted` });
-          }
-          break;
-        case 'clear':
-          setSelectedItems([]);
-          break;
-      }
-    } catch (error) {
-      toast({ title: "Error", description: "Failed to perform bulk action", variant: "destructive" });
-    }
-  };
-
-  const handleExport = (format: string) => {
-    toast({ title: "Export Started", description: `Exporting data as ${format.toUpperCase()}...` });
-    // Export logic will be handled by the grid component
-  };
-
-  const handleColumnToggle = (column: string) => {
-    setVisibleColumns(prev => 
-      prev.includes(column) 
-        ? prev.filter(c => c !== column)
-        : [...prev, column]
-    );
-  };
-
-  const handleQuickSearch = (query: string) => {
-    setSearchQuery(query);
   };
 
   return (
@@ -439,84 +271,74 @@ export default function KnowledgeBase() {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 overflow-hidden">{/* Content without sidebar */}
-
-        <main className="flex-1 flex flex-col overflow-hidden bg-white rounded-xl shadow-lg m-4 border border-gray-200">
+      <div className="px-6 py-4">
+        {/* Search and Filters */}
+        <div className="mb-6 space-y-4">
+          <SimpleEnhancedSearch
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onSemanticSearch={handleSemanticSearch}
+          />
           
-          {/* Enhanced Search and Filters */}
-          <div className="p-4 border-b border-gray-200 space-y-4">
-            <SimpleEnhancedSearch
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              onSemanticSearch={handleSemanticSearch}
-            />
-            
-            {/* Bulk Operations Toolbar */}
-            <SimpleBulkToolbar
-              selectedItems={selectedItems}
-              totalItems={filteredItems.length}
-              onClearSelection={() => setSelectedItems([])}
-            />
+          {/* Filter Controls */}
+          <div className="flex flex-wrap gap-4">
+            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="Filter by category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Categories</SelectItem>
+                {categories.map((category) => (
+                  <SelectItem key={category.name} value={category.name}>
+                    {category.name} ({category.count})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+              <SelectTrigger className="w-32">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Status</SelectItem>
+                <SelectItem value="Active">Active</SelectItem>
+                <SelectItem value="Pending">Pending</SelectItem>
+                <SelectItem value="Archived">Archived</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Button
+              variant={showFavoritesOnly ? "default" : "outline"}
+              onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+              className="flex items-center gap-2"
+            >
+              <Star className={`h-4 w-4 ${showFavoritesOnly ? 'fill-current' : ''}`} />
+              Favorites Only
+            </Button>
           </div>
 
-          {/* Knowledge Display */}
-          <div className="flex-1 overflow-hidden p-4">
-          {currentView === 'tool-news' ? (
-            <div className="h-full">
-              <ToolNews />
-            </div>
+          {/* Bulk Operations Toolbar */}
+          <SimpleBulkToolbar
+            selectedItems={selectedItems}
+            totalItems={filteredItems.length}
+            onClearSelection={() => setSelectedItems([])}
+          />
+        </div>
 
-          ) : currentView === 'ml-recommendations' ? (
-            <div className="h-full flex gap-4">
-              <div className="flex-1">
-                <h2 className="text-lg font-semibold mb-4">AI-Powered Content Recommendations</h2>
-                <MLRecommendations 
-                  selectedItemId={selectedItemForRecommendations || undefined} 
-                  showPersonalized={!selectedItemForRecommendations}
-                />
-              </div>
-              <div className="w-80">
-                <h3 className="text-md font-medium mb-3">Select Item for Analysis</h3>
-                <div className="space-y-2 max-h-96 overflow-y-auto">
-                  {filteredItems.slice(0, 20).map((item) => (
-                    <div
-                      key={item.id}
-                      className={`p-2 border rounded cursor-pointer transition-colors ${
-                        selectedItemForRecommendations === item.id
-                          ? 'bg-blue-50 border-blue-300 dark:bg-blue-900 dark:border-blue-600'
-                          : 'hover:bg-gray-50 dark:hover:bg-gray-800 border-gray-200 dark:border-gray-700'
-                      }`}
-                      onClick={() => setSelectedItemForRecommendations(item.id)}
-                    >
-                      <div className="text-sm font-medium truncate">{item.name}</div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400">{item.category}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ) : isMobile ? (
-            <MobileKnowledgeTable
-              items={filteredItems}
-              onToggleFavorite={handleToggleFavorite}
-              onEdit={handleEditItem}
-              onDelete={handleDeleteItem}
-              isLoading={isLoadingItems}
-            />
-          ) : (
-            <DenseKnowledgeTable
-              items={filteredItems}
-              onToggleFavorite={handleToggleFavorite}
-              onEdit={handleEditItem}
-              onDelete={handleDeleteItem}
-              onUpdateField={handleUpdateField}
-              isLoading={isLoadingItems}
-              selectedItems={selectedItems}
-              onSelectionChange={setSelectedItems}
-            />
-          )}
-          </div>
-        </main>
+        {/* Knowledge Table */}
+        <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+          <DenseKnowledgeTable
+            items={filteredItems}
+            onToggleFavorite={handleToggleFavorite}
+            onEdit={handleEditItem}
+            onDelete={handleDeleteItem}
+            onUpdateField={handleUpdateField}
+            isLoading={isLoadingItems}
+            selectedItems={selectedItems}
+            onSelectionChange={setSelectedItems}
+          />
+        </div>
       </div>
 
       {/* Floating Action Button for AI Categorization */}
