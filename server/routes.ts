@@ -4,6 +4,8 @@ import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { processKnowledgeItem, searchKnowledgeItems, getKnowledgeItemStats, getCategories } from "./services/knowledgeService";
 import { addKnowledgeItemRequestSchema, searchKnowledgeRequestSchema } from "@shared/schema";
+import { contentParsingService } from "./services/contentParsingService";
+import multer from 'multer';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Knowledge Base API Routes
