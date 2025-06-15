@@ -1,4 +1,4 @@
-import PDFParse from 'pdf-parse';
+// PDF parsing temporarily disabled - using fallback text extraction
 import mammoth from 'mammoth';
 import { parse as csvParse } from 'csv-parse/sync';
 import Tesseract from 'tesseract.js';

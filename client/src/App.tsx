@@ -9,6 +9,7 @@ import KnowledgeBase from "@/pages/knowledge-base";
 import SemanticSearch from "@/pages/semantic-search";
 import YouTubeSummarizer from "@/pages/youtube-summarizer";
 import KnowledgeWeb from "@/pages/knowledge-web";
+import ContentAnalyzer from "@/pages/content-analyzer";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/youtube" component={YouTubeSummarizer} />
       <Route path="/search" component={SemanticSearch} />
       <Route path="/knowledge-web" component={KnowledgeWeb} />
+      <Route path="/content-analyzer" component={ContentAnalyzer} />
       <Route component={NotFound} />
     </Switch>
   );

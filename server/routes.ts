@@ -8,6 +8,12 @@ import { contentParsingService } from "./services/contentParsingService";
 import multer from 'multer';
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Configure multer for file uploads
+  const upload = multer({ 
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
+  });
+
   // Knowledge Base API Routes
   
   // Get all knowledge items
@@ -192,6 +198,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching categories:", error);
       res.status(500).json({ error: "Failed to fetch categories" });
+    }
+  });
+
+  // Enhanced content processing endpoints
+  app.post('/api/content/analyze', async (req, res) => {
+    try {
+      const { source, contentType } = req.body;
+      
+      if (!source) {
+        return res.status(400).json({ error: 'Source is required' });
+      }
+
+      // Parse content using enhanced pipeline
+      const parsedContent = await contentParsingService.parseContent(source, contentType);
+      
+      res.json({
+        success: true,
+        content: parsedContent
+      });
+    } catch (error) {
+      console.error('Error analyzing content:', error);
+      res.status(500).json({ 
+        error: 'Failed to analyze content',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.post('/api/content/outline', async (req, res) => {
+    try {
+      const { source, contentType } = req.body;
+      
+      if (!source) {
+        return res.status(400).json({ error: 'Source is required' });
+      }
+
+      // Parse content and generate outline using GPT-4o
+      const parsedContent = await contentParsingService.parseContent(source, contentType);
+      const outlineTree = await contentParsingService.generateOutline(parsedContent);
+      
+      res.json({
+        success: true,
+        outline: outlineTree,
+        metadata: {
+          source,
+          contentType: parsedContent.metadata.contentType,
+          wordCount: parsedContent.metadata.wordCount,
+          generatedAt: new Date()
+        }
+      });
+    } catch (error) {
+      console.error('Error generating outline:', error);
+      res.status(500).json({ 
+        error: 'Failed to generate outline',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.post('/api/content/upload', upload.single('file'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded' });
+      }
+
+      const { buffer, originalname, mimetype } = req.file;
+      
+      // Parse uploaded file content using enhanced pipeline
+      const parsedContent = await contentParsingService.parseFromBuffer(
+        buffer, 
+        originalname, 
+        mimetype
+      );
+      
+      res.json({
+        success: true,
+        content: parsedContent,
+        filename: originalname
+      });
+    } catch (error) {
+      console.error('Error processing uploaded file:', error);
+      res.status(500).json({ 
+        error: 'Failed to process uploaded file',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 
