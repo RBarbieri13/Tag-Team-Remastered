@@ -427,9 +427,6 @@ export function TrendingDashboard() {
   };
 
   const handleQuickFilter = (value: string) => {
-    if (gridApi) {
-      gridApi.setGridOption('quickFilterText', value);
-    }
     setSearchQuery(value);
   };
 

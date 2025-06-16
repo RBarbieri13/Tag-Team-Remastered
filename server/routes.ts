@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { processKnowledgeItem, searchKnowledgeItems, getKnowledgeItemStats, getCategories } from "./services/knowledgeService";
 import { addKnowledgeItemRequestSchema, searchKnowledgeRequestSchema } from "@shared/schema";
 import { contentParsingService } from "./services/contentParsingService";
+import { generateSmartTags } from "./services/aiTagGenerationService";
 import multer from 'multer';
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -281,6 +282,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Error processing uploaded file:', error);
       res.status(500).json({ 
         error: 'Failed to process uploaded file',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // AI Tag Generation endpoint
+  app.post('/api/ai/generate-tags', async (req, res) => {
+    try {
+      const { content, existingTags = [], maxSuggestions = 15 } = req.body;
+      
+      if (!content) {
+        return res.status(400).json({ error: 'Content is required for tag generation' });
+      }
+
+      const suggestions = await generateSmartTags(content, existingTags, maxSuggestions);
+      
+      res.json({
+        success: true,
+        suggestions
+      });
+    } catch (error) {
+      console.error('Error generating AI tags:', error);
+      res.status(500).json({ 
+        error: 'Failed to generate AI tags',
         details: error instanceof Error ? error.message : 'Unknown error'
       });
     }
