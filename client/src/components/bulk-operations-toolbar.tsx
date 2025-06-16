@@ -215,7 +215,7 @@ export function BulkOperationsToolbar({
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">No change</SelectItem>
+                      <SelectItem value="no-change">No change</SelectItem>
                       {categories.map(category => (
                         <SelectItem key={category} value={category}>{category}</SelectItem>
                       ))}
