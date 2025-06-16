@@ -12,6 +12,7 @@ import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { EnhancedAddItemModal } from "@/components/enhanced-add-item-modal";
 import { SimpleEnhancedSearch } from "@/components/simple-enhanced-search";
 import { SimpleBulkToolbar } from "@/components/simple-bulk-toolbar";
+import { TopNavBar } from "@/components/top-nav-bar";
 import { useNotificationContext } from "@/components/notification-provider";
 import type { KnowledgeItem } from "@shared/schema";
 
@@ -250,9 +251,23 @@ export default function KnowledgeBase() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Page Header */}
-      <div className="border-b border-gray-200 bg-white px-6 py-4">
+    <div className="min-h-screen bg-gray-50">
+      {/* Top Navigation */}
+      <TopNavBar 
+        onAddItem={() => setIsAddModalOpen(true)}
+        onResetFilters={() => {
+          setSearchQuery("");
+          setSelectedCategory("all");
+          setSelectedStatus("all");
+          setShowFavoritesOnly(false);
+        }}
+        itemCount={stats?.total || 0}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+      />
+
+      {/* Knowledge Base Header */}
+      <div className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-semibold text-gray-900">Knowledge Base</h1>
@@ -260,13 +275,6 @@ export default function KnowledgeBase() {
               {stats?.total || 0} items • {filteredItems.length} filtered
             </p>
           </div>
-          <Button
-            onClick={() => setIsAddModalOpen(true)}
-            className="bg-purple-600 hover:bg-purple-700"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Add Knowledge Item
-          </Button>
         </div>
       </div>
 
