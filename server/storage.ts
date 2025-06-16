@@ -13,6 +13,8 @@ export interface IStorage {
   getKnowledgeItemByUrl(url: string): Promise<KnowledgeItem | undefined>;
   getAllKnowledgeItems(): Promise<KnowledgeItem[]>;
   updateKnowledgeItem(id: number, updates: Partial<InsertKnowledgeItem>): Promise<KnowledgeItem | undefined>;
+  getUnprocessedItems(): Promise<KnowledgeItem[]>;
+  markItemAsProcessed(id: number, outline: any, summary: string, extractedText: string): Promise<boolean>;
   deleteKnowledgeItem(id: number): Promise<boolean>;
   searchKnowledgeItems(query: string): Promise<KnowledgeItem[]>;
   getKnowledgeItemsByCategory(category: string): Promise<KnowledgeItem[]>;
