@@ -192,12 +192,12 @@ export default function KnowledgeBase() {
     }
 
     // Category filter
-    if (selectedCategory && selectedCategory !== "" && selectedCategory !== "all" && item.category !== selectedCategory) {
+    if (selectedCategory && selectedCategory !== "" && item.category !== selectedCategory) {
       return false;
     }
 
     // Status filter
-    if (selectedStatus && selectedStatus !== "" && selectedStatus !== "all" && item.status !== selectedStatus) {
+    if (selectedStatus && selectedStatus !== "" && item.status !== selectedStatus) {
       return false;
     }
 
@@ -287,7 +287,7 @@ export default function KnowledgeBase() {
                 <SelectValue placeholder="Filter by category" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
+                <SelectItem value="">All Categories</SelectItem>
                 {categories.map((category) => (
                   <SelectItem key={category.name} value={category.name}>
                     {category.name} ({category.count})
@@ -301,7 +301,7 @@ export default function KnowledgeBase() {
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="">All Status</SelectItem>
                 <SelectItem value="Active">Active</SelectItem>
                 <SelectItem value="Pending">Pending</SelectItem>
                 <SelectItem value="Archived">Archived</SelectItem>

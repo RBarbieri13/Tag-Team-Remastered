@@ -9,8 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { FileText, Upload, Link, Brain, TreePine, Zap, Clock, Target, Map } from 'lucide-react';
-import { InteractiveMindMapWrapper } from '@/components/interactive-mind-map';
+import { FileText, Upload, Link, Brain, TreePine, Zap, Clock, Target } from 'lucide-react';
 
 interface ParsedContent {
   text: string;
@@ -333,71 +332,50 @@ export default function ContentAnalyzer() {
         {/* Outline Results */}
         <div className="space-y-6">
           {outlineTree && (
-            <>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <TreePine className="h-5 w-5 text-purple-500" />
-                    GPT-Generated Outline
-                  </CardTitle>
-                  <CardDescription>
-                    Hierarchical structure analysis powered by GPT-4o
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-3 gap-4 mb-4">
-                    <div className="text-center">
-                      <p className="text-2xl font-bold text-purple-600">
-                        {outlineTree.metadata.totalNodes}
-                      </p>
-                      <p className="text-sm text-muted-foreground">Total Nodes</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-2xl font-bold text-purple-600">
-                        {outlineTree.metadata.maxDepth}
-                      </p>
-                      <p className="text-sm text-muted-foreground">Max Depth</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-2xl font-bold text-purple-600">
-                        {outlineTree.metadata.processingTime || 0}ms
-                      </p>
-                      <p className="text-sm text-muted-foreground flex items-center justify-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        Processing
-                      </p>
-                    </div>
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <TreePine className="h-5 w-5 text-purple-500" />
+                  GPT-Generated Outline
+                </CardTitle>
+                <CardDescription>
+                  Hierarchical structure analysis powered by GPT-4o
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-3 gap-4 mb-4">
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-purple-600">
+                      {outlineTree.metadata.totalNodes}
+                    </p>
+                    <p className="text-sm text-muted-foreground">Total Nodes</p>
                   </div>
-                  
-                  <Separator className="my-4" />
-                  
-                  <ScrollArea className="h-64">
-                    <div className="space-y-2">
-                      {renderOutlineNode(outlineTree.root)}
-                    </div>
-                  </ScrollArea>
-                </CardContent>
-              </Card>
-
-              {/* Interactive Mind Map */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Map className="h-5 w-5 text-blue-500" />
-                    Interactive Knowledge Map
-                  </CardTitle>
-                  <CardDescription>
-                    Visual mind map representation with interactive navigation
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <InteractiveMindMapWrapper 
-                    outlineTree={outlineTree}
-                    className="h-[500px]"
-                  />
-                </CardContent>
-              </Card>
-            </>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-purple-600">
+                      {outlineTree.metadata.maxDepth}
+                    </p>
+                    <p className="text-sm text-muted-foreground">Max Depth</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-purple-600">
+                      {outlineTree.metadata.processingTime || 0}ms
+                    </p>
+                    <p className="text-sm text-muted-foreground flex items-center justify-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      Processing
+                    </p>
+                  </div>
+                </div>
+                
+                <Separator className="my-4" />
+                
+                <ScrollArea className="h-96">
+                  <div className="space-y-2">
+                    {renderOutlineNode(outlineTree.root)}
+                  </div>
+                </ScrollArea>
+              </CardContent>
+            </Card>
           )}
 
           {error && (

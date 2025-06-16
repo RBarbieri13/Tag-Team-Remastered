@@ -58,11 +58,6 @@ export class ContentParsingService {
    * Main entry point for content parsing
    */
   async parseContent(source: string, contentType?: string): Promise<ParsedContent> {
-    // Handle direct text input when explicitly specified as text and not a file path or URL
-    if (contentType === 'text' && !source.startsWith('http') && !source.startsWith('/') && !source.includes('.txt') && !source.includes('.md')) {
-      return this.parseDirectText(source);
-    }
-    
     const detectedType = contentType || this.detectContentType(source);
     
     switch (detectedType) {
@@ -73,12 +68,7 @@ export class ContentParsingService {
       case 'csv':
         return this.parseCSV(source);
       case 'text':
-        // For file paths, use parseText; for direct content, use parseDirectText
-        if (source.includes('/') || source.includes('\\') || source.includes('.')) {
-          return this.parseText(source);
-        } else {
-          return this.parseDirectText(source);
-        }
+        return this.parseText(source);
       case 'url':
         return this.parseWebContent(source);
       case 'image':
@@ -241,26 +231,6 @@ export class ContentParsingService {
   }
 
   /**
-   * Parse direct text input (not from file)
-   */
-  async parseDirectText(textContent: string): Promise<ParsedContent> {
-    const cleanText = textContent.trim();
-    const wordCount = cleanText.split(/\s+/).filter(word => word.length > 0).length;
-    
-    return {
-      text: cleanText,
-      metadata: {
-        title: 'Text Input',
-        wordCount,
-        contentType: 'text',
-        source: 'direct-input',
-        extractionMethod: 'direct',
-        confidence: 1.0
-      }
-    };
-  }
-
-  /**
    * Parse plain text files
    */
   async parseText(filePath: string): Promise<ParsedContent> {
@@ -273,9 +243,7 @@ export class ContentParsingService {
           title: path.basename(filePath),
           wordCount: text.split(/\s+/).length,
           contentType: 'text',
-          source: filePath,
-          extractionMethod: 'file-read',
-          confidence: 1.0
+          source: filePath
         }
       };
     } catch (error) {

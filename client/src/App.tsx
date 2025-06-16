@@ -10,7 +10,6 @@ import SemanticSearch from "@/pages/semantic-search";
 import YouTubeSummarizer from "@/pages/youtube-summarizer";
 import KnowledgeWeb from "@/pages/knowledge-web";
 import ContentAnalyzer from "@/pages/content-analyzer";
-import TagCreator from "@/pages/tag-creator";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -22,7 +21,6 @@ function Router() {
       <Route path="/search" component={SemanticSearch} />
       <Route path="/knowledge-web" component={KnowledgeWeb} />
       <Route path="/content-analyzer" component={ContentAnalyzer} />
-      <Route path="/tag-creator" component={TagCreator} />
       <Route component={NotFound} />
     </Switch>
   );
