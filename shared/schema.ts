@@ -280,6 +280,23 @@ export const searchNewsRequestSchema = z.object({
 export type AddNewsSourceRequest = z.infer<typeof addNewsSourceRequestSchema>;
 export type SearchNewsRequest = z.infer<typeof searchNewsRequestSchema>;
 
+// AI Tools Collection Table
+export const aiToolsCollection = pgTable("ai_tools_collection", {
+  id: serial("id").primaryKey(),
+  originalId: text("original_id").notNull(),
+  title: text("title").notNull(),
+  note: text("note"),
+  excerpt: text("excerpt"),
+  url: text("url").notNull(),
+  folder: text("folder"),
+  tags: text("tags").array(),
+  created: timestamp("created"),
+  cover: text("cover"),
+  highlights: text("highlights"),
+  favorite: boolean("favorite").default(false),
+  dateImported: timestamp("date_imported").defaultNow(),
+});
+
 // Trending Dashboard Tables
 export const trendingTools = pgTable("trending_tools", {
   id: serial("id").primaryKey(),
@@ -319,6 +336,21 @@ export const trendingCategories = pgTable("trending_categories", {
   createdAt: timestamp("created_at").defaultNow()
 });
 
+// AI Tools Collection Schema Types
+export const insertAiToolSchema = createInsertSchema(aiToolsCollection).pick({
+  originalId: true,
+  title: true,
+  note: true,
+  excerpt: true,
+  url: true,
+  folder: true,
+  tags: true,
+  created: true,
+  cover: true,
+  highlights: true,
+  favorite: true,
+});
+
 // Trending Dashboard Schema Types
 export const insertTrendingToolSchema = createInsertSchema(trendingTools).pick({
   name: true,
@@ -337,6 +369,8 @@ export const insertTrendingToolSchema = createInsertSchema(trendingTools).pick({
   metrics: true
 });
 
+export type InsertAiTool = z.infer<typeof insertAiToolSchema>;
+export type AiTool = typeof aiToolsCollection.$inferSelect;
 export type InsertTrendingTool = z.infer<typeof insertTrendingToolSchema>;
 export type TrendingTool = typeof trendingTools.$inferSelect;
 export type TrendingMetric = typeof trendingMetrics.$inferSelect;
