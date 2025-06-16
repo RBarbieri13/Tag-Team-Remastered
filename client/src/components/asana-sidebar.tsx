@@ -24,7 +24,8 @@ import {
   MessageSquare,
   ChevronLeft,
   ChevronRight,
-  GripVertical
+  GripVertical,
+  Hash
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -433,6 +434,13 @@ export function AsanaSidebar() {
             label="Content Analyzer"
             path="/content-analyzer"
             color="text-purple-600"
+            isCollapsed={isCollapsed}
+          />
+          <SidebarItem
+            icon={<Hash className="h-4 w-4" />}
+            label="Tag Creator"
+            path="/tag-creator"
+            color="text-pink-600"
             isCollapsed={isCollapsed}
           />
         </SidebarSection>
