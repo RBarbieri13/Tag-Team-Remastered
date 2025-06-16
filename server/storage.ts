@@ -123,6 +123,33 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(knowledgeItems.dateAdded));
   }
 
+  async getUnprocessedItems(): Promise<KnowledgeItem[]> {
+    return await db
+      .select()
+      .from(knowledgeItems)
+      .where(eq(knowledgeItems.processed, false))
+      .orderBy(desc(knowledgeItems.dateAdded));
+  }
+
+  async markItemAsProcessed(id: number, outline: any, summary: string, extractedText: string): Promise<boolean> {
+    try {
+      await db.update(knowledgeItems)
+        .set({
+          processed: true,
+          outline: outline,
+          summary: summary,
+          extractedText: extractedText,
+          processingStatus: 'completed'
+        })
+        .where(eq(knowledgeItems.id, id));
+      
+      return true;
+    } catch (error) {
+      console.error('Error marking item as processed:', error);
+      return false;
+    }
+  }
+
   async createYoutubeVideo(video: InsertYoutubeVideo): Promise<YoutubeVideo> {
     const [youtubeVideo] = await db
       .insert(youtubeVideos)
