@@ -502,7 +502,11 @@ export function EnhancedKnowledgeGrid({
   const gridOptions = useMemo<GridOptions>(() => ({
     columnDefs,
     rowData: enableGrouping ? hierarchicalData : items,
-    context: gridContext,
+    context: {
+      ...gridContext,
+      'data-replit-metadata': null,
+      'data-component-name': null
+    },
     animateRows: true,
     enableCellTextSelection: true,
     rowSelection: 'multiple',

@@ -428,7 +428,7 @@ export function TrendingDashboard() {
 
   const handleQuickFilter = (value: string) => {
     if (gridApi) {
-      gridApi.setQuickFilter(value);
+      gridApi.setGridOption('quickFilterText', value);
     }
     setSearchQuery(value);
   };
@@ -578,6 +578,10 @@ export function TrendingDashboard() {
             rowData={tools}
             columnDefs={columnDefs}
             defaultColDef={defaultColDef}
+            context={{ 
+              'data-replit-metadata': null,
+              'data-component-name': null 
+            }}
             onGridReady={onGridReady}
             onSelectionChanged={onSelectionChanged}
             rowSelection="multiple"
@@ -594,6 +598,7 @@ export function TrendingDashboard() {
             getRowId={(params) => params.data.id.toString()}
             loading={toolsLoading}
             suppressLoadingOverlay={!toolsLoading}
+            quickFilterText={searchQuery}
             overlayNoRowsTemplate={
               '<div class="text-center py-8"><div class="text-gray-500">No trending AI tools found</div><div class="text-sm text-gray-400 mt-1">Try adjusting your search or filters</div></div>'
             }
