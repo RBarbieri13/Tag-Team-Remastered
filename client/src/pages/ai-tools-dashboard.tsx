@@ -1,13 +1,14 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AgGridReact } from "ag-grid-react";
+import "ag-grid-community/styles/ag-grid.css";
+import "ag-grid-community/styles/ag-theme-alpine.css";
+import { ColDef, GridApi } from "ag-grid-community";
 import { 
   Search, 
   ExternalLink, 
@@ -16,9 +17,6 @@ import {
   Folder, 
   Tag, 
   Filter,
-  Grid3X3,
-  List,
-  Star,
   TrendingUp,
   Sparkles
 } from "lucide-react";
@@ -49,8 +47,8 @@ interface AiToolsStats {
 export default function AiToolsDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFolder, setSelectedFolder] = useState<string>("all");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [sortBy, setSortBy] = useState<"created" | "title" | "folder">("created");
+  const gridRef = useRef<AgGridReact>(null);
+  const [gridApi, setGridApi] = useState<GridApi | null>(null);
 
   // Fetch AI tools data
   const { data: tools = [], isLoading } = useQuery<AiTool[]>({
@@ -76,25 +74,9 @@ export default function AiToolsDashboard() {
     },
   });
 
-  // Filter and sort tools
-  const processedTools = useMemo(() => {
-    let filtered = [...tools];
-
-    // Sort tools
-    filtered.sort((a, b) => {
-      switch (sortBy) {
-        case "title":
-          return a.title.localeCompare(b.title);
-        case "folder":
-          return (a.folder || "").localeCompare(b.folder || "");
-        case "created":
-        default:
-          return new Date(b.created || b.dateImported).getTime() - new Date(a.created || a.dateImported).getTime();
-      }
-    });
-
-    return filtered;
-  }, [tools, sortBy]);
+  const onGridReady = useCallback((params: any) => {
+    setGridApi(params.api);
+  }, []);
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return "Unknown";
@@ -111,174 +93,171 @@ export default function AiToolsDashboard() {
     // Generate favicon URL from domain
     try {
       const domain = new URL(tool.url).hostname;
-      return `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
+      return `https://www.google.com/s2/favicons?domain=${domain}&sz=16`;
     } catch {
       return null;
     }
   };
 
-  const ToolCard = ({ tool }: { tool: AiTool }) => (
-    <Card className="group hover:shadow-lg transition-all duration-200 border-gray-200 hover:border-indigo-300 bg-white">
-      <CardHeader className="pb-3">
-        <div className="flex items-start gap-3">
-          <Avatar className="w-10 h-10 border">
-            <AvatarImage src={getThumbnail(tool)} alt="" />
-            <AvatarFallback className="bg-gradient-to-br from-indigo-100 to-purple-100 text-indigo-600 text-sm font-medium">
-              {tool.title.substring(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1 min-w-0">
-            <CardTitle className="text-sm font-semibold text-gray-900 line-clamp-2 group-hover:text-indigo-600 transition-colors">
-              {tool.title}
-            </CardTitle>
-            {tool.folder && (
-              <div className="flex items-center gap-1 mt-1">
-                <Folder className="w-3 h-3 text-gray-400" />
-                <span className="text-xs text-gray-500">{tool.folder}</span>
-              </div>
-            )}
+  // AG Grid column definitions
+  const columnDefs: ColDef[] = [
+    {
+      headerName: "",
+      field: "favorite",
+      width: 40,
+      cellRenderer: (params: any) => {
+        return params.value ? 
+          `<div class="flex justify-center"><svg class="w-4 h-4 text-red-500 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg></div>` : 
+          "";
+      },
+      sortable: true,
+      filter: true
+    },
+    {
+      headerName: "",
+      field: "cover",
+      width: 40,
+      cellRenderer: (params: any) => {
+        const thumbnail = getThumbnail(params.data);
+        return thumbnail ? 
+          `<img src="${thumbnail}" alt="" class="w-4 h-4 rounded" style="width: 16px; height: 16px;" />` : 
+          `<div class="w-4 h-4 bg-gray-200 rounded"></div>`;
+      }
+    },
+    {
+      headerName: "Title",
+      field: "title",
+      flex: 2,
+      minWidth: 200,
+      cellRenderer: (params: any) => {
+        return `
+          <div class="flex items-center gap-2 h-full">
+            <a href="${params.data.url}" target="_blank" class="text-blue-600 hover:text-blue-800 font-medium line-clamp-1" title="${params.value}">
+              ${params.value}
+            </a>
           </div>
-          <div className="flex items-center gap-1">
-            {tool.favorite && <Heart className="w-4 h-4 text-red-500 fill-current" />}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="opacity-0 group-hover:opacity-100 transition-opacity p-1 h-auto"
-              onClick={() => window.open(tool.url, '_blank')}
-            >
-              <ExternalLink className="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="pt-0">
-        {tool.excerpt && (
-          <p className="text-sm text-gray-600 line-clamp-3 mb-3">{tool.excerpt}</p>
-        )}
+        `;
+      },
+      sortable: true,
+      filter: true
+    },
+    {
+      headerName: "Excerpt",
+      field: "excerpt",
+      flex: 2,
+      minWidth: 200,
+      cellRenderer: (params: any) => {
+        return params.value ? 
+          `<div class="text-gray-600 text-sm line-clamp-2" title="${params.value}">${params.value}</div>` : 
+          `<span class="text-gray-400">No description</span>`;
+      },
+      sortable: true,
+      filter: true
+    },
+    {
+      headerName: "Folder",
+      field: "folder",
+      width: 120,
+      cellRenderer: (params: any) => {
+        return params.value ? 
+          `<div class="flex items-center gap-1">
+            <svg class="w-3 h-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/>
+            </svg>
+            <span class="text-sm">${params.value}</span>
+          </div>` : 
+          `<span class="text-gray-400">Unsorted</span>`;
+      },
+      sortable: true,
+      filter: true
+    },
+    {
+      headerName: "Tags",
+      field: "tags",
+      flex: 1,
+      minWidth: 150,
+      cellRenderer: (params: any) => {
+        if (!params.value || params.value.length === 0) {
+          return `<span class="text-gray-400">No tags</span>`;
+        }
         
-        <div className="space-y-2">
-          {tool.tags && tool.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {tool.tags.slice(0, 3).map((tag, index) => (
-                <Badge 
-                  key={index} 
-                  variant="secondary" 
-                  className="text-xs bg-indigo-50 text-indigo-600 hover:bg-indigo-100"
-                >
-                  {tag}
-                </Badge>
-              ))}
-              {tool.tags.length > 3 && (
-                <Badge variant="outline" className="text-xs">
-                  +{tool.tags.length - 3}
-                </Badge>
-              )}
-            </div>
-          )}
-          
-          <div className="flex items-center justify-between text-xs text-gray-500">
-            <div className="flex items-center gap-1">
-              <Calendar className="w-3 h-3" />
-              {formatDate(tool.created)}
-            </div>
-            {tool.highlights && (
-              <div className="flex items-center gap-1">
-                <Sparkles className="w-3 h-3" />
-                <span>Highlights</span>
-              </div>
-            )}
+        const tags = params.value.slice(0, 3);
+        const remaining = params.value.length - 3;
+        
+        let html = '<div class="flex flex-wrap gap-1">';
+        tags.forEach((tag: string) => {
+          html += `<span class="inline-block px-2 py-0.5 text-xs bg-indigo-100 text-indigo-700 rounded">${tag}</span>`;
+        });
+        
+        if (remaining > 0) {
+          html += `<span class="inline-block px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded">+${remaining}</span>`;
+        }
+        
+        html += '</div>';
+        return html;
+      },
+      sortable: true,
+      filter: true
+    },
+    {
+      headerName: "Created",
+      field: "created",
+      width: 120,
+      cellRenderer: (params: any) => {
+        const date = formatDate(params.value);
+        return `<div class="flex items-center gap-1 text-sm text-gray-600">
+          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+            <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd"/>
+          </svg>
+          ${date}
+        </div>`;
+      },
+      sortable: true,
+      filter: true,
+      sort: 'desc'
+    },
+    {
+      headerName: "Actions",
+      field: "actions",
+      width: 80,
+      cellRenderer: (params: any) => {
+        return `
+          <div class="flex items-center justify-center gap-1">
+            <button 
+              onclick="window.open('${params.data.url}', '_blank')" 
+              class="p-1 text-gray-400 hover:text-blue-600 transition-colors"
+              title="Open link"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+            </button>
           </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
+        `;
+      },
+      sortable: false,
+      filter: false
+    }
+  ];
 
-  const ToolListItem = ({ tool }: { tool: AiTool }) => (
-    <Card className="group hover:shadow-md transition-all duration-200 border-gray-200 hover:border-indigo-300 bg-white">
-      <CardContent className="p-4">
-        <div className="flex items-center gap-4">
-          <Avatar className="w-12 h-12 border">
-            <AvatarImage src={getThumbnail(tool)} alt="" />
-            <AvatarFallback className="bg-gradient-to-br from-indigo-100 to-purple-100 text-indigo-600 font-medium">
-              {tool.title.substring(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between">
-              <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors line-clamp-1">
-                  {tool.title}
-                </h3>
-                {tool.excerpt && (
-                  <p className="text-sm text-gray-600 line-clamp-2 mt-1">{tool.excerpt}</p>
-                )}
-              </div>
-              
-              <div className="flex items-center gap-2 ml-4">
-                {tool.favorite && <Heart className="w-4 h-4 text-red-500 fill-current" />}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="opacity-0 group-hover:opacity-100 transition-opacity"
-                  onClick={() => window.open(tool.url, '_blank')}
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-4 mt-3">
-              {tool.folder && (
-                <div className="flex items-center gap-1">
-                  <Folder className="w-3 h-3 text-gray-400" />
-                  <span className="text-xs text-gray-500">{tool.folder}</span>
-                </div>
-              )}
-              
-              <div className="flex items-center gap-1">
-                <Calendar className="w-3 h-3 text-gray-400" />
-                <span className="text-xs text-gray-500">{formatDate(tool.created)}</span>
-              </div>
-              
-              {tool.tags && tool.tags.length > 0 && (
-                <div className="flex items-center gap-1">
-                  <Tag className="w-3 h-3 text-gray-400" />
-                  <div className="flex gap-1">
-                    {tool.tags.slice(0, 2).map((tag, index) => (
-                      <Badge 
-                        key={index} 
-                        variant="secondary" 
-                        className="text-xs bg-indigo-50 text-indigo-600"
-                      >
-                        {tag}
-                      </Badge>
-                    ))}
-                    {tool.tags.length > 2 && (
-                      <Badge variant="outline" className="text-xs">
-                        +{tool.tags.length - 2}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
+  // Grid default column properties
+  const defaultColDef = {
+    resizable: true,
+    sortable: true,
+    filter: true,
+  };
+
+  // Apply search filter
+  const onSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+  }, []);
 
   if (isLoading) {
     return (
       <div className="container mx-auto p-6">
         <div className="animate-pulse">
           <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-64 bg-gray-200 rounded"></div>
-            ))}
-          </div>
+          <div className="h-96 bg-gray-200 rounded"></div>
         </div>
       </div>
     );
@@ -356,7 +335,7 @@ export default function AiToolsDashboard() {
                 <Input
                   placeholder="Search AI tools..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={onSearchChange}
                   className="pl-10"
                 />
               </div>
@@ -376,71 +355,37 @@ export default function AiToolsDashboard() {
                   ))}
                 </SelectContent>
               </Select>
-              
-              <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
-                <SelectTrigger className="w-40">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="created">Latest</SelectItem>
-                  <SelectItem value="title">Title</SelectItem>
-                  <SelectItem value="folder">Folder</SelectItem>
-                </SelectContent>
-              </Select>
-              
-              <div className="flex border rounded">
-                <Button
-                  variant={viewMode === "grid" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => setViewMode("grid")}
-                  className="rounded-r-none"
-                >
-                  <Grid3X3 className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant={viewMode === "list" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => setViewMode("list")}
-                  className="rounded-l-none"
-                >
-                  <List className="w-4 h-4" />
-                </Button>
-              </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Tools Display */}
-      <div className="space-y-4">
-        {processedTools.length === 0 ? (
-          <Card>
-            <CardContent className="p-8 text-center">
-              <Search className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No tools found</h3>
-              <p className="text-gray-600">
-                Try adjusting your search or filter criteria.
-              </p>
-            </CardContent>
-          </Card>
-        ) : (
-          <>
-            {viewMode === "grid" ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {processedTools.map((tool) => (
-                  <ToolCard key={tool.id} tool={tool} />
-                ))}
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {processedTools.map((tool) => (
-                  <ToolListItem key={tool.id} tool={tool} />
-                ))}
-              </div>
-            )}
-          </>
-        )}
-      </div>
+      {/* AG Grid Table */}
+      <Card>
+        <CardContent className="p-0">
+          <div className="ag-theme-alpine" style={{ height: '600px', width: '100%' }}>
+            <AgGridReact
+              ref={gridRef}
+              rowData={tools}
+              columnDefs={columnDefs}
+              defaultColDef={defaultColDef}
+              onGridReady={onGridReady}
+              theme="legacy"
+              rowHeight={28}
+              headerHeight={32}
+              animateRows={true}
+              enableCellTextSelection={true}
+              rowSelection={{
+                mode: 'multiRow',
+                enableClickSelection: false
+              }}
+              pagination={true}
+              paginationPageSize={100}
+              domLayout="normal"
+            />
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
