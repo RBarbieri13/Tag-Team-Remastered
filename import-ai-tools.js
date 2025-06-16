@@ -1,7 +1,7 @@
 import fs from 'fs';
 import { parse } from 'csv-parse';
-import { db } from './server/db.js';
-import { aiToolsCollection } from './shared/schema.js';
+import { db } from './server/db.ts';
+import { aiToolsCollection } from './shared/schema.ts';
 
 async function importAiTools() {
   console.log('Starting AI tools import...');
