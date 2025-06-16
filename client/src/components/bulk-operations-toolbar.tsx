@@ -253,7 +253,7 @@ export function BulkOperationsToolbar({
                       <SelectValue placeholder="Select favorite status" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">No change</SelectItem>
+                      <SelectItem value="no-change">No change</SelectItem>
                       <SelectItem value="true">Add to favorites</SelectItem>
                       <SelectItem value="false">Remove from favorites</SelectItem>
                     </SelectContent>
