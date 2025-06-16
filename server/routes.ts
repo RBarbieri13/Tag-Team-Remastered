@@ -286,6 +286,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI Tools Collection API routes
+  app.get("/api/ai-tools", async (req, res) => {
+    try {
+      const { folder, search } = req.query;
+      
+      let tools;
+      if (search && typeof search === 'string') {
+        tools = await storage.searchAiTools(search);
+      } else if (folder && typeof folder === 'string') {
+        tools = await storage.getAiToolsByFolder(folder);
+      } else {
+        tools = await storage.getAllAiTools();
+      }
+      
+      res.json(tools);
+    } catch (error) {
+      console.error("Error fetching AI tools:", error);
+      res.status(500).json({ error: "Failed to fetch AI tools" });
+    }
+  });
+
+  app.get("/api/ai-tools/stats", async (req, res) => {
+    try {
+      const stats = await storage.getAiToolsStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching AI tools stats:", error);
+      res.status(500).json({ error: "Failed to fetch AI tools stats" });
+    }
+  });
+
   // Create HTTP server without WebSocket for now to avoid connection issues
   const server = createServer(app);
   return server;

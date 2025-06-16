@@ -10,12 +10,14 @@ import SemanticSearch from "@/pages/semantic-search";
 import YouTubeSummarizer from "@/pages/youtube-summarizer";
 import KnowledgeWeb from "@/pages/knowledge-web";
 import ContentAnalyzer from "@/pages/content-analyzer";
+import AiToolsDashboard from "@/pages/ai-tools-dashboard";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={KnowledgeBase} />
+      <Route path="/" component={AiToolsDashboard} />
+      <Route path="/ai-tools" component={AiToolsDashboard} />
       <Route path="/knowledge-base" component={KnowledgeBase} />
       <Route path="/youtube" component={YouTubeSummarizer} />
       <Route path="/search" component={SemanticSearch} />
