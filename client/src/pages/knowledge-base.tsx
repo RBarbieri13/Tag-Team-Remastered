@@ -192,12 +192,12 @@ export default function KnowledgeBase() {
     }
 
     // Category filter
-    if (selectedCategory && selectedCategory !== "" && item.category !== selectedCategory) {
+    if (selectedCategory && selectedCategory !== "" && selectedCategory !== "all" && item.category !== selectedCategory) {
       return false;
     }
 
     // Status filter
-    if (selectedStatus && selectedStatus !== "" && item.status !== selectedStatus) {
+    if (selectedStatus && selectedStatus !== "" && selectedStatus !== "all" && item.status !== selectedStatus) {
       return false;
     }
 

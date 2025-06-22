@@ -10,19 +10,19 @@ import SemanticSearch from "@/pages/semantic-search";
 import YouTubeSummarizer from "@/pages/youtube-summarizer";
 import KnowledgeWeb from "@/pages/knowledge-web";
 import ContentAnalyzer from "@/pages/content-analyzer";
-import AiToolsDashboard from "@/pages/ai-tools-dashboard";
+import TagCreator from "@/pages/tag-creator";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={AiToolsDashboard} />
-      <Route path="/ai-tools" component={AiToolsDashboard} />
+      <Route path="/" component={KnowledgeBase} />
       <Route path="/knowledge-base" component={KnowledgeBase} />
       <Route path="/youtube" component={YouTubeSummarizer} />
       <Route path="/search" component={SemanticSearch} />
       <Route path="/knowledge-web" component={KnowledgeWeb} />
       <Route path="/content-analyzer" component={ContentAnalyzer} />
+      <Route path="/tag-creator" component={TagCreator} />
       <Route component={NotFound} />
     </Switch>
   );

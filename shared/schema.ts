@@ -2,6 +2,30 @@ import { pgTable, text, serial, integer, boolean, timestamp, jsonb, varchar, rea
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Outline tree interfaces for knowledge mapping
+export interface OutlineNode {
+  id: string;
+  title: string;
+  description: string;
+  level: number;
+  children: OutlineNode[];
+  metadata?: {
+    wordCount?: number;
+    importance?: number;
+  };
+}
+
+export interface OutlineTree {
+  root: OutlineNode;
+  metadata: {
+    totalNodes: number;
+    maxDepth: number;
+    generatedAt: Date;
+    sourceType: string;
+    processingTime?: number;
+  };
+}
+
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
@@ -27,6 +51,9 @@ export const knowledgeItems = pgTable("knowledge_items", {
   processingStatus: text("processing_status").default("pending"),
   importSource: text("import_source"), // Track import source (e.g., "bookmark_import")
   originalAddDate: timestamp("original_add_date"), // Original bookmark date
+  outline: jsonb("outline"), // Hierarchical knowledge map outline
+  processed: boolean("processed").default(false).notNull(), // Flag if item has been analyzed
+  extractedText: text("extracted_text"), // Full extracted text content
 });
 
 export const youtubeVideos = pgTable("youtube_videos", {
@@ -142,6 +169,9 @@ export const insertKnowledgeItemSchema = createInsertSchema(knowledgeItems).pick
   company: true,
   status: true,
   favorite: true,
+  outline: true,
+  processed: true,
+  extractedText: true,
 });
 
 export const insertYoutubeVideoSchema = createInsertSchema(youtubeVideos).pick({
@@ -280,23 +310,6 @@ export const searchNewsRequestSchema = z.object({
 export type AddNewsSourceRequest = z.infer<typeof addNewsSourceRequestSchema>;
 export type SearchNewsRequest = z.infer<typeof searchNewsRequestSchema>;
 
-// AI Tools Collection Table
-export const aiToolsCollection = pgTable("ai_tools_collection", {
-  id: serial("id").primaryKey(),
-  originalId: text("original_id").notNull(),
-  title: text("title").notNull(),
-  note: text("note"),
-  excerpt: text("excerpt"),
-  url: text("url").notNull(),
-  folder: text("folder"),
-  tags: text("tags").array(),
-  created: timestamp("created"),
-  cover: text("cover"),
-  highlights: text("highlights"),
-  favorite: boolean("favorite").default(false),
-  dateImported: timestamp("date_imported").defaultNow(),
-});
-
 // Trending Dashboard Tables
 export const trendingTools = pgTable("trending_tools", {
   id: serial("id").primaryKey(),
@@ -336,21 +349,6 @@ export const trendingCategories = pgTable("trending_categories", {
   createdAt: timestamp("created_at").defaultNow()
 });
 
-// AI Tools Collection Schema Types
-export const insertAiToolSchema = createInsertSchema(aiToolsCollection).pick({
-  originalId: true,
-  title: true,
-  note: true,
-  excerpt: true,
-  url: true,
-  folder: true,
-  tags: true,
-  created: true,
-  cover: true,
-  highlights: true,
-  favorite: true,
-});
-
 // Trending Dashboard Schema Types
 export const insertTrendingToolSchema = createInsertSchema(trendingTools).pick({
   name: true,
@@ -369,8 +367,6 @@ export const insertTrendingToolSchema = createInsertSchema(trendingTools).pick({
   metrics: true
 });
 
-export type InsertAiTool = z.infer<typeof insertAiToolSchema>;
-export type AiTool = typeof aiToolsCollection.$inferSelect;
 export type InsertTrendingTool = z.infer<typeof insertTrendingToolSchema>;
 export type TrendingTool = typeof trendingTools.$inferSelect;
 export type TrendingMetric = typeof trendingMetrics.$inferSelect;

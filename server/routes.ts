@@ -5,6 +5,8 @@ import { storage } from "./storage";
 import { processKnowledgeItem, searchKnowledgeItems, getKnowledgeItemStats, getCategories } from "./services/knowledgeService";
 import { addKnowledgeItemRequestSchema, searchKnowledgeRequestSchema } from "@shared/schema";
 import { contentParsingService } from "./services/contentParsingService";
+import { generateSmartTags } from "./services/aiTagGenerationService";
+import { enhancedContentProcessor } from "./services/enhancedContentProcessor";
 import multer from 'multer';
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -286,34 +288,155 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI Tools Collection API routes
-  app.get("/api/ai-tools", async (req, res) => {
+  // AI Tag Generation endpoint
+  app.post('/api/ai/generate-tags', async (req, res) => {
     try {
-      const { folder, search } = req.query;
+      const { content, existingTags = [], maxSuggestions = 15 } = req.body;
       
-      let tools;
-      if (search && typeof search === 'string') {
-        tools = await storage.searchAiTools(search);
-      } else if (folder && typeof folder === 'string') {
-        tools = await storage.getAiToolsByFolder(folder);
-      } else {
-        tools = await storage.getAllAiTools();
+      if (!content) {
+        return res.status(400).json({ error: 'Content is required for tag generation' });
       }
+
+      const suggestions = await generateSmartTags(content, existingTags, maxSuggestions);
       
-      res.json(tools);
+      res.json({
+        success: true,
+        suggestions
+      });
     } catch (error) {
-      console.error("Error fetching AI tools:", error);
-      res.status(500).json({ error: "Failed to fetch AI tools" });
+      console.error('Error generating AI tags:', error);
+      res.status(500).json({ 
+        error: 'Failed to generate AI tags',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 
-  app.get("/api/ai-tools/stats", async (req, res) => {
+  // Enhanced Content Processing endpoint
+  app.post('/api/content/process-enhanced', async (req, res) => {
     try {
-      const stats = await storage.getAiToolsStats();
-      res.json(stats);
+      const { source, contentType, saveToDatabase = false, itemId } = req.body;
+      
+      if (!source) {
+        return res.status(400).json({ error: 'Content source is required' });
+      }
+
+      const result = await enhancedContentProcessor.processContent(source, contentType);
+      
+      // Optionally save to database if itemId provided
+      if (saveToDatabase && itemId) {
+        const success = await storage.markItemAsProcessed(
+          itemId,
+          result.outline,
+          result.summary,
+          result.parsedContent.text
+        );
+        
+        if (!success) {
+          console.warn('Failed to save processing results to database');
+        }
+      }
+      
+      res.json({
+        success: true,
+        parsedContent: result.parsedContent,
+        outline: result.outline,
+        summary: result.summary,
+        metadata: {
+          wordCount: result.parsedContent.metadata.wordCount,
+          processingTime: result.outline.metadata.processingTime,
+          sourceType: result.parsedContent.metadata.contentType
+        }
+      });
     } catch (error) {
-      console.error("Error fetching AI tools stats:", error);
-      res.status(500).json({ error: "Failed to fetch AI tools stats" });
+      console.error('Error in enhanced content processing:', error);
+      res.status(500).json({ 
+        error: 'Failed to process content',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Batch process unprocessed items
+  app.post('/api/content/batch-process', async (req, res) => {
+    try {
+      const { limit = 10 } = req.body;
+      const unprocessedItems = await storage.getUnprocessedItems();
+      const itemsToProcess = unprocessedItems.slice(0, limit);
+      
+      const results = [];
+      let processed = 0;
+      let failed = 0;
+
+      for (const item of itemsToProcess) {
+        try {
+          const result = await enhancedContentProcessor.processContent(item.url, 'url');
+          
+          const success = await storage.markItemAsProcessed(
+            item.id,
+            result.outline,
+            result.summary,
+            result.parsedContent.text
+          );
+          
+          if (success) {
+            processed++;
+            results.push({
+              id: item.id,
+              status: 'success',
+              outline: result.outline,
+              summary: result.summary
+            });
+          } else {
+            failed++;
+            results.push({
+              id: item.id,
+              status: 'database_error'
+            });
+          }
+        } catch (error) {
+          failed++;
+          results.push({
+            id: item.id,
+            status: 'processing_error',
+            error: error instanceof Error ? error.message : 'Unknown error'
+          });
+        }
+      }
+
+      res.json({
+        success: true,
+        summary: {
+          total: itemsToProcess.length,
+          processed,
+          failed
+        },
+        results
+      });
+    } catch (error) {
+      console.error('Error in batch processing:', error);
+      res.status(500).json({ 
+        error: 'Failed to batch process items',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Get unprocessed items
+  app.get('/api/content/unprocessed', async (req, res) => {
+    try {
+      const items = await storage.getUnprocessedItems();
+      res.json({
+        success: true,
+        items,
+        count: items.length
+      });
+    } catch (error) {
+      console.error('Error fetching unprocessed items:', error);
+      res.status(500).json({ 
+        error: 'Failed to fetch unprocessed items',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 

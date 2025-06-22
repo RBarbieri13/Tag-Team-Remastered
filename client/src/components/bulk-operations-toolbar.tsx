@@ -215,7 +215,7 @@ export function BulkOperationsToolbar({
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="no-change">No change</SelectItem>
+                      <SelectItem value="">No change</SelectItem>
                       {categories.map(category => (
                         <SelectItem key={category} value={category}>{category}</SelectItem>
                       ))}
@@ -253,7 +253,7 @@ export function BulkOperationsToolbar({
                       <SelectValue placeholder="Select favorite status" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="no-change">No change</SelectItem>
+                      <SelectItem value="">No change</SelectItem>
                       <SelectItem value="true">Add to favorites</SelectItem>
                       <SelectItem value="false">Remove from favorites</SelectItem>
                     </SelectContent>

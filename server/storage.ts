@@ -1,5 +1,5 @@
-import { users, type User, type InsertUser, knowledgeItems, type KnowledgeItem, type InsertKnowledgeItem, youtubeVideos, type YoutubeVideo, type InsertYoutubeVideo, aiToolsCollection, type AiTool } from "@shared/schema";
-import { eq, ilike, or, desc, sql } from "drizzle-orm";
+import { users, type User, type InsertUser, knowledgeItems, type KnowledgeItem, type InsertKnowledgeItem, youtubeVideos, type YoutubeVideo, type InsertYoutubeVideo } from "@shared/schema";
+import { eq, ilike, or, desc } from "drizzle-orm";
 import { db } from "./db";
 
 export interface IStorage {
@@ -13,6 +13,8 @@ export interface IStorage {
   getKnowledgeItemByUrl(url: string): Promise<KnowledgeItem | undefined>;
   getAllKnowledgeItems(): Promise<KnowledgeItem[]>;
   updateKnowledgeItem(id: number, updates: Partial<InsertKnowledgeItem>): Promise<KnowledgeItem | undefined>;
+  getUnprocessedItems(): Promise<KnowledgeItem[]>;
+  markItemAsProcessed(id: number, outline: any, summary: string, extractedText: string): Promise<boolean>;
   deleteKnowledgeItem(id: number): Promise<boolean>;
   searchKnowledgeItems(query: string): Promise<KnowledgeItem[]>;
   getKnowledgeItemsByCategory(category: string): Promise<KnowledgeItem[]>;
@@ -24,12 +26,6 @@ export interface IStorage {
   getYoutubeVideo(id: number): Promise<YoutubeVideo | undefined>;
   getYoutubeVideoByUrl(url: string): Promise<YoutubeVideo | undefined>;
   getAllYoutubeVideos(): Promise<YoutubeVideo[]>;
-  
-  // AI Tools Collection
-  getAllAiTools(): Promise<AiTool[]>;
-  getAiToolsByFolder(folder: string): Promise<AiTool[]>;
-  searchAiTools(query: string): Promise<AiTool[]>;
-  getAiToolsStats(): Promise<{ total: number; folders: string[]; tags: string[] }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -127,6 +123,33 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(knowledgeItems.dateAdded));
   }
 
+  async getUnprocessedItems(): Promise<KnowledgeItem[]> {
+    return await db
+      .select()
+      .from(knowledgeItems)
+      .where(eq(knowledgeItems.processed, false))
+      .orderBy(desc(knowledgeItems.dateAdded));
+  }
+
+  async markItemAsProcessed(id: number, outline: any, summary: string, extractedText: string): Promise<boolean> {
+    try {
+      await db.update(knowledgeItems)
+        .set({
+          processed: true,
+          outline: outline,
+          summary: summary,
+          extractedText: extractedText,
+          processingStatus: 'completed'
+        })
+        .where(eq(knowledgeItems.id, id));
+      
+      return true;
+    } catch (error) {
+      console.error('Error marking item as processed:', error);
+      return false;
+    }
+  }
+
   async createYoutubeVideo(video: InsertYoutubeVideo): Promise<YoutubeVideo> {
     const [youtubeVideo] = await db
       .insert(youtubeVideos)
@@ -147,58 +170,6 @@ export class DatabaseStorage implements IStorage {
 
   async getAllYoutubeVideos(): Promise<YoutubeVideo[]> {
     return await db.select().from(youtubeVideos).orderBy(desc(youtubeVideos.dateAdded));
-  }
-
-  async getAllAiTools(): Promise<AiTool[]> {
-    const tools = await db.select().from(aiToolsCollection).orderBy(desc(aiToolsCollection.created));
-    return tools;
-  }
-
-  async getAiToolsByFolder(folder: string): Promise<AiTool[]> {
-    const tools = await db.select().from(aiToolsCollection)
-      .where(eq(aiToolsCollection.folder, folder))
-      .orderBy(desc(aiToolsCollection.created));
-    return tools;
-  }
-
-  async searchAiTools(query: string): Promise<AiTool[]> {
-    const tools = await db.select().from(aiToolsCollection)
-      .where(
-        or(
-          ilike(aiToolsCollection.title, `%${query}%`),
-          ilike(aiToolsCollection.excerpt, `%${query}%`),
-          ilike(aiToolsCollection.note, `%${query}%`)
-        )
-      )
-      .orderBy(desc(aiToolsCollection.created));
-    return tools;
-  }
-
-  async getAiToolsStats(): Promise<{ total: number; folders: string[]; tags: string[] }> {
-    const totalResult = await db.select({ count: sql<number>`count(*)` }).from(aiToolsCollection);
-    const total = totalResult[0]?.count || 0;
-
-    const foldersResult = await db.select({ folder: aiToolsCollection.folder })
-      .from(aiToolsCollection)
-      .groupBy(aiToolsCollection.folder);
-    const folders = foldersResult.map(r => r.folder).filter(f => f);
-
-    const tagsResult = await db.select({ tags: aiToolsCollection.tags })
-      .from(aiToolsCollection)
-      .where(sql`${aiToolsCollection.tags} IS NOT NULL`);
-    
-    const allTags = new Set<string>();
-    tagsResult.forEach(r => {
-      if (r.tags) {
-        r.tags.forEach(tag => allTags.add(tag));
-      }
-    });
-
-    return {
-      total,
-      folders: folders.sort(),
-      tags: Array.from(allTags).sort()
-    };
   }
 }
 
