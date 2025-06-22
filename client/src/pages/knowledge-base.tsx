@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { DenseKnowledgeTable } from "@/components/dense-knowledge-table";
-import { HierarchicalSidebarKB } from "@/components/hierarchical-sidebar-kb";
+import { TreeTableKnowledgeBase } from "@/components/tree-table-knowledge-base";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { EnhancedAddItemModal } from "@/components/enhanced-add-item-modal";
 import { SimpleEnhancedSearch } from "@/components/simple-enhanced-search";
@@ -295,7 +295,7 @@ export default function KnowledgeBase() {
                 onClick={() => setViewMode('hierarchy')}
                 className="h-8 px-3 text-sm"
               >
-                Hierarchy
+                Tree View
               </Button>
               <Button
                 variant={viewMode === 'table' ? 'default' : 'ghost'}
@@ -303,7 +303,7 @@ export default function KnowledgeBase() {
                 onClick={() => setViewMode('table')}
                 className="h-8 px-3 text-sm"
               >
-                Table
+                Grid View
               </Button>
             </div>
             
@@ -376,7 +376,7 @@ export default function KnowledgeBase() {
 
         {/* Knowledge Display - Hierarchical or Table View */}
         {viewMode === 'hierarchy' ? (
-          <HierarchicalSidebarKB
+          <TreeTableKnowledgeBase
             items={filteredItems}
             onToggleFavorite={handleToggleFavorite}
             onEdit={handleEditItem}
