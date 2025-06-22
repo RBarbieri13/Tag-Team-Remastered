@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { DenseKnowledgeTable } from "@/components/dense-knowledge-table";
+import { HierarchicalKnowledgeBase } from "@/components/hierarchical-knowledge-base";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { EnhancedAddItemModal } from "@/components/enhanced-add-item-modal";
 import { SimpleEnhancedSearch } from "@/components/simple-enhanced-search";
@@ -35,6 +36,7 @@ export default function KnowledgeBase() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedItems, setSelectedItems] = useState<number[]>([]);
   const [isEnhancedModal, setIsEnhancedModal] = useState(true);
+  const [viewMode, setViewMode] = useState<'hierarchy' | 'table'>('hierarchy');
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -260,13 +262,35 @@ export default function KnowledgeBase() {
               {stats?.total || 0} items • {filteredItems.length} filtered
             </p>
           </div>
-          <Button
-            onClick={() => setIsAddModalOpen(true)}
-            className="bg-purple-600 hover:bg-purple-700"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Add Knowledge Item
-          </Button>
+          <div className="flex items-center gap-3">
+            {/* View Mode Toggle */}
+            <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-1">
+              <Button
+                variant={viewMode === 'hierarchy' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('hierarchy')}
+                className="h-8 px-3 text-sm"
+              >
+                Hierarchy
+              </Button>
+              <Button
+                variant={viewMode === 'table' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('table')}
+                className="h-8 px-3 text-sm"
+              >
+                Table
+              </Button>
+            </div>
+            
+            <Button
+              onClick={() => setIsAddModalOpen(true)}
+              className="bg-purple-600 hover:bg-purple-700"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Knowledge Item
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -326,19 +350,29 @@ export default function KnowledgeBase() {
           />
         </div>
 
-        {/* Knowledge Table */}
-        <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
-          <DenseKnowledgeTable
+        {/* Knowledge Display - Hierarchical or Table View */}
+        {viewMode === 'hierarchy' ? (
+          <HierarchicalKnowledgeBase
             items={filteredItems}
             onToggleFavorite={handleToggleFavorite}
             onEdit={handleEditItem}
             onDelete={handleDeleteItem}
-            onUpdateField={handleUpdateField}
             isLoading={isLoadingItems}
-            selectedItems={selectedItems}
-            onSelectionChange={setSelectedItems}
           />
-        </div>
+        ) : (
+          <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+            <DenseKnowledgeTable
+              items={filteredItems}
+              onToggleFavorite={handleToggleFavorite}
+              onEdit={handleEditItem}
+              onDelete={handleDeleteItem}
+              onUpdateField={handleUpdateField}
+              isLoading={isLoadingItems}
+              selectedItems={selectedItems}
+              onSelectionChange={setSelectedItems}
+            />
+          </div>
+        )}
       </div>
 
       {/* Floating Action Button for AI Categorization */}

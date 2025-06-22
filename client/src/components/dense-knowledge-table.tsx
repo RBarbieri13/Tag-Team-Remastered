@@ -512,18 +512,27 @@ export function DenseKnowledgeTable({
       sortable: true,
       filter: true,
     },
-    headerHeight: 28,
-    rowHeight: 28,
+    headerHeight: 32,
+    rowHeight: 32,
     animateRows: true,
     pagination: true,
-    paginationPageSize: 100,
-    paginationPageSizeSelector: [50, 100, 200, 500],
+    paginationPageSize: 50,
+    paginationPageSizeSelector: [25, 50, 100, 200],
     suppressColumnVirtualisation: true,
+    loadingOverlayComponent: 'agLoadingOverlay',
+    noRowsOverlayComponent: 'agNoRowsOverlay',
     onGridReady: (params) => {
-      params.api.sizeColumnsToFit();
+      // Delay sizing to ensure grid is visible
+      setTimeout(() => {
+        if (params.api) {
+          params.api.sizeColumnsToFit();
+        }
+      }, 100);
     },
     onGridSizeChanged: (params) => {
-      params.api.sizeColumnsToFit();
+      if (params.api) {
+        params.api.sizeColumnsToFit();
+      }
     },
     rowSelection: {
       mode: 'multiRow',
@@ -539,10 +548,8 @@ export function DenseKnowledgeTable({
       }
     },
     suppressRowVirtualisation: false,
-    // Enhanced styling for better readability with hover effects
     rowClass: 'ag-row-hover-enabled',
     getRowStyle: (params) => {
-      // Zebra striping for better scannability
       if (params.node.rowIndex && params.node.rowIndex % 2 === 0) {
         return { backgroundColor: '#fafafa' };
       }
