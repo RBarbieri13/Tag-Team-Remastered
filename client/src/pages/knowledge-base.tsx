@@ -172,9 +172,33 @@ export default function KnowledgeBase() {
       addNotification({
         type: 'error',
         title: 'Categorization Failed',
-        description: error.message || "Failed to fix categories"
+        description: error.message || 'Failed to fix categories'
+      });
+    }
+  });
+
+  // Reorganize hierarchy mutation
+  const reorganizeHierarchyMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/knowledge-items/reorganize-hierarchy");
+      return response.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/knowledge-items"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      addNotification({
+        type: 'success',
+        title: 'Hierarchy Reorganized',
+        description: `Successfully reorganized ${data.updated} items using industry patterns`
       });
     },
+    onError: (error: any) => {
+      addNotification({
+        type: 'error',
+        title: 'Reorganization Failed',
+        description: error.message || 'Failed to reorganize hierarchy'
+      });
+    }
   });
 
   // Filter knowledge items

@@ -449,7 +449,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const categorizations = await batchCategorizeItems(items);
       let updatedCount = 0;
       
-      for (const [itemId, categorization] of categorizations) {
+      const categorizationArray = Array.from(categorizations.entries());
+      for (const [itemId, categorization] of categorizationArray) {
         await storage.updateKnowledgeItem(itemId, {
           category: categorization.categoryName,
           tags: categorization.suggestedTags
