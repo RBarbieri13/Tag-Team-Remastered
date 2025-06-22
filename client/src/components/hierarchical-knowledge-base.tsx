@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { ChevronDown, ChevronRight, FolderIcon, FileIcon, Star, Eye, Calendar, ExternalLink, Plus, Search, Filter } from "lucide-react";
+import { ChevronDown, ChevronRight, FolderIcon, FileIcon, Star, ExternalLink, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -103,7 +103,7 @@ export function HierarchicalKnowledgeBase({
         ...cat,
         children: [],
         items: [],
-        isExpanded: expandedCategories.has(cat.id),
+        isExpanded: expandedCategories ? expandedCategories.has(cat.id) : false,
         itemCount: 0
       });
     });

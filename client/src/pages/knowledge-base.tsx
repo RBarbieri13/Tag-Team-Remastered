@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Search, Plus, Star } from "lucide-react";
+import { Search, Plus, Star, FolderIcon } from "lucide-react";
 import { SparklesIcon } from "@heroicons/react/24/outline";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { DenseKnowledgeTable } from "@/components/dense-knowledge-table";
-import { HierarchicalKnowledgeBase } from "@/components/hierarchical-knowledge-base";
+import { SimpleHierarchicalKB } from "@/components/simple-hierarchical-kb";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { EnhancedAddItemModal } from "@/components/enhanced-add-item-modal";
 import { SimpleEnhancedSearch } from "@/components/simple-enhanced-search";
@@ -352,7 +352,7 @@ export default function KnowledgeBase() {
 
         {/* Knowledge Display - Hierarchical or Table View */}
         {viewMode === 'hierarchy' ? (
-          <HierarchicalKnowledgeBase
+          <SimpleHierarchicalKB
             items={filteredItems}
             onToggleFavorite={handleToggleFavorite}
             onEdit={handleEditItem}
@@ -375,19 +375,34 @@ export default function KnowledgeBase() {
         )}
       </div>
 
-      {/* Floating Action Button for AI Categorization */}
-      <Button
-        onClick={() => fixCategoriesMutation.mutate()}
-        disabled={fixCategoriesMutation.isPending}
-        className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg bg-purple-600 hover:bg-purple-700 text-white z-50"
-        title="Fix Categories with AI"
-      >
-        {fixCategoriesMutation.isPending ? (
-          <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full" />
-        ) : (
-          <SparklesIcon className="h-6 w-6" />
-        )}
-      </Button>
+      {/* Floating Action Buttons for AI Categorization */}
+      <div className="fixed bottom-6 right-6 flex flex-col gap-3 z-50">
+        <Button
+          onClick={() => reorganizeHierarchyMutation.mutate()}
+          disabled={reorganizeHierarchyMutation.isPending}
+          className="h-14 w-14 rounded-full shadow-lg bg-green-600 hover:bg-green-700 text-white"
+          title="Reorganize with Industry Hierarchy"
+        >
+          {reorganizeHierarchyMutation.isPending ? (
+            <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full" />
+          ) : (
+            <FolderIcon className="h-6 w-6" />
+          )}
+        </Button>
+        
+        <Button
+          onClick={() => fixCategoriesMutation.mutate()}
+          disabled={fixCategoriesMutation.isPending}
+          className="h-14 w-14 rounded-full shadow-lg bg-purple-600 hover:bg-purple-700 text-white"
+          title="Fix Categories with AI"
+        >
+          {fixCategoriesMutation.isPending ? (
+            <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full" />
+          ) : (
+            <SparklesIcon className="h-6 w-6" />
+          )}
+        </Button>
+      </div>
 
       {/* Enhanced Add Knowledge Modal */}
       {isEnhancedModal ? (

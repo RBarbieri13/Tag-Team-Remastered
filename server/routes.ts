@@ -440,6 +440,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Industry-specific hierarchical reorganization
+  app.post("/api/knowledge-items/reorganize-hierarchy", async (req, res) => {
+    try {
+      const items = await storage.getAllKnowledgeItems();
+      const { batchCategorizeItems } = await import('./services/industryCategorizationService');
+      
+      const categorizations = await batchCategorizeItems(items);
+      let updatedCount = 0;
+      
+      for (const [itemId, categorization] of categorizations) {
+        await storage.updateKnowledgeItem(itemId, {
+          category: categorization.categoryName,
+          tags: categorization.suggestedTags
+        });
+        updatedCount++;
+      }
+      
+      res.json({ 
+        processed: items.length, 
+        updated: updatedCount,
+        message: `Successfully reorganized ${updatedCount} items using industry hierarchy`
+      });
+    } catch (error: any) {
+      console.error("Failed to reorganize hierarchy:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Create HTTP server without WebSocket for now to avoid connection issues
   const server = createServer(app);
   return server;
