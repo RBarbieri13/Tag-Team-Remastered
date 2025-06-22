@@ -494,11 +494,11 @@ function CategoryContent({
       {category.items.length > 0 && (
         <div>
           <h3 className="text-sm font-medium text-gray-700 mb-2">Items in {category.name}</h3>
-          <div className="space-y-2">
+          <div className="space-y-1">
             {category.items.map(item => (
               <div
                 key={item.id}
-                className="flex items-center gap-3 p-3 h-8 rounded-lg border hover:bg-gray-50 transition-colors"
+                className="flex items-center gap-3 px-3 py-1 h-8 rounded border hover:bg-gray-50 transition-colors"
               >
                 <FileIcon className="h-3 w-3 text-gray-400 flex-shrink-0" />
                 
