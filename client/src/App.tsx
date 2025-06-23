@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { NotificationProvider } from "@/components/notification-provider";
 import { WorkspaceNavigator } from "@/components/workspace-navigator";
-import KnowledgeBase from "@/pages/knowledge-base";
+import KnowledgeBase from "@/pages/knowledge-base-v2";
 import SemanticSearch from "@/pages/semantic-search";
 import YouTubeSummarizer from "@/pages/youtube-summarizer";
 import KnowledgeWeb from "@/pages/knowledge-web";
