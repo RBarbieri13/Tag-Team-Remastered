@@ -4,7 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { NotificationProvider } from "@/components/notification-provider";
-import { AsanaSidebar } from "@/components/asana-sidebar";
+import { WorkspaceNavigator } from "@/components/workspace-navigator";
 import KnowledgeBase from "@/pages/knowledge-base";
 import SemanticSearch from "@/pages/semantic-search";
 import YouTubeSummarizer from "@/pages/youtube-summarizer";
@@ -17,7 +17,12 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={KnowledgeBase} />
+      <Route path="/dashboard" component={KnowledgeBase} />
       <Route path="/knowledge-base" component={KnowledgeBase} />
+      <Route path="/inbox" component={KnowledgeBase} />
+      <Route path="/projects" component={KnowledgeBase} />
+      <Route path="/insights" component={ContentAnalyzer} />
+      <Route path="/settings" component={KnowledgeBase} />
       <Route path="/youtube" component={YouTubeSummarizer} />
       <Route path="/search" component={SemanticSearch} />
       <Route path="/knowledge-web" component={KnowledgeWeb} />
@@ -34,7 +39,7 @@ function App() {
       <TooltipProvider>
         <NotificationProvider>
           <div className="min-h-screen bg-background flex">
-            <AsanaSidebar />
+            <WorkspaceNavigator />
             <div className="flex-1 overflow-auto">
               <Router />
             </div>
