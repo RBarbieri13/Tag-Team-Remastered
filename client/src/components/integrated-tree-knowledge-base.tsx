@@ -148,6 +148,7 @@ export function IntegratedTreeKnowledgeBase({
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [tableView, setTableView] = useState(true);
 
   // Smart categorization function with comprehensive mapping
   const categorizeItem = (item: KnowledgeItem): string => {
@@ -270,19 +271,19 @@ export function IntegratedTreeKnowledgeBase({
           style={{ paddingLeft: `${12 + depth * 16}px` }}
         >
           {node.children.length > 0 && (
-            <button
+            <span
               onClick={(e) => {
                 e.stopPropagation();
                 toggleExpanded(node.id);
               }}
-              className="p-0.5 hover:bg-gray-200 rounded"
+              className="p-0.5 hover:bg-gray-200 rounded cursor-pointer"
             >
               {node.isExpanded ? (
                 <ChevronDown className="h-3 w-3" />
               ) : (
                 <ChevronRight className="h-3 w-3" />
               )}
-            </button>
+            </span>
           )}
           <div 
             className="w-2 h-2 rounded-full"
@@ -330,78 +331,280 @@ export function IntegratedTreeKnowledgeBase({
         return (
           <div className="space-y-4">
             <div className="bg-white p-4 rounded-lg border">
-              <div className="flex items-center gap-3 mb-4">
-                <div 
-                  className="w-4 h-4 rounded-full"
-                  style={{ backgroundColor: selectedNode.color }}
-                />
-                <h2 className="text-xl font-semibold">{selectedNode.name}</h2>
-                <Badge variant="outline">{selectedNode.itemCount} items</Badge>
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div 
+                    className="w-4 h-4 rounded-full"
+                    style={{ backgroundColor: selectedNode.color }}
+                  />
+                  <h2 className="text-xl font-semibold">{selectedNode.name}</h2>
+                  <Badge variant="outline">{selectedNode.itemCount} items</Badge>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
+                    <Button
+                      variant={tableView ? 'default' : 'ghost'}
+                      size="sm"
+                      onClick={() => setTableView(true)}
+                      className="h-7 px-2 text-xs"
+                    >
+                      Table
+                    </Button>
+                    <Button
+                      variant={!tableView ? 'default' : 'ghost'}
+                      size="sm"
+                      onClick={() => setTableView(false)}
+                      className="h-7 px-2 text-xs"
+                    >
+                      Cards
+                    </Button>
+                  </div>
+                </div>
               </div>
               
               {selectedNode.items.length > 0 ? (
-                <div className="grid gap-3">
-                  {selectedNode.items.map(item => (
-                    <div key={item.id} className="p-3 border rounded-lg hover:bg-gray-50">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <h3 className="font-medium text-sm">{item.name}</h3>
-                          <p className="text-xs text-gray-600 mt-1">{item.description}</p>
-                          <a 
-                            href={item.url} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="text-xs text-blue-600 hover:underline mt-1 block"
-                          >
-                            {item.url}
-                          </a>
-                          {item.tags && item.tags.length > 0 && (
-                            <div className="flex gap-1 mt-2">
-                              {item.tags.slice(0, 3).map(tag => (
-                                <Badge key={tag} variant="secondary" className="text-xs">
-                                  {tag}
-                                </Badge>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                        
-                        <div className="flex items-center gap-2 ml-4">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => onToggleFavorite(item.id, !item.favorite)}
-                            className={item.favorite ? 'text-yellow-500' : 'text-gray-400'}
-                          >
-                            <Star className="h-4 w-4" />
-                          </Button>
+                tableView ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead className="bg-gray-50 border-b text-xs">
+                        <tr>
+                          <th className="text-left px-2 py-1.5 font-medium w-80">Name & Description</th>
+                          <th className="text-left px-2 py-1.5 font-medium w-24">Category</th>
+                          <th className="text-left px-2 py-1.5 font-medium w-24">Sub-Category</th>
+                          <th className="text-center px-2 py-1.5 font-medium w-20">Status</th>
+                          <th className="text-center px-2 py-1.5 font-medium w-16">Priority</th>
+                          <th className="text-center px-2 py-1.5 font-medium w-20">Processed</th>
+                          <th className="text-center px-2 py-1.5 font-medium w-20">Added</th>
+                          <th className="text-center px-2 py-1.5 font-medium w-20">Modified</th>
+                          <th className="text-left px-2 py-1.5 font-medium w-32">Tags</th>
+                          <th className="text-center px-2 py-1.5 font-medium w-16">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {selectedNode.items.map(item => {
+                          const getPriorityLevel = () => {
+                            if (item.favorite) return 'High';
+                            if (item.tags && item.tags.length > 3) return 'Medium';
+                            return 'Normal';
+                          };
                           
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm">
-                                <MoreVertical className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => onEdit(item)}>
-                                <Edit className="mr-2 h-4 w-4" />
-                                Edit
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem 
-                                onClick={() => onDelete(item.id)}
-                                className="text-red-600"
+                          const getProcessedStatus = () => {
+                            if (item.summary || item.extractedText || item.outline) return 'Yes';
+                            return 'No';
+                          };
+
+                          return (
+                            <tr key={item.id} className="border-b hover:bg-gray-50 text-xs">
+                              <td className="px-2 py-1.5">
+                                <div className="flex items-start gap-2">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => onToggleFavorite(item.id, !item.favorite)}
+                                    className={`h-5 w-5 p-0 mt-0.5 flex-shrink-0 ${item.favorite ? 'text-yellow-500' : 'text-gray-400'}`}
+                                  >
+                                    <Star className="h-3 w-3" />
+                                  </Button>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="font-medium text-gray-900 truncate text-xs leading-tight">{item.name}</div>
+                                    <a 
+                                      href={item.url} 
+                                      target="_blank" 
+                                      rel="noopener noreferrer"
+                                      className="text-xs text-blue-600 hover:underline truncate block leading-tight"
+                                      title={item.url}
+                                    >
+                                      {item.url}
+                                    </a>
+                                    {item.description && (
+                                      <div className="text-xs text-gray-500 mt-0.5 line-clamp-2 leading-tight" title={item.description}>
+                                        {item.description.length > 80 ? `${item.description.substring(0, 80)}...` : item.description}
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-2 py-1.5">
+                                <Badge variant="outline" className="text-xs py-0 px-1.5 h-5">
+                                  {item.category || 'Uncategorized'}
+                                </Badge>
+                              </td>
+                              <td className="px-2 py-1.5">
+                                {item.subCategory && (
+                                  <Badge variant="secondary" className="text-xs py-0 px-1.5 h-5">
+                                    {item.subCategory}
+                                  </Badge>
+                                )}
+                              </td>
+                              <td className="px-2 py-1.5 text-center">
+                                <Badge 
+                                  variant={item.status === 'Active' ? 'default' : 'outline'} 
+                                  className="text-xs py-0 px-1.5 h-5"
+                                >
+                                  {item.status || 'Active'}
+                                </Badge>
+                              </td>
+                              <td className="px-2 py-1.5 text-center">
+                                <Badge 
+                                  variant={getPriorityLevel() === 'High' ? 'destructive' : getPriorityLevel() === 'Medium' ? 'default' : 'outline'}
+                                  className="text-xs py-0 px-1.5 h-5"
+                                >
+                                  {getPriorityLevel()}
+                                </Badge>
+                              </td>
+                              <td className="px-2 py-1.5 text-center">
+                                <Badge 
+                                  variant={getProcessedStatus() === 'Yes' ? 'default' : 'outline'}
+                                  className="text-xs py-0 px-1.5 h-5"
+                                >
+                                  {getProcessedStatus()}
+                                </Badge>
+                              </td>
+                              <td className="px-2 py-1.5 text-center text-xs text-gray-500">
+                                {new Date(item.dateAdded).toLocaleDateString('en-US', { 
+                                  month: 'short', 
+                                  day: 'numeric',
+                                  year: '2-digit'
+                                })}
+                              </td>
+                              <td className="px-2 py-1.5 text-center text-xs text-gray-500">
+                                {new Date(item.lastModified).toLocaleDateString('en-US', { 
+                                  month: 'short', 
+                                  day: 'numeric',
+                                  year: '2-digit'
+                                })}
+                              </td>
+                              <td className="px-2 py-1.5">
+                                <div className="flex flex-wrap gap-0.5 max-w-32">
+                                  {item.tags?.slice(0, 2).map(tag => (
+                                    <Badge key={tag} variant="secondary" className="text-xs py-0 px-1 h-4">
+                                      {tag.length > 8 ? `${tag.substring(0, 8)}...` : tag}
+                                    </Badge>
+                                  ))}
+                                  {item.tags && item.tags.length > 2 && (
+                                    <Badge variant="outline" className="text-xs py-0 px-1 h-4">
+                                      +{item.tags.length - 2}
+                                    </Badge>
+                                  )}
+                                </div>
+                              </td>
+                              <td className="px-2 py-1.5 text-center">
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="sm" className="h-5 w-5 p-0">
+                                      <MoreVertical className="h-3 w-3" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => onEdit(item)}>
+                                      <Edit className="mr-2 h-3 w-3" />
+                                      Edit
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem 
+                                      onClick={() => onDelete(item.id)}
+                                      className="text-red-600"
+                                    >
+                                      <Trash2 className="mr-2 h-3 w-3" />
+                                      Delete
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="grid gap-3">
+                    {selectedNode.items.map(item => (
+                      <div key={item.id} className="p-3 border rounded-lg hover:bg-gray-50">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => onToggleFavorite(item.id, !item.favorite)}
+                                className={`h-5 w-5 p-0 ${item.favorite ? 'text-yellow-500' : 'text-gray-400'}`}
                               >
-                                <Trash2 className="mr-2 h-4 w-4" />
-                                Delete
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                                <Star className="h-3 w-3" />
+                              </Button>
+                              <h3 className="font-medium text-sm">{item.name}</h3>
+                            </div>
+                            <p className="text-xs text-gray-600 mb-2">{item.description}</p>
+                            <a 
+                              href={item.url} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="text-xs text-blue-600 hover:underline block mb-2"
+                            >
+                              {item.url}
+                            </a>
+                            
+                            <div className="flex flex-wrap gap-2 mb-2">
+                              {item.category && (
+                                <Badge variant="outline" className="text-xs">
+                                  {item.category}
+                                </Badge>
+                              )}
+                              {item.subCategory && (
+                                <Badge variant="secondary" className="text-xs">
+                                  {item.subCategory}
+                                </Badge>
+                              )}
+                              <Badge variant="default" className="text-xs">
+                                {item.status || 'Active'}
+                              </Badge>
+                            </div>
+                            
+                            {item.tags && item.tags.length > 0 && (
+                              <div className="flex gap-1 flex-wrap">
+                                {item.tags.slice(0, 4).map(tag => (
+                                  <Badge key={tag} variant="secondary" className="text-xs">
+                                    {tag}
+                                  </Badge>
+                                ))}
+                                {item.tags.length > 4 && (
+                                  <Badge variant="outline" className="text-xs">
+                                    +{item.tags.length - 4}
+                                  </Badge>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                          
+                          <div className="flex items-center gap-2 ml-4">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm">
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => onEdit(item)}>
+                                  <Edit className="mr-2 h-4 w-4" />
+                                  Edit
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem 
+                                  onClick={() => onDelete(item.id)}
+                                  className="text-red-600"
+                                >
+                                  <Trash2 className="mr-2 h-4 w-4" />
+                                  Delete
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )
               ) : (
                 <div className="text-center py-8 text-gray-500">
                   <p>No items in this category yet</p>
