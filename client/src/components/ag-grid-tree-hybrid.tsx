@@ -332,7 +332,8 @@ export function AgGridTreeHybrid({
       cellRenderer: TagsCellRenderer,
       width: 200,
       sortable: false,
-      filter: false
+      filter: false,
+      valueFormatter: (params) => params.value ? params.value.join(', ') : ''
     },
     {
       headerName: "Actions",
