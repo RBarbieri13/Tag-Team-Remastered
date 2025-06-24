@@ -144,7 +144,7 @@ export function HubCommandBar({ onNavigate, onCreateItem, onSearch }: HubCommand
   ];
 
   return (
-    <div className={`fixed left-0 top-0 h-full bg-gray-50 border-r border-gray-200 transition-all duration-300 z-40 ${
+    <div className={`fixed left-0 top-0 h-full bg-[#F7F7F5] border-r border-[#EAEAEA] transition-all duration-300 z-40 ${
       isExpanded ? 'w-80' : 'w-16'
     }`}>
       <div className="p-3">
@@ -172,13 +172,13 @@ export function HubCommandBar({ onNavigate, onCreateItem, onSearch }: HubCommand
                 />
                 <div className="absolute right-2 top-1/2 -translate-y-1/2">
                   {isCommandMode ? (
-                    <Command className="h-4 w-4 text-purple-500" />
+                    <Command className="h-4 w-4 text-[#585076]" />
                   ) : isUrl(input) ? (
-                    <Plus className="h-4 w-4 text-green-500" />
+                    <Plus className="h-4 w-4 text-[#9DB19B]" />
                   ) : input ? (
-                    <Plus className="h-4 w-4 text-blue-500" />
+                    <Plus className="h-4 w-4 text-[#585076]" />
                   ) : (
-                    <Search className="h-4 w-4 text-gray-400" />
+                    <Search className="h-4 w-4 text-[#888888]" />
                   )}
                 </div>
               </div>
@@ -186,8 +186,8 @@ export function HubCommandBar({ onNavigate, onCreateItem, onSearch }: HubCommand
 
             {/* Command Suggestions */}
             {showSuggestions && isCommandMode && (
-              <Card className="mb-4 p-2">
-                <div className="text-xs font-medium text-gray-600 mb-2">Commands</div>
+              <Card className="mb-4 p-2 border-[#EAEAEA] bg-white">
+                <div className="text-xs font-medium text-[#888888] mb-2">Commands</div>
                 {suggestions.map((suggestion, i) => (
                   <Button
                     key={i}
@@ -208,8 +208,8 @@ export function HubCommandBar({ onNavigate, onCreateItem, onSearch }: HubCommand
 
             {/* Quick Actions */}
             {!showSuggestions && (
-              <Card className="mb-4 p-2">
-                <div className="text-xs font-medium text-gray-600 mb-2">Quick Actions</div>
+              <Card className="mb-4 p-2 border-[#EAEAEA] bg-white">
+                <div className="text-xs font-medium text-[#888888] mb-2">Quick Actions</div>
                 {quickActions.map((action, i) => (
                   <Button
                     key={i}
@@ -226,19 +226,19 @@ export function HubCommandBar({ onNavigate, onCreateItem, onSearch }: HubCommand
             )}
 
             {/* Activity Feed */}
-            <Card className="p-2">
-              <div className="text-xs font-medium text-gray-600 mb-2">Recent Activity</div>
+            <Card className="p-2 border-[#EAEAEA] bg-white">
+              <div className="text-xs font-medium text-[#888888] mb-2">Recent Activity</div>
               <div className="space-y-2">
-                <div className="text-xs text-gray-500 border-l-2 border-green-200 pl-2">
-                  <div className="font-medium">New item added</div>
+                <div className="text-xs text-[#888888] border-l-2 border-[#9DB19B] pl-2">
+                  <div className="font-medium text-[#1A1A1A]">New item added</div>
                   <div>2 minutes ago</div>
                 </div>
-                <div className="text-xs text-gray-500 border-l-2 border-blue-200 pl-2">
-                  <div className="font-medium">Category updated</div>
+                <div className="text-xs text-[#888888] border-l-2 border-[#8AA1B1] pl-2">
+                  <div className="font-medium text-[#1A1A1A]">Category updated</div>
                   <div>5 minutes ago</div>
                 </div>
-                <div className="text-xs text-gray-500 border-l-2 border-purple-200 pl-2">
-                  <div className="font-medium">AI processing complete</div>
+                <div className="text-xs text-[#888888] border-l-2 border-[#585076] pl-2">
+                  <div className="font-medium text-[#1A1A1A]">AI processing complete</div>
                   <div>8 minutes ago</div>
                 </div>
               </div>

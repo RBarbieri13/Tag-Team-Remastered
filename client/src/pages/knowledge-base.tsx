@@ -292,8 +292,8 @@ export default function KnowledgeBase() {
         <div className="border-b border-[#EAEAEA] bg-[#F7F7F5] px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-semibold text-gray-900">Knowledge Base</h1>
-              <p className="text-sm text-gray-600 mt-1">
+              <h1 className="text-2xl font-semibold text-[#1A1A1A]">Knowledge Base</h1>
+              <p className="text-sm text-[#888888] mt-1">
                 {stats?.total || 0} items • {filteredItems.length} filtered
               </p>
             </div>
@@ -338,7 +338,7 @@ export default function KnowledgeBase() {
         </div>
 
         {/* Main Content Area */}
-        <div className="px-6 py-4">
+        <div className="px-6 py-6 bg-white">
           {/* Quick Filters */}
           <div className="mb-6 flex flex-wrap gap-4">
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
