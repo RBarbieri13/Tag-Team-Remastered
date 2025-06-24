@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { DenseKnowledgeTable } from "@/components/dense-knowledge-table";
 import { HubCommandBar } from "@/components/hub-command-bar";
-import { DigitalAtelierSmartTable } from "@/components/digital-atelier-smart-table";
+import { FixedDigitalAtelierTable } from "@/components/fixed-digital-atelier-table";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { EnhancedAddItemModal } from "@/components/enhanced-add-item-modal";
 import { useNotificationContext } from "@/components/notification-provider";
@@ -337,8 +337,8 @@ export default function KnowledgeBase() {
           </div>
         </div>
 
-        {/* Main Content Area */}
-        <div className="px-6 py-6 bg-white">
+        {/* Main Content Area - White Canvas */}
+        <div className="px-6 py-6 bg-white min-h-screen">
           {/* Quick Filters */}
           <div className="mb-6 flex flex-wrap gap-4">
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
@@ -377,8 +377,8 @@ export default function KnowledgeBase() {
             </Button>
           </div>
 
-          {/* Digital Atelier Smart Table with Expandable Rows */}
-          <DigitalAtelierSmartTable
+          {/* Fixed Digital Atelier Table with True Column Alignment */}
+          <FixedDigitalAtelierTable
             items={filteredItems}
             onToggleFavorite={handleToggleFavorite}
             onEdit={handleEditItem}
