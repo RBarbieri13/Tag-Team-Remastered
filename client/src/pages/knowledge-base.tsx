@@ -8,11 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { DenseKnowledgeTable } from "@/components/dense-knowledge-table";
-import { AgGridTreeHybrid } from "@/components/ag-grid-tree-hybrid";
+import { HubCommandBar } from "@/components/hub-command-bar";
+import { SmartTable } from "@/components/smart-table";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { EnhancedAddItemModal } from "@/components/enhanced-add-item-modal";
-import { SimpleEnhancedSearch } from "@/components/simple-enhanced-search";
-import { SimpleBulkToolbar } from "@/components/simple-bulk-toolbar";
 import { useNotificationContext } from "@/components/notification-provider";
 import type { KnowledgeItem } from "@shared/schema";
 
@@ -36,7 +35,7 @@ export default function KnowledgeBase() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedItems, setSelectedItems] = useState<number[]>([]);
   const [isEnhancedModal, setIsEnhancedModal] = useState(true);
-  const [viewMode, setViewMode] = useState<'hierarchy' | 'table'>('hierarchy');
+  const [viewMode, setViewMode] = useState<'list' | 'grouped' | 'board'>('list');
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -276,67 +275,79 @@ export default function KnowledgeBase() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Page Header */}
-      <div className="border-b border-gray-200 bg-white px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Knowledge Base</h1>
-            <p className="text-sm text-gray-600 mt-1">
-              {stats?.total || 0} items • {filteredItems.length} filtered
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            {/* View Mode Toggle */}
-            <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-1">
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* Hub Command Bar */}
+      <HubCommandBar
+        onNavigate={(path) => window.location.href = path}
+        onCreateItem={(data) => {
+          setIsAddModalOpen(true);
+          // Pre-populate with command data if needed
+        }}
+        onSearch={(query) => setSearchQuery(query)}
+      />
+
+      {/* Main Content */}
+      <div className="flex-1 ml-16">
+        {/* Page Header */}
+        <div className="border-b border-gray-200 bg-white px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-semibold text-gray-900">Knowledge Base</h1>
+              <p className="text-sm text-gray-600 mt-1">
+                {stats?.total || 0} items • {filteredItems.length} filtered
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              {/* Enhanced View Mode Toggle */}
+              <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-1">
+                <Button
+                  variant={viewMode === 'list' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('list')}
+                  className="h-8 px-3 text-sm"
+                >
+                  Smart List
+                </Button>
+                <Button
+                  variant={viewMode === 'grouped' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('grouped')}
+                  className="h-8 px-3 text-sm"
+                >
+                  Grouped
+                </Button>
+                <Button
+                  variant={viewMode === 'board' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('board')}
+                  className="h-8 px-3 text-sm"
+                >
+                  Board
+                </Button>
+              </div>
+              
               <Button
-                variant={viewMode === 'hierarchy' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setViewMode('hierarchy')}
-                className="h-8 px-3 text-sm"
+                onClick={() => setIsAddModalOpen(true)}
+                className="bg-purple-600 hover:bg-purple-700"
               >
-                Tree View
-              </Button>
-              <Button
-                variant={viewMode === 'table' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setViewMode('table')}
-                className="h-8 px-3 text-sm"
-              >
-                Grid View
+                <Plus className="h-4 w-4 mr-2" />
+                Add Knowledge Item
               </Button>
             </div>
-            
-            <Button
-              onClick={() => setIsAddModalOpen(true)}
-              className="bg-purple-600 hover:bg-purple-700"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Add Knowledge Item
-            </Button>
           </div>
         </div>
-      </div>
 
-      {/* Main Content Area */}
-      <div className="px-6 py-4">
-        {/* Search and Filters */}
-        <div className="mb-6 space-y-4">
-          <SimpleEnhancedSearch
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            onSemanticSearch={handleSemanticSearch}
-          />
-          
-          {/* Filter Controls */}
-          <div className="flex flex-wrap gap-4">
+        {/* Main Content Area */}
+        <div className="px-6 py-4">
+          {/* Quick Filters */}
+          <div className="mb-6 flex flex-wrap gap-4">
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
               <SelectTrigger className="w-48">
                 <SelectValue placeholder="Filter by category" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                {categories.map((category) => (
+                {categories.map((category: any) => (
                   <SelectItem key={category.name} value={category.name}>
                     {category.name} ({category.count})
                   </SelectItem>
@@ -352,51 +363,30 @@ export default function KnowledgeBase() {
                 <SelectItem value="all">All Status</SelectItem>
                 <SelectItem value="Active">Active</SelectItem>
                 <SelectItem value="Pending">Pending</SelectItem>
-                <SelectItem value="Archived">Archived</SelectItem>
+                <SelectItem value="Processing">Processing</SelectItem>
               </SelectContent>
             </Select>
 
             <Button
               variant={showFavoritesOnly ? "default" : "outline"}
               onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
-              className="flex items-center gap-2"
+              className="h-10"
             >
-              <Star className={`h-4 w-4 ${showFavoritesOnly ? 'fill-current' : ''}`} />
-              Favorites Only
+              <Star className="h-4 w-4 mr-2" />
+              {showFavoritesOnly ? "All Items" : "Favorites Only"}
             </Button>
           </div>
 
-          {/* Bulk Operations Toolbar */}
-          <SimpleBulkToolbar
-            selectedItems={selectedItems}
-            totalItems={filteredItems.length}
-            onClearSelection={() => setSelectedItems([])}
-          />
-        </div>
-
-        {/* Knowledge Display - Hierarchical or Table View */}
-        {viewMode === 'hierarchy' ? (
-          <AgGridTreeHybrid
+          {/* Smart Table with Expandable Rows */}
+          <SmartTable
             items={filteredItems}
             onToggleFavorite={handleToggleFavorite}
             onEdit={handleEditItem}
             onDelete={handleDeleteItem}
             isLoading={isLoadingItems}
+            viewMode={viewMode}
           />
-        ) : (
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
-            <DenseKnowledgeTable
-              items={filteredItems}
-              onToggleFavorite={handleToggleFavorite}
-              onEdit={handleEditItem}
-              onDelete={handleDeleteItem}
-              onUpdateField={handleUpdateField}
-              isLoading={isLoadingItems}
-              selectedItems={selectedItems}
-              onSelectionChange={setSelectedItems}
-            />
-          </div>
-        )}
+        </div>
       </div>
 
       {/* Floating Action Buttons for AI Categorization */}
