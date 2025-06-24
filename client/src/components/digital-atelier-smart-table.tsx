@@ -166,22 +166,111 @@ export function DigitalAtelierSmartTable({ items, onToggleFavorite, onEdit, onDe
     }
   };
 
-  // Generate tags from category and content
-  const generateTags = (item: KnowledgeItem) => {
+  // Generate enhanced metadata from item data
+  const generateMetadata = (item: KnowledgeItem) => {
+    const domain = getDomain(item.url || '');
     const tags = item.tags || [];
+    
+    // Generate contextual tags if none exist
+    let finalTags = tags;
     if (tags.length === 0) {
-      // Generate some contextual tags based on URL and category
-      const domain = getDomain(item.url || '');
       const generatedTags = [];
-      
-      if (domain.includes('github')) generatedTags.push('opensource');
-      if (domain.includes('figma')) generatedTags.push('design');
-      if (domain.includes('openai')) generatedTags.push('ai');
+      if (domain.includes('github')) generatedTags.push('opensource', 'development');
+      if (domain.includes('figma')) generatedTags.push('design', 'collaboration');
+      if (domain.includes('openai')) generatedTags.push('ai', 'language-model');
+      if (domain.includes('notion')) generatedTags.push('productivity', 'notes');
+      if (domain.includes('youtube')) generatedTags.push('video', 'tutorial');
+      if (domain.includes('docs.')) generatedTags.push('documentation');
       if (item.category?.toLowerCase().includes('ai')) generatedTags.push('artificial-intelligence');
-      
-      return generatedTags.slice(0, 3);
+      if (item.category?.toLowerCase().includes('saas')) generatedTags.push('software-service');
+      finalTags = generatedTags.slice(0, 3);
     }
-    return tags.slice(0, 3);
+    
+    // Determine use case based on category and domain
+    let useCase = 'Reference';
+    if (item.category === 'AI Tools') useCase = 'AI Workflow';
+    if (item.category === 'Development') useCase = 'Code Library';
+    if (item.category === 'Design') useCase = 'Design Assets';
+    if (item.category === 'SaaS') useCase = 'Business Tools';
+    if (item.category === 'Marketing') useCase = 'Campaign Resources';
+    
+    // Determine platform/technology
+    let platform = domain.split('.')[0] || 'Web';
+    if (domain.includes('github')) platform = 'GitHub';
+    if (domain.includes('figma')) platform = 'Figma';
+    if (domain.includes('notion')) platform = 'Notion';
+    if (domain.includes('youtube')) platform = 'YouTube';
+    if (domain.includes('google')) platform = 'Google';
+    if (domain.includes('openai')) platform = 'OpenAI';
+    if (domain.includes('microsoft')) platform = 'Microsoft';
+    
+    // Determine sub-category
+    let subCategory = '';
+    if (item.category === 'AI Tools') {
+      if (domain.includes('openai') || finalTags.includes('language-model')) subCategory = 'Language Models';
+      else if (finalTags.includes('image') || finalTags.includes('generation')) subCategory = 'Image Generation';
+      else subCategory = 'General AI';
+    }
+    if (item.category === 'Development') {
+      if (finalTags.includes('frontend')) subCategory = 'Frontend';
+      else if (finalTags.includes('backend')) subCategory = 'Backend';
+      else if (finalTags.includes('database')) subCategory = 'Database';
+      else subCategory = 'Tools & Libraries';
+    }
+    if (item.category === 'Design') {
+      if (finalTags.includes('ui') || finalTags.includes('interface')) subCategory = 'UI/UX';
+      else if (finalTags.includes('icon') || finalTags.includes('graphics')) subCategory = 'Graphics';
+      else subCategory = 'Design Systems';
+    }
+    
+    // Determine priority based on favorite status and recent activity
+    let priority = 'Normal';
+    if (item.favorite) priority = 'High';
+    else if (finalTags.length > 2 || item.summary) priority = 'Medium';
+    
+    // Determine content type based on URL and domain
+    let contentType = 'Website';
+    if (domain.includes('github')) contentType = 'Repository';
+    if (domain.includes('youtube')) contentType = 'Video';
+    if (domain.includes('docs.') || domain.includes('documentation')) contentType = 'Documentation';
+    if (domain.includes('blog') || domain.includes('medium')) contentType = 'Article';
+    if (domain.includes('api') || item.url?.includes('/api/')) contentType = 'API Reference';
+    if (domain.includes('figma') || domain.includes('dribbble')) contentType = 'Design File';
+    if (finalTags.includes('tutorial')) contentType = 'Tutorial';
+    if (finalTags.includes('tool') || finalTags.includes('software')) contentType = 'Software Tool';
+    
+    // Calculate engagement score
+    let engagementScore = 0;
+    if (item.favorite) engagementScore += 3;
+    if (item.summary) engagementScore += 2;
+    if (finalTags.length > 0) engagementScore += finalTags.length;
+    if (item.description) engagementScore += 1;
+    
+    let engagementLevel = 'Low';
+    if (engagementScore >= 5) engagementLevel = 'High';
+    else if (engagementScore >= 3) engagementLevel = 'Medium';
+    
+    // Determine recency
+    const now = new Date();
+    const created = item.createdAt ? new Date(item.createdAt) : now;
+    const daysSinceAdded = Math.floor((now.getTime() - created.getTime()) / (1000 * 60 * 60 * 24));
+    
+    let recency = 'Old';
+    if (daysSinceAdded <= 7) recency = 'Recent';
+    else if (daysSinceAdded <= 30) recency = 'This Month';
+    else if (daysSinceAdded <= 90) recency = 'This Quarter';
+    
+    return {
+      tags: finalTags,
+      useCase,
+      platform,
+      subCategory,
+      priority,
+      contentType,
+      engagementLevel,
+      recency,
+      daysSinceAdded
+    };
   };
 
   if (isLoading) {
@@ -197,13 +286,17 @@ export function DigitalAtelierSmartTable({ items, onToggleFavorite, onEdit, onDe
   return (
     <div className="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden">
       {/* Table Header */}
-      <div className="grid grid-cols-12 gap-4 px-6 py-4 bg-[#F7F7F5] text-sm font-semibold text-[#1A1A1A] border-b border-[#EAEAEA]">
+      <div className="grid grid-cols-20 gap-2 px-6 py-4 bg-[#F7F7F5] text-sm font-semibold text-[#1A1A1A] border-b border-[#EAEAEA]">
         <div className="col-span-1"></div>
         <div className="col-span-4">Name & URL</div>
+        <div className="col-span-2">Category & Sub</div>
         <div className="col-span-1">Status</div>
-        <div className="col-span-2">Category</div>
+        <div className="col-span-1">Priority</div>
         <div className="col-span-2">Key Tags</div>
-        <div className="col-span-1">Platform</div>
+        <div className="col-span-2">Use Case & Platform</div>
+        <div className="col-span-2">Content Type</div>
+        <div className="col-span-2">Activity & Engagement</div>
+        <div className="col-span-2">Added & Updated</div>
         <div className="col-span-1">Actions</div>
       </div>
 
@@ -213,13 +306,13 @@ export function DigitalAtelierSmartTable({ items, onToggleFavorite, onEdit, onDe
           const isExpanded = expandedRows.has(item.id);
           const rowData = expandedRows.get(item.id);
           const isHovered = hoveredRow === item.id;
-          const tags = generateTags(item);
+          const metadata = generateMetadata(item);
 
           return (
             <div key={item.id} className="bg-white">
               {/* Main Row */}
               <div 
-                className={`grid grid-cols-12 gap-4 px-6 py-3 cursor-pointer transition-all duration-200 ${
+                className={`grid grid-cols-20 gap-2 px-6 py-3 cursor-pointer transition-all duration-200 ${
                   isHovered ? 'bg-[#F7F7F5]' : 'bg-white'
                 } ${isExpanded ? 'bg-[#F7F7F5]' : ''}`}
                 onClick={() => toggleRowExpansion(item.id)}
@@ -248,28 +341,82 @@ export function DigitalAtelierSmartTable({ items, onToggleFavorite, onEdit, onDe
                   </div>
                 </div>
                 
+                <div className="col-span-2 flex flex-col items-start">
+                  <Badge className={`text-xs px-2 py-1 rounded-full border-0 mb-1 ${getCategoryColor(item.category || 'default')}`}>
+                    {item.category || 'Uncategorized'}
+                  </Badge>
+                  {metadata.subCategory && (
+                    <div className="text-xs text-[#888888] truncate">
+                      {metadata.subCategory}
+                    </div>
+                  )}
+                </div>
+                
                 <div className="col-span-1 flex items-center">
                   <Badge className={`text-xs px-2 py-1 rounded-full border-0 ${getStatusColor(item.status || 'Active')}`}>
                     {item.status || 'Active'}
                   </Badge>
                 </div>
                 
-                <div className="col-span-2 flex items-center">
-                  <Badge className={`text-xs px-3 py-1 rounded-full border-0 ${getCategoryColor(item.category || 'default')}`}>
-                    {item.category || 'Uncategorized'}
+                <div className="col-span-1 flex items-center">
+                  <Badge className={`text-xs px-2 py-1 rounded-full border-0 ${metadata.priority === 'High' ? 'bg-[#D88C78] text-white' : metadata.priority === 'Medium' ? 'bg-[#C8A97E] text-white' : 'bg-gray-200 text-gray-600'}`}>
+                    {metadata.priority}
                   </Badge>
                 </div>
                 
                 <div className="col-span-2 flex items-center space-x-1">
-                  {tags.map((tag, i) => (
+                  {metadata.tags.slice(0, 2).map((tag, i) => (
                     <Badge key={i} variant="outline" className="text-xs px-2 py-1 rounded-full bg-white border-[#EAEAEA] text-[#888888]">
                       {tag}
                     </Badge>
                   ))}
+                  {metadata.tags.length > 2 && (
+                    <span className="text-xs text-[#888888]">+{metadata.tags.length - 2}</span>
+                  )}
                 </div>
                 
-                <div className="col-span-1 flex items-center text-xs text-[#888888]">
-                  {getDomain(item.url || '').split('.')[0]}
+                <div className="col-span-2 flex flex-col items-start">
+                  <div className="text-xs font-medium text-[#1A1A1A] truncate">
+                    {metadata.useCase}
+                  </div>
+                  <div className="text-xs text-[#888888] truncate">
+                    {metadata.platform}
+                  </div>
+                </div>
+                
+                <div className="col-span-2 flex flex-col items-start">
+                  <div className="text-xs font-medium text-[#1A1A1A] truncate">
+                    {metadata.contentType}
+                  </div>
+                  <div className="text-xs text-[#888888] truncate">
+                    {item.summary ? 'AI Processed' : 'Raw Content'}
+                  </div>
+                </div>
+                
+                <div className="col-span-2 flex flex-col items-start">
+                  <div className="text-xs font-medium text-[#1A1A1A] flex items-center">
+                    <div className={`w-2 h-2 rounded-full mr-2 ${
+                      metadata.engagementLevel === 'High' ? 'bg-[#9DB19B]' : 
+                      metadata.engagementLevel === 'Medium' ? 'bg-[#C8A97E]' : 'bg-gray-300'
+                    }`}></div>
+                    {metadata.engagementLevel} Activity
+                  </div>
+                  <div className="text-xs text-[#888888] truncate">
+                    {metadata.recency}
+                  </div>
+                </div>
+                
+                <div className="col-span-2 flex flex-col items-start text-xs text-[#888888]">
+                  <div className="flex items-center">
+                    <Calendar className="h-3 w-3 mr-1" />
+                    Added {item.createdAt ? formatDate(new Date(item.createdAt)) : 'recently'}
+                  </div>
+                  {item.updatedAt && item.updatedAt !== item.createdAt && (
+                    <div className="flex items-center">
+                      <Clock className="h-3 w-3 mr-1" />
+                      Updated {formatDate(new Date(item.updatedAt))}
+                    </div>
+                  )}
                 </div>
                 
                 <div className="col-span-1 flex items-center justify-end space-x-1">
@@ -351,7 +498,7 @@ export function DigitalAtelierSmartTable({ items, onToggleFavorite, onEdit, onDe
                           </Button>
                         </div>
                         <p className="text-sm text-[#1A1A1A] leading-relaxed">
-                          {item.summary || 'No summary available. Click "Regenerate" to create an AI-powered summary of this content.'}
+                          {item.summary || `This ${metadata.contentType.toLowerCase()} from ${metadata.platform} appears to be related to ${item.category || 'general resources'}. Click "Regenerate" to create an AI-powered summary of this content based on its URL and metadata.`}
                         </p>
                       </Card>
 
@@ -434,6 +581,11 @@ export function DigitalAtelierSmartTable({ items, onToggleFavorite, onEdit, onDe
                                 <SelectItem value="Marketing">Marketing</SelectItem>
                               </SelectContent>
                             </Select>
+                            {metadata.subCategory && (
+                              <div className="mt-1 text-xs text-[#888888]">
+                                Sub-category: {metadata.subCategory}
+                              </div>
+                            )}
                           </div>
 
                           <div>
@@ -455,9 +607,27 @@ export function DigitalAtelierSmartTable({ items, onToggleFavorite, onEdit, onDe
                           </div>
 
                           <div>
+                            <label className="text-xs font-semibold text-[#888888] uppercase tracking-wide">Content Details</label>
+                            <div className="mt-2 space-y-2">
+                              <div className="text-xs">
+                                <span className="font-medium">Type:</span> {metadata.contentType}
+                              </div>
+                              <div className="text-xs">
+                                <span className="font-medium">Platform:</span> {metadata.platform}
+                              </div>
+                              <div className="text-xs">
+                                <span className="font-medium">Use Case:</span> {metadata.useCase}
+                              </div>
+                              <div className="text-xs">
+                                <span className="font-medium">Engagement:</span> {metadata.engagementLevel}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div>
                             <label className="text-xs font-semibold text-[#888888] uppercase tracking-wide">Tags</label>
                             <div className="mt-2 flex flex-wrap gap-2">
-                              {tags.map((tag, i) => (
+                              {(item.tags || metadata.tags || []).map((tag, i) => (
                                 <Badge key={i} variant="outline" className="text-xs border-[#EAEAEA] bg-white">
                                   {tag}
                                 </Badge>
