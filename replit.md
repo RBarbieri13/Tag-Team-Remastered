@@ -4,15 +4,14 @@
 A sophisticated AI-powered knowledge management application featuring the "Digital Atelier" design philosophy - a high-end creative suite aesthetic with clean typography, sophisticated color palette, and minimalist gallery-like interface.
 
 ## Recent Changes
-✓ **2024-12-24**: Fixed broken table layout and implemented true Digital Atelier structure
-- Diagnosed and fixed core layout problem: disconnected column headers and floating data
-- Re-established proper grid with strict column alignment for scannability
-- Implemented compact 48px rows with 12px padding for high density
-- Added content type icons (🔗 Link, 📄 Doc, 🎬 Video) for visual clarity
-- Applied disciplined typography: 14px semibold for names, 12px regular for secondary text
-- Used pure white canvas (#FFFFFF) with greige frame (#F7F7F5) and subtle borders (#EAEAEA)
-- Removed all vertical borders, kept only horizontal row separators
-- Created instantly scannable interface with proper left-to-right eye movement
+✓ **2024-12-24**: Refined horizontal table layout for optimal scannability
+- Fixed vertical stacking issue: moved all tags and data to horizontal layouts within cells
+- Unified app frame: changed top bar to match greige sidebar (#F7F7F5) for cohesive architecture
+- Applied sophisticated muted color palette: Terracotta, Sage Green, Dusty Blue, Ochre for categories
+- Made Key Tags neutral light gray to differentiate from important colored Category tags
+- Simplified Use Case column by removing redundant Platform info (icons already show content type)
+- Polished navigation: removed blue background, used bold font for active states
+- Achieved true horizontal rhythm with perfectly aligned row elements
 
 ## Project Architecture
 

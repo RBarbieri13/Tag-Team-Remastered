@@ -14,14 +14,14 @@ interface FixedDigitalAtelierTableProps {
   isLoading?: boolean;
 }
 
-// Muted color palette for categories
+// Sophisticated muted color palette for categories
 const CATEGORY_COLORS = {
   'AI Tools': 'bg-[#D88C78] text-white', // Terracotta
   'SaaS': 'bg-[#9DB19B] text-white', // Sage Green
   'Development': 'bg-[#8AA1B1] text-white', // Dusty Blue
   'Design': 'bg-[#C8A97E] text-white', // Ochre
   'Marketing': 'bg-[#D88C78] text-white', // Terracotta
-  'default': 'bg-gray-100 text-gray-700'
+  'default': 'bg-[#C8A97E] text-white'
 };
 
 const STATUS_COLORS = {
@@ -120,7 +120,7 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
           <div className="col-span-2">Category / Sub</div>
           <div className="col-span-2">Key Tags</div>
           <div className="col-span-1">Status</div>
-          <div className="col-span-2">Use Case / Platform</div>
+          <div className="col-span-2">Use Case</div>
           <div className="col-span-1">Actions</div>
         </div>
       </div>
@@ -158,28 +158,34 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
                   </div>
                 </div>
 
-                {/* Category / Sub */}
-                <div className="col-span-2 space-y-1">
-                  <Badge 
-                    className={`text-xs px-2 py-1 rounded-full border-0 ${
-                      CATEGORY_COLORS[item.category as keyof typeof CATEGORY_COLORS] || CATEGORY_COLORS.default
-                    }`}
-                  >
-                    {item.category || 'Uncategorized'}
-                  </Badge>
-                  {subCategory && (
-                    <div className="text-xs text-[#888888] truncate">{subCategory}</div>
-                  )}
+                {/* Category / Sub - Horizontal Layout */}
+                <div className="col-span-2">
+                  <div className="flex items-center gap-2">
+                    <Badge 
+                      className={`text-xs px-2 py-1 rounded-full border-0 ${
+                        CATEGORY_COLORS[item.category as keyof typeof CATEGORY_COLORS] || CATEGORY_COLORS.default
+                      }`}
+                    >
+                      {item.category || 'Uncategorized'}
+                    </Badge>
+                    {subCategory && (
+                      <Badge 
+                        variant="outline"
+                        className="text-xs px-2 py-1 rounded-full bg-white border-[#EAEAEA] text-[#888888]"
+                      >
+                        {subCategory}
+                      </Badge>
+                    )}
+                  </div>
                 </div>
 
-                {/* Key Tags */}
+                {/* Key Tags - Horizontal Layout with Neutral Colors */}
                 <div className="col-span-2">
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex items-center gap-1">
                     {smartTags.map((tag, i) => (
                       <Badge 
                         key={i}
-                        variant="outline" 
-                        className="text-xs px-2 py-0.5 rounded-full bg-white border-[#EAEAEA] text-[#888888]"
+                        className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border-0"
                       >
                         #{tag}
                       </Badge>
@@ -198,10 +204,9 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
                   </Badge>
                 </div>
 
-                {/* Use Case / Platform */}
+                {/* Use Case - Simplified Single Line */}
                 <div className="col-span-2">
                   <div className="text-sm text-[#1A1A1A] truncate">{useCase}</div>
-                  <div className="text-xs text-[#888888] truncate">{contentType}</div>
                 </div>
 
                 {/* Actions */}
