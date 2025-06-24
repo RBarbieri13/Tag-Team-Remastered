@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { DenseKnowledgeTable } from "@/components/dense-knowledge-table";
 import { HubCommandBar } from "@/components/hub-command-bar";
-import { SmartTable } from "@/components/smart-table";
+import { DigitalAtelierSmartTable } from "@/components/digital-atelier-smart-table";
 import { AddKnowledgeModal } from "@/components/add-knowledge-modal";
 import { EnhancedAddItemModal } from "@/components/enhanced-add-item-modal";
 import { useNotificationContext } from "@/components/notification-provider";
@@ -275,7 +275,7 @@ export default function KnowledgeBase() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-[#F7F7F5] flex">
       {/* Hub Command Bar */}
       <HubCommandBar
         onNavigate={(path) => window.location.href = path}
@@ -289,7 +289,7 @@ export default function KnowledgeBase() {
       {/* Main Content */}
       <div className="flex-1 ml-16">
         {/* Page Header */}
-        <div className="border-b border-gray-200 bg-white px-6 py-4">
+        <div className="border-b border-[#EAEAEA] bg-[#F7F7F5] px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-semibold text-gray-900">Knowledge Base</h1>
@@ -299,7 +299,7 @@ export default function KnowledgeBase() {
             </div>
             <div className="flex items-center gap-3">
               {/* Enhanced View Mode Toggle */}
-              <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-1">
+              <div className="flex rounded-lg border border-[#EAEAEA] bg-white p-1">
                 <Button
                   variant={viewMode === 'list' ? 'default' : 'ghost'}
                   size="sm"
@@ -328,7 +328,7 @@ export default function KnowledgeBase() {
               
               <Button
                 onClick={() => setIsAddModalOpen(true)}
-                className="bg-purple-600 hover:bg-purple-700"
+                className="bg-[#585076] hover:bg-[#4a4465] text-white"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Add Knowledge Item
@@ -377,14 +377,13 @@ export default function KnowledgeBase() {
             </Button>
           </div>
 
-          {/* Smart Table with Expandable Rows */}
-          <SmartTable
+          {/* Digital Atelier Smart Table with Expandable Rows */}
+          <DigitalAtelierSmartTable
             items={filteredItems}
             onToggleFavorite={handleToggleFavorite}
             onEdit={handleEditItem}
             onDelete={handleDeleteItem}
             isLoading={isLoadingItems}
-            viewMode={viewMode}
           />
         </div>
       </div>
