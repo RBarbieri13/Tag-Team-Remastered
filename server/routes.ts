@@ -203,6 +203,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate AI summary for knowledge item
+  app.post("/api/knowledge-items/:id/generate-summary", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const item = await storage.getKnowledgeItem(id);
+      
+      if (!item) {
+        return res.status(404).json({ message: "Knowledge item not found" });
+      }
+
+      // Use AI categorization service to generate summary
+      const { categorizeKnowledgeItem } = await import('./services/aiCategorizationService');
+      const result = await categorizeKnowledgeItem(item);
+      
+      // Update item with new summary
+      const updatedItem = await storage.updateKnowledgeItem(id, {
+        summary: result.description || result.reasoning,
+        description: result.description
+      });
+      
+      res.json({ success: true, summary: result.description || result.reasoning, item: updatedItem });
+    } catch (error) {
+      console.error('Error generating summary:', error);
+      res.status(500).json({ message: "Failed to generate summary" });
+    }
+  });
+
   // Enhanced content processing endpoints
   app.post('/api/content/analyze', async (req, res) => {
     try {
