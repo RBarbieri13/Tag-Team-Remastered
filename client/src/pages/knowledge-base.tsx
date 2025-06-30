@@ -337,8 +337,8 @@ export default function KnowledgeBase() {
           </div>
         </div>
 
-        {/* Main Content Area - White Canvas */}
-        <div className="px-6 py-6 bg-white min-h-screen">
+        {/* Main Content Area - Maximized Space */}
+        <div className="px-4 py-4 bg-white min-h-screen">
           {/* Quick Filters */}
           <div className="mb-6 flex flex-wrap gap-4">
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>

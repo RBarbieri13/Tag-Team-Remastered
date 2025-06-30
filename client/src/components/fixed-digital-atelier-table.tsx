@@ -14,21 +14,24 @@ interface FixedDigitalAtelierTableProps {
   isLoading?: boolean;
 }
 
-// Sophisticated muted color palette for categories
+// Vibrant color palette for better visibility
 const CATEGORY_COLORS = {
-  'AI Tools': 'bg-[#D88C78] text-white', // Terracotta
-  'SaaS': 'bg-[#9DB19B] text-white', // Sage Green
-  'Development': 'bg-[#8AA1B1] text-white', // Dusty Blue
-  'Design': 'bg-[#C8A97E] text-white', // Ochre
-  'Marketing': 'bg-[#D88C78] text-white', // Terracotta
-  'default': 'bg-[#C8A97E] text-white'
+  'AI Tools': 'bg-red-500 text-white',
+  'SaaS': 'bg-green-500 text-white', 
+  'Development': 'bg-blue-500 text-white',
+  'Design': 'bg-purple-500 text-white',
+  'Marketing': 'bg-orange-500 text-white',
+  'E-commerce': 'bg-yellow-500 text-black',
+  'Education': 'bg-indigo-500 text-white',
+  'Uncategorized': 'bg-gray-500 text-white',
+  'default': 'bg-gray-500 text-white'
 };
 
 const STATUS_COLORS = {
-  'Active': 'bg-[#9DB19B] text-white',
-  'Pending': 'bg-[#C8A97E] text-white',
-  'Processing': 'bg-[#8AA1B1] text-white',
-  'Archived': 'bg-gray-200 text-gray-600'
+  'Active': 'bg-green-600 text-white',
+  'Pending': 'bg-yellow-600 text-white',
+  'Processing': 'bg-blue-600 text-white',
+  'Archived': 'bg-gray-500 text-white'
 };
 
 export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDelete, isLoading }: FixedDigitalAtelierTableProps) {
@@ -95,8 +98,18 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
     else if (item.category === 'Development') useCase = 'Code Library';
     else if (item.category === 'Design') useCase = 'Design Assets';
     else if (item.category === 'SaaS') useCase = 'Business Tools';
+    else if (item.category === 'E-commerce') useCase = 'E-commerce';
+    else if (item.category === 'Education') useCase = 'Learning';
     
-    return { subCategory, smartTags: smartTags.slice(0, 2), useCase };
+    // Priority based on favorite and recency
+    let priority = 'Normal';
+    if (item.favorite) priority = 'High';
+    else if (item.createdAt) {
+      const daysSince = Math.floor((Date.now() - new Date(item.createdAt).getTime()) / (1000 * 60 * 60 * 24));
+      if (daysSince <= 7) priority = 'Recent';
+    }
+    
+    return { subCategory, smartTags: smartTags.slice(0, 2), useCase, priority };
   };
 
   if (isLoading) {
@@ -113,14 +126,17 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
 
   return (
     <div className="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden">
-      {/* Fixed Table Header */}
-      <div className="bg-[#F7F7F5] border-b border-[#EAEAEA] px-6 py-3">
-        <div className="grid grid-cols-12 gap-4 text-sm font-semibold text-[#1A1A1A]">
-          <div className="col-span-4">Name & Content Type</div>
+      {/* Enhanced Table Header with More Columns */}
+      <div className="bg-[#F7F7F5] border-b border-[#EAEAEA] px-4 py-3">
+        <div className="grid grid-cols-16 gap-2 text-sm font-semibold text-[#1A1A1A]">
+          <div className="col-span-3">Name & Content Type</div>
           <div className="col-span-2">Category / Sub</div>
           <div className="col-span-2">Key Tags</div>
           <div className="col-span-1">Status</div>
           <div className="col-span-2">Use Case</div>
+          <div className="col-span-2">Platform & Source</div>
+          <div className="col-span-2">Date Added</div>
+          <div className="col-span-1">Priority</div>
           <div className="col-span-1">Actions</div>
         </div>
       </div>
@@ -129,40 +145,39 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
       <div className="divide-y divide-[#EAEAEA]">
         {items.map((item) => {
           const { icon: ContentIcon, contentType, domain } = getContentInfo(item);
-          const { subCategory, smartTags, useCase } = getSmartMetadata(item);
+          const { subCategory, smartTags, useCase, priority } = getSmartMetadata(item);
           const isHovered = hoveredRow === item.id;
 
           return (
             <div
               key={item.id}
-              className={`px-6 py-3 transition-colors duration-150 ${
-                isHovered ? 'bg-[#F7F7F5]' : 'bg-white'
+              className={`px-4 py-2 transition-colors duration-150 border-b border-gray-100 hover:bg-blue-50 cursor-pointer ${
+                isHovered ? 'bg-blue-50' : 'bg-white'
               }`}
               onMouseEnter={() => setHoveredRow(item.id)}
               onMouseLeave={() => setHoveredRow(null)}
+              onClick={() => window.open(item.url, '_blank')}
             >
-              <div className="grid grid-cols-12 gap-4 items-center">
+              <div className="grid grid-cols-16 gap-2 items-center text-sm">
                 {/* Name & Content Type */}
-                <div className="col-span-4 min-w-0">
+                <div className="col-span-3 min-w-0">
                   <div className="flex items-center space-x-2">
-                    <div className="text-sm font-semibold text-[#1A1A1A] truncate">
+                    <ContentIcon className="h-4 w-4 text-blue-500 flex-shrink-0" />
+                    <div className="font-medium text-gray-900 truncate">
                       {item.name || 'Untitled'}
                     </div>
                     {item.favorite && (
-                      <Star className="h-4 w-4 fill-[#585076] text-[#585076] flex-shrink-0" />
+                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400 flex-shrink-0" />
                     )}
                   </div>
-                  <div className="flex items-center space-x-1 mt-1">
-                    <ContentIcon className="h-3 w-3 text-[#888888] flex-shrink-0" />
-                    <span className="text-xs text-[#888888] truncate">{domain}</span>
-                  </div>
+                  <div className="text-xs text-gray-500 truncate mt-0.5">{domain}</div>
                 </div>
 
                 {/* Category / Sub - Horizontal Layout */}
                 <div className="col-span-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
                     <Badge 
-                      className={`text-xs px-2 py-1 rounded-full border-0 ${
+                      className={`text-xs px-2 py-1 rounded ${
                         CATEGORY_COLORS[item.category as keyof typeof CATEGORY_COLORS] || CATEGORY_COLORS.default
                       }`}
                     >
@@ -171,7 +186,7 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
                     {subCategory && (
                       <Badge 
                         variant="outline"
-                        className="text-xs px-2 py-1 rounded-full bg-white border-[#EAEAEA] text-[#888888]"
+                        className="text-xs px-1 py-0.5 rounded bg-gray-100 text-gray-600 border-0"
                       >
                         {subCategory}
                       </Badge>
@@ -179,13 +194,15 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
                   </div>
                 </div>
 
-                {/* Key Tags - Horizontal Layout with Neutral Colors */}
+                {/* Key Tags - Vibrant Colors */}
                 <div className="col-span-2">
                   <div className="flex items-center gap-1">
                     {smartTags.map((tag, i) => (
                       <Badge 
                         key={i}
-                        className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border-0"
+                        className={`text-xs px-2 py-0.5 rounded ${
+                          i === 0 ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'
+                        }`}
                       >
                         #{tag}
                       </Badge>
@@ -196,7 +213,7 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
                 {/* Status */}
                 <div className="col-span-1">
                   <Badge 
-                    className={`text-xs px-2 py-1 rounded-full border-0 ${
+                    className={`text-xs px-2 py-1 rounded ${
                       STATUS_COLORS[item.status as keyof typeof STATUS_COLORS] || STATUS_COLORS.Active
                     }`}
                   >
@@ -204,33 +221,63 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
                   </Badge>
                 </div>
 
-                {/* Use Case - Simplified Single Line */}
+                {/* Use Case */}
                 <div className="col-span-2">
-                  <div className="text-sm text-[#1A1A1A] truncate">{useCase}</div>
+                  <div className="text-sm text-gray-700 font-medium truncate">{useCase}</div>
+                </div>
+
+                {/* Platform & Source */}
+                <div className="col-span-2">
+                  <div className="text-sm text-gray-600 truncate">{contentType}</div>
+                  <div className="text-xs text-gray-400 truncate">{domain}</div>
+                </div>
+
+                {/* Date Added */}
+                <div className="col-span-2">
+                  <div className="text-xs text-gray-600">
+                    {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Unknown'}
+                  </div>
+                </div>
+
+                {/* Priority */}
+                <div className="col-span-1">
+                  <Badge 
+                    className={`text-xs px-1 py-0.5 rounded ${
+                      priority === 'High' ? 'bg-red-100 text-red-700' : 
+                      priority === 'Recent' ? 'bg-green-100 text-green-700' : 
+                      'bg-gray-100 text-gray-600'
+                    }`}
+                  >
+                    {priority}
+                  </Badge>
                 </div>
 
                 {/* Actions */}
-                <div className="col-span-1 flex items-center justify-end space-x-1">
+                <div className="col-span-1 flex items-center justify-center space-x-1">
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => onToggleFavorite(item.id)}
-                    className="h-8 w-8 p-0 hover:bg-[#F7F7F5]"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleFavorite(item.id);
+                    }}
+                    className="h-6 w-6 p-0 hover:bg-yellow-100"
                   >
-                    <Star className={`h-4 w-4 ${
-                      item.favorite ? 'fill-[#585076] text-[#585076]' : 'text-[#888888]'
+                    <Star className={`h-3 w-3 ${
+                      item.favorite ? 'fill-yellow-400 text-yellow-400' : 'text-gray-400'
                     }`} />
                   </Button>
-                  {isHovered && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 w-8 p-0 hover:bg-[#F7F7F5]"
-                      onClick={() => onEdit(item)}
-                    >
-                      <MoreHorizontal className="h-4 w-4 text-[#888888]" />
-                    </Button>
-                  )}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 w-6 p-0 hover:bg-blue-100"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEdit(item);
+                    }}
+                  >
+                    <MoreHorizontal className="h-3 w-3 text-gray-400" />
+                  </Button>
                 </div>
               </div>
             </div>
