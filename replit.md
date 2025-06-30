@@ -37,9 +37,10 @@ A sophisticated AI-powered knowledge management application featuring the "Digit
 ## User Preferences
 - Demands proper table structure with strict column alignment for scannability
 - Values extremely high information density with compact rows (12px padding)
-- Prefers sophisticated, minimalist design over busy interfaces
-- Appreciates command-driven workflows for efficiency
-- Likes harmonious color palettes over rainbow tag systems
+- Requires 30-40 rows visible on one page with fixed row heights
+- Wants ultra-condensed grid format with minimal spacing
+- Prefers dark sidebar (not white) for better contrast
+- Likes vibrant colors for categories and tags for quick identification
 - Wants instant visual recognition of content types through icons
 - Requires disciplined typography with consistent font weights and sizes
 

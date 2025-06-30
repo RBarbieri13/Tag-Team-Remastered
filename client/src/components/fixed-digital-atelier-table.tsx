@@ -104,8 +104,8 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
     // Priority based on favorite and recency
     let priority = 'Normal';
     if (item.favorite) priority = 'High';
-    else if (item.createdAt) {
-      const daysSince = Math.floor((Date.now() - new Date(item.createdAt).getTime()) / (1000 * 60 * 60 * 24));
+    else if (item.dateAdded) {
+      const daysSince = Math.floor((Date.now() - new Date(item.dateAdded).getTime()) / (1000 * 60 * 60 * 24));
       if (daysSince <= 7) priority = 'Recent';
     }
     
@@ -127,17 +127,17 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
   return (
     <div className="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden">
       {/* Enhanced Table Header with More Columns */}
-      <div className="bg-[#F7F7F5] border-b border-[#EAEAEA] px-4 py-3">
-        <div className="grid grid-cols-16 gap-2 text-sm font-semibold text-[#1A1A1A]">
-          <div className="col-span-3">Name & Content Type</div>
-          <div className="col-span-2">Category / Sub</div>
-          <div className="col-span-2">Key Tags</div>
+      <div className="bg-gray-100 border-b border-gray-300 px-2 py-2">
+        <div className="grid grid-cols-16 gap-1 text-xs font-semibold text-gray-700">
+          <div className="col-span-3">Name & Type</div>
+          <div className="col-span-2">Category</div>
+          <div className="col-span-2">Tags</div>
           <div className="col-span-1">Status</div>
           <div className="col-span-2">Use Case</div>
-          <div className="col-span-2">Platform & Source</div>
-          <div className="col-span-2">Date Added</div>
+          <div className="col-span-2">Platform</div>
+          <div className="col-span-2">Date</div>
           <div className="col-span-1">Priority</div>
-          <div className="col-span-1">Actions</div>
+          <div className="col-span-1">★</div>
         </div>
       </div>
 
@@ -151,91 +151,83 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
           return (
             <div
               key={item.id}
-              className={`px-4 py-2 transition-colors duration-150 border-b border-gray-100 hover:bg-blue-50 cursor-pointer ${
+              className={`px-2 py-1 transition-colors duration-150 border-b border-gray-200 hover:bg-blue-50 cursor-pointer h-8 ${
                 isHovered ? 'bg-blue-50' : 'bg-white'
               }`}
               onMouseEnter={() => setHoveredRow(item.id)}
               onMouseLeave={() => setHoveredRow(null)}
               onClick={() => window.open(item.url, '_blank')}
             >
-              <div className="grid grid-cols-16 gap-2 items-center text-sm">
+              <div className="grid grid-cols-16 gap-1 items-center text-xs h-full">
                 {/* Name & Content Type */}
-                <div className="col-span-3 min-w-0">
-                  <div className="flex items-center space-x-2">
-                    <ContentIcon className="h-4 w-4 text-blue-500 flex-shrink-0" />
-                    <div className="font-medium text-gray-900 truncate">
-                      {item.name || 'Untitled'}
-                    </div>
-                    {item.favorite && (
-                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400 flex-shrink-0" />
-                    )}
+                <div className="col-span-3 min-w-0 flex items-center space-x-1">
+                  <ContentIcon className="h-3 w-3 text-blue-500 flex-shrink-0" />
+                  <div className="font-medium text-gray-900 truncate text-xs">
+                    {item.name || 'Untitled'}
                   </div>
-                  <div className="text-xs text-gray-500 truncate mt-0.5">{domain}</div>
+                  {item.favorite && (
+                    <Star className="h-3 w-3 fill-yellow-400 text-yellow-400 flex-shrink-0" />
+                  )}
                 </div>
 
                 {/* Category / Sub - Horizontal Layout */}
-                <div className="col-span-2">
-                  <div className="flex items-center gap-1">
+                <div className="col-span-2 flex items-center gap-1">
+                  <Badge 
+                    className={`text-xs px-1 py-0.5 rounded ${
+                      CATEGORY_COLORS[item.category as keyof typeof CATEGORY_COLORS] || CATEGORY_COLORS.default
+                    }`}
+                  >
+                    {(item.category || 'Uncategorized').substring(0, 8)}
+                  </Badge>
+                  {subCategory && (
                     <Badge 
-                      className={`text-xs px-2 py-1 rounded ${
-                        CATEGORY_COLORS[item.category as keyof typeof CATEGORY_COLORS] || CATEGORY_COLORS.default
-                      }`}
+                      variant="outline"
+                      className="text-xs px-1 py-0.5 rounded bg-gray-100 text-gray-600 border-0"
                     >
-                      {item.category || 'Uncategorized'}
+                      {subCategory.substring(0, 6)}
                     </Badge>
-                    {subCategory && (
-                      <Badge 
-                        variant="outline"
-                        className="text-xs px-1 py-0.5 rounded bg-gray-100 text-gray-600 border-0"
-                      >
-                        {subCategory}
-                      </Badge>
-                    )}
-                  </div>
+                  )}
                 </div>
 
                 {/* Key Tags - Vibrant Colors */}
-                <div className="col-span-2">
-                  <div className="flex items-center gap-1">
-                    {smartTags.map((tag, i) => (
-                      <Badge 
-                        key={i}
-                        className={`text-xs px-2 py-0.5 rounded ${
-                          i === 0 ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'
-                        }`}
-                      >
-                        #{tag}
-                      </Badge>
-                    ))}
-                  </div>
+                <div className="col-span-2 flex items-center gap-1">
+                  {smartTags.slice(0, 2).map((tag, i) => (
+                    <Badge 
+                      key={i}
+                      className={`text-xs px-1 py-0.5 rounded ${
+                        i === 0 ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'
+                      }`}
+                    >
+                      #{tag.substring(0, 5)}
+                    </Badge>
+                  ))}
                 </div>
 
                 {/* Status */}
                 <div className="col-span-1">
                   <Badge 
-                    className={`text-xs px-2 py-1 rounded ${
+                    className={`text-xs px-1 py-0.5 rounded ${
                       STATUS_COLORS[item.status as keyof typeof STATUS_COLORS] || STATUS_COLORS.Active
                     }`}
                   >
-                    {item.status || 'Active'}
+                    {(item.status || 'Active').substring(0, 6)}
                   </Badge>
                 </div>
 
                 {/* Use Case */}
                 <div className="col-span-2">
-                  <div className="text-sm text-gray-700 font-medium truncate">{useCase}</div>
+                  <div className="text-xs text-gray-700 font-medium truncate">{useCase}</div>
                 </div>
 
                 {/* Platform & Source */}
                 <div className="col-span-2">
-                  <div className="text-sm text-gray-600 truncate">{contentType}</div>
-                  <div className="text-xs text-gray-400 truncate">{domain}</div>
+                  <div className="text-xs text-gray-600 truncate">{contentType}</div>
                 </div>
 
                 {/* Date Added */}
                 <div className="col-span-2">
                   <div className="text-xs text-gray-600">
-                    {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Unknown'}
+                    {item.dateAdded ? new Date(item.dateAdded).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) : 'Unknown'}
                   </div>
                 </div>
 
@@ -248,12 +240,12 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
                       'bg-gray-100 text-gray-600'
                     }`}
                   >
-                    {priority}
+                    {priority.substring(0, 4)}
                   </Badge>
                 </div>
 
                 {/* Actions */}
-                <div className="col-span-1 flex items-center justify-center space-x-1">
+                <div className="col-span-1 flex items-center justify-center">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -261,22 +253,11 @@ export function FixedDigitalAtelierTable({ items, onToggleFavorite, onEdit, onDe
                       e.stopPropagation();
                       onToggleFavorite(item.id);
                     }}
-                    className="h-6 w-6 p-0 hover:bg-yellow-100"
+                    className="h-5 w-5 p-0 hover:bg-yellow-100"
                   >
                     <Star className={`h-3 w-3 ${
                       item.favorite ? 'fill-yellow-400 text-yellow-400' : 'text-gray-400'
                     }`} />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 w-6 p-0 hover:bg-blue-100"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEdit(item);
-                    }}
-                  >
-                    <MoreHorizontal className="h-3 w-3 text-gray-400" />
                   </Button>
                 </div>
               </div>

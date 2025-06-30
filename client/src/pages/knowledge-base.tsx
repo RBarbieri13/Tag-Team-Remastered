@@ -338,12 +338,12 @@ export default function KnowledgeBase() {
         </div>
 
         {/* Main Content Area - Maximized Space */}
-        <div className="px-4 py-4 bg-white min-h-screen">
-          {/* Quick Filters */}
-          <div className="mb-6 flex flex-wrap gap-4">
+        <div className="px-2 py-2 bg-white min-h-screen">
+          {/* Compact Filters */}
+          <div className="mb-2 flex flex-wrap gap-2">
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Filter by category" />
+              <SelectTrigger className="w-40 h-8 text-xs">
+                <SelectValue placeholder="Category" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
@@ -356,11 +356,11 @@ export default function KnowledgeBase() {
             </Select>
 
             <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-              <SelectTrigger className="w-32">
+              <SelectTrigger className="w-28 h-8 text-xs">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="all">All</SelectItem>
                 <SelectItem value="Active">Active</SelectItem>
                 <SelectItem value="Pending">Pending</SelectItem>
                 <SelectItem value="Processing">Processing</SelectItem>
