@@ -13,8 +13,6 @@ export interface IStorage {
   getKnowledgeItemByUrl(url: string): Promise<KnowledgeItem | undefined>;
   getAllKnowledgeItems(): Promise<KnowledgeItem[]>;
   updateKnowledgeItem(id: number, updates: Partial<InsertKnowledgeItem>): Promise<KnowledgeItem | undefined>;
-  getUnprocessedItems(): Promise<KnowledgeItem[]>;
-  markItemAsProcessed(id: number, outline: any, summary: string, extractedText: string): Promise<boolean>;
   deleteKnowledgeItem(id: number): Promise<boolean>;
   searchKnowledgeItems(query: string): Promise<KnowledgeItem[]>;
   getKnowledgeItemsByCategory(category: string): Promise<KnowledgeItem[]>;
@@ -121,33 +119,6 @@ export class DatabaseStorage implements IStorage {
       .from(knowledgeItems)
       .where(eq(knowledgeItems.favorite, true))
       .orderBy(desc(knowledgeItems.dateAdded));
-  }
-
-  async getUnprocessedItems(): Promise<KnowledgeItem[]> {
-    return await db
-      .select()
-      .from(knowledgeItems)
-      .where(eq(knowledgeItems.processed, false))
-      .orderBy(desc(knowledgeItems.dateAdded));
-  }
-
-  async markItemAsProcessed(id: number, outline: any, summary: string, extractedText: string): Promise<boolean> {
-    try {
-      await db.update(knowledgeItems)
-        .set({
-          processed: true,
-          outline: outline,
-          summary: summary,
-          extractedText: extractedText,
-          processingStatus: 'completed'
-        })
-        .where(eq(knowledgeItems.id, id));
-      
-      return true;
-    } catch (error) {
-      console.error('Error marking item as processed:', error);
-      return false;
-    }
   }
 
   async createYoutubeVideo(video: InsertYoutubeVideo): Promise<YoutubeVideo> {

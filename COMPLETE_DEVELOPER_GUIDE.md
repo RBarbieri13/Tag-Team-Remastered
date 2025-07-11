@@ -1,539 +1,95 @@
-# TagTeam Knowledge Hub - Complete Developer Recreation Guide
+# TagTeam Knowledge Hub - Complete Developer Guide
 
-## Table of Contents
+**Version**: 1.0  
+**Last Updated**: January 2025  
+**Contact**: Development Team  
+
+---
+
+# Table of Contents
+
 1. [Project Overview](#project-overview)
-2. [Architecture & Technology Stack](#architecture--technology-stack)
-3. [Database Schema](#database-schema)
-4. [Project Structure](#project-structure)
-5. [Dependencies & Package Configuration](#dependencies--package-configuration)
-6. [Backend Implementation](#backend-implementation)
-7. [Frontend Implementation](#frontend-implementation)
-8. [Design System & UI Components](#design-system--ui-components)
-9. [AI Integration](#ai-integration)
-10. [Environment Configuration](#environment-configuration)
-11. [Development Workflow](#development-workflow)
-12. [Deployment Instructions](#deployment-instructions)
+2. [Quick Start Guide](#quick-start-guide)
+3. [Technical Architecture](#technical-architecture)
+4. [Database Design](#database-design)
+5. [API Reference](#api-reference)
+6. [Frontend Architecture](#frontend-architecture)
+7. [AI Integration](#ai-integration)
+8. [Development Workflow](#development-workflow)
+9. [Deployment Guide](#deployment-guide)
+10. [Security & Performance](#security--performance)
+11. [Troubleshooting](#troubleshooting)
 
-## Project Overview
+---
 
-TagTeam Knowledge Hub is a sophisticated AI-powered knowledge management application featuring ultra-high information density with a "Digital Atelier" design philosophy. The application manages 173+ knowledge items across multiple categories with AI-driven categorization, content parsing, and smart tag generation.
+# Project Overview
 
-### Core Features
-- **Ultra-compact table display**: 30-40 rows visible per page with fixed 32px row heights
-- **AI-powered categorization**: Automatic content classification using GPT-4o
-- **Content parsing**: Supports PDF, DOCX, CSV, images, YouTube videos, web content
-- **Smart tagging**: AI-generated contextual tags
-- **Command-driven interface**: Natural language command bar
-- **Real-time filtering**: Category, status, and favorites filtering
-- **Clickable URLs**: Direct navigation to external resources
+## What is TagTeam Knowledge Hub?
 
-### Design Philosophy: "Digital Atelier" Alexa light 5%
-### Backend Stack
-- **Node.js** with Express.js framework
-- **TypeScript** for type safety across the stack
-- **PostgreSQL** as primary database
-- **Drizzle ORM** for database operations and migrations
-- **OpenAI API** for AI-powered features
-- **Multer** for file upload handling
+The TagTeam Knowledge Hub is a comprehensive, AI-powered knowledge management platform designed to transform content discovery through advanced AI-driven analysis and personalized learning experiences. The application serves as an intelligent repository for AI tools, development resources, and industry insights with sophisticated trending analytics and news aggregation capabilities.
 
-### AI & Content Processing
-- **OpenAI GPT-4o** for categorization and summarization
-- **Tesseract.js** for OCR text extraction from images
-- **Mammoth** for DOCX document parsing
-- **PDF-parse** for PDF text extraction
-- **Cheerio** for HTML parsing and web scraping
-- **YouTube Transcript API** for video content extraction
+## Core Value Proposition
 
-## Database Schema
+- **Intelligent Content Management**: Automatic categorization and analysis of web content using OpenAI GPT-4o
+- **Real-time Trending Analytics**: Sophisticated algorithmic ranking of AI tools with authentic data sources
+- **News Aggregation**: Multi-source news aggregation with AI-powered analysis and sentiment scoring
+- **Personalized Recommendations**: Machine learning-powered content suggestions
+- **Enterprise-grade Interface**: Dense data visualization using AG Grid for professional workflows
 
-### Core Tables
+## Technology Stack
 
-#### knowledge_items
-```sql
-CREATE TABLE knowledge_items (
-  id SERIAL PRIMARY KEY,
-  url TEXT NOT NULL,
-  name TEXT,
-  category TEXT,
-  sub_category TEXT,
-  date_added TIMESTAMP DEFAULT NOW(),
-  last_modified TIMESTAMP DEFAULT NOW(),
-  tags TEXT[],
-  description TEXT,
-  content_type TEXT,
-  domain TEXT,
-  favicon_url TEXT,
-  status TEXT DEFAULT 'Active',
-  favorite BOOLEAN DEFAULT false,
-  priority INTEGER DEFAULT 1,
-  processing_status TEXT DEFAULT 'pending',
-  ai_summary TEXT,
-  outline JSONB,
-  extracted_text TEXT
-);
-```
+### Frontend
+- **React 18**: Modern React with hooks and concurrent features
+- **TypeScript**: Type safety and enhanced developer experience
+- **Vite**: Fast build tool and development server
+- **TanStack Query**: Server state management and caching
+- **Wouter**: Lightweight client-side routing
+- **AG Grid Community**: Enterprise-grade data grid for tables
+- **Tailwind CSS**: Utility-first CSS framework
+- **Shadcn/ui**: High-quality component library
+- **Lucide React**: Modern icon library
 
-#### youtube_videos
-```sql
-CREATE TABLE youtube_videos (
-  id SERIAL PRIMARY KEY,
-  url TEXT NOT NULL UNIQUE,
-  title TEXT,
-  description TEXT,
-  duration INTEGER,
-  transcript TEXT,
-  thumbnail_url TEXT,
-  channel_name TEXT,
-  published_date TIMESTAMP,
-  created_at TIMESTAMP DEFAULT NOW()
-);
-```
+### Backend
+- **Node.js**: JavaScript runtime environment
+- **Express.js**: Web application framework
+- **TypeScript**: Server-side type safety
+- **Drizzle ORM**: Type-safe database operations
+- **PostgreSQL**: Primary database
+- **WebSocket**: Real-time communication
+- **Passport.js**: Authentication middleware
 
-#### users
-```sql
-CREATE TABLE users (
-  id SERIAL PRIMARY KEY,
-  username TEXT NOT NULL UNIQUE,
-  email TEXT,
-  password_hash TEXT,
-  created_at TIMESTAMP DEFAULT NOW()
-);
-```
+### AI & External APIs
+- **OpenAI GPT-4o**: Content analysis and categorization
+- **News API**: News aggregation service
+- **GitHub API**: Repository metrics and trending data
+- **Hacker News API**: Tech news and discussions
 
-### Additional Tables for Extended Features
+---
 
-#### news_sources, news_articles, trending_tools
-```sql
--- See shared/schema.ts for complete schema definitions
--- These tables support future AI news aggregation features
-```
+# Quick Start Guide
 
-## Project Structure
+## Prerequisites
+- Node.js 18+ installed
+- PostgreSQL 14+ (or use Replit's managed database)
+- OpenAI API key
+- News API key (optional but recommended)
 
-```
-tagteam-knowledge-hub/
-├── client/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── ui/                    # shadcn/ui components
-│   │   │   ├── fixed-digital-atelier-table.tsx
-│   │   │   └── hub-command-bar.tsx
-│   │   ├── pages/
-│   │   │   └── knowledge-base.tsx
-│   │   ├── lib/
-│   │   │   └── queryClient.ts
-│   │   ├── hooks/
-│   │   │   └── use-toast.ts
-│   │   ├── App.tsx
-│   │   ├── main.tsx
-│   │   └── index.css
-├── server/
-│   ├── services/
-│   │   ├── aiCategorizationService.ts
-│   │   ├── aiTagGenerationService.ts
-│   │   ├── contentParsingService.ts
-│   │   ├── enhancedContentProcessor.ts
-│   │   ├── bookmarkImportService.ts
-│   │   └── categoryMappingService.ts
-│   ├── routes.ts
-│   ├── storage.ts
-│   ├── db.ts
-│   ├── index.ts
-│   └── vite.ts
-├── shared/
-│   └── schema.ts                      # Drizzle schema definitions
-├── package.json
-├── drizzle.config.ts
-├── vite.config.ts
-├── tailwind.config.ts
-└── tsconfig.json
-```
+## 1-Minute Setup
+```bash
+# Clone and install
+git clone <repository-url>
+cd tagteam-knowledge-hub
+npm install
 
-## Dependencies & Package Configuration
+# Configure environment
+cp .env.example .env
+# Edit .env with your API keys
 
-### package.json (Key Dependencies)
-```json
-{
-  "dependencies": {
-    "@neondatabase/serverless": "^0.9.0",
-    "@radix-ui/react-dialog": "^1.0.5",
-    "@radix-ui/react-select": "^2.0.0",
-    "@tanstack/react-query": "^5.0.0",
-    "drizzle-orm": "^0.29.0",
-    "drizzle-zod": "^0.5.1",
-    "express": "^4.18.2",
-    "lucide-react": "^0.263.1",
-    "mammoth": "^1.6.0",
-    "openai": "^4.20.1",
-    "react": "^18.2.0",
-    "react-hook-form": "^7.45.4",
-    "tailwindcss": "^3.3.3",
-    "tesseract.js": "^5.0.0",
-    "typescript": "^5.2.2",
-    "wouter": "^2.12.1",
-    "zod": "^3.22.2"
-  },
-  "devDependencies": {
-    "@types/express": "^4.17.17",
-    "@types/multer": "^1.4.7",
-    "@vitejs/plugin-react": "^4.0.3",
-    "drizzle-kit": "^0.20.4",
-    "tsx": "^4.0.0",
-    "vite": "^4.4.5"
-  }
-}
-```
+# Initialize database
+npm run db:push
 
-### Tailwind Configuration
-```typescript
-// tailwind.config.ts
-module.exports = {
-  darkMode: ["class"],
-  content: ["./client/src/**/*.{ts,tsx}"],
-  theme: {
-    extend: {
-      colors: {
-        border: "hsl(var(--border))",
-        background: "hsl(var(--background))",
-        // Custom Digital Atelier colors defined in index.css
-      },
-      gridTemplateColumns: {
-        '16': 'repeat(16, minmax(0, 1fr))'
-      }
-    }
-  }
-}
-```
-
-## Backend Implementation
-
-### 1. Database Connection (server/db.ts)
-```typescript
-import { drizzle } from 'drizzle-orm/postgres-js';
-import { Pool } from '@neondatabase/serverless';
-import * as schema from '../shared/schema';
-
-export const pool = new Pool({ 
-  connectionString: process.env.DATABASE_URL 
-});
-export const db = drizzle({ client: pool, schema });
-```
-
-### 2. Storage Interface (server/storage.ts)
-```typescript
-export interface IStorage {
-  // Knowledge Items
-  createKnowledgeItem(item: InsertKnowledgeItem): Promise<KnowledgeItem>;
-  getAllKnowledgeItems(): Promise<KnowledgeItem[]>;
-  updateKnowledgeItem(id: number, updates: Partial<InsertKnowledgeItem>): Promise<KnowledgeItem | undefined>;
-  deleteKnowledgeItem(id: number): Promise<boolean>;
-  searchKnowledgeItems(query: string): Promise<KnowledgeItem[]>;
-  getKnowledgeItemsByCategory(category: string): Promise<KnowledgeItem[]>;
-  getFavoriteKnowledgeItems(): Promise<KnowledgeItem[]>;
-  
-  // Processing
-  getUnprocessedItems(): Promise<KnowledgeItem[]>;
-  markItemAsProcessed(id: number, outline: any, summary: string, extractedText: string): Promise<boolean>;
-}
-
-export class DatabaseStorage implements IStorage {
-  // Implementation using Drizzle ORM with PostgreSQL
-}
-```
-
-### 3. API Routes (server/routes.ts)
-```typescript
-// Key endpoints:
-// GET /api/knowledge-items - Retrieve all items with filtering
-// POST /api/knowledge-items - Create new knowledge item
-// PATCH /api/knowledge-items/:id - Update item (toggle favorite, etc.)
-// DELETE /api/knowledge-items/:id - Delete item
-// GET /api/categories - Get category statistics
-// GET /api/knowledge-items/stats - Get overall statistics
-// POST /api/knowledge-items/batch-categorize - AI categorization
-```
-
-### 4. AI Categorization Service
-```typescript
-export async function categorizeKnowledgeItem(item: KnowledgeItem): Promise<CategorySuggestion> {
-  const prompt = `Analyze this knowledge resource and categorize it:
-  
-  Name: ${item.name}
-  URL: ${item.url}
-  Description: ${item.description || 'No description'}
-  
-  Categorize into one of: AI Tools, SaaS, Development, Design, Marketing, E-commerce, Education
-  
-  Respond with JSON: {
-    "category": "category_name",
-    "subCategory": "optional_subcategory",
-    "tags": ["tag1", "tag2", "tag3"],
-    "confidence": 0.95,
-    "reasoning": "explanation"
-  }`;
-
-  const response = await openai.chat.completions.create({
-    model: "gpt-4o",
-    messages: [{ role: "user", content: prompt }],
-    response_format: { type: "json_object" }
-  });
-  
-  return JSON.parse(response.choices[0].message.content);
-}
-```
-
-### 5. Content Parsing Service
-```typescript
-export class ContentParsingService {
-  // Supports: PDF, DOCX, CSV, images (OCR), YouTube videos, web content
-  async parseContent(source: string, contentType?: string): Promise<ParsedContent>;
-  async parseYouTubeVideo(url: string): Promise<ParsedContent>;
-  async parseWebContent(url: string): Promise<ParsedContent>;
-  async parseImage(imagePath: string): Promise<ParsedContent>;
-  async generateOutline(content: ParsedContent): Promise<OutlineTree>;
-}
-```
-
-## Frontend Implementation
-
-### 1. Main Application Structure (client/src/App.tsx)
-```typescript
-import { Router, Route } from 'wouter';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import KnowledgeBase from './pages/knowledge-base';
-
-function App() {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <Router>
-        <Route path="/" component={KnowledgeBase} />
-        <Route path="/knowledge-base" component={KnowledgeBase} />
-      </Router>
-    </QueryClientProvider>
-  );
-}
-```
-
-### 2. Ultra-Compact Table Component (client/src/components/fixed-digital-atelier-table.tsx)
-
-#### Key Features:
-- **Fixed 32px row height** for maximum density
-- **16-column grid system** for precise alignment
-- **Horizontal data flow** - all elements side-by-side
-- **Vibrant color coding** for instant recognition
-- **Clickable rows** that open URLs in new tabs
-- **Smart text truncation** to fit condensed layout
-
-```typescript
-const CATEGORY_COLORS = {
-  'AI Tools': 'bg-red-500 text-white',
-  'SaaS': 'bg-green-500 text-white', 
-  'Development': 'bg-blue-500 text-white',
-  'Design': 'bg-purple-500 text-white',
-  'Marketing': 'bg-orange-500 text-white',
-  'E-commerce': 'bg-yellow-500 text-black',
-  'Education': 'bg-indigo-500 text-white'
-};
-
-// Grid structure: 16 columns total
-// col-span-3: Name & Content Type
-// col-span-2: Category / Sub
-// col-span-2: Key Tags  
-// col-span-1: Status
-// col-span-2: Use Case
-// col-span-2: Platform & Source
-// col-span-2: Date Added
-// col-span-1: Priority
-// col-span-1: Actions
-
-// Fixed row styling for ultra-compact display:
-className="px-2 py-1 h-8 cursor-pointer hover:bg-blue-50"
-```
-
-### 3. Command Bar Component (client/src/components/hub-command-bar.tsx)
-```typescript
-// Natural language command processing
-// Quick add functionality
-// Search and filter commands
-```
-
-### 4. Knowledge Base Page (client/src/pages/knowledge-base.tsx)
-
-#### Layout Structure:
-```typescript
-// Dark sidebar (w-64 bg-[#2A2A2A]) with single active menu item
-// Main content area with minimal padding (px-2 py-2)
-// Compact filter controls (h-8 text-xs)
-// Ultra-dense table display
-```
-
-#### Data Management:
-```typescript
-// TanStack Query for server state
-const { data: items } = useQuery({
-  queryKey: ["/api/knowledge-items"],
-  queryFn: async () => {
-    const response = await apiRequest("GET", "/api/knowledge-items");
-    return response.json();
-  }
-});
-
-// Filtering logic
-const filteredItems = useMemo(() => {
-  let filtered = items || [];
-  
-  if (selectedCategory !== 'all') {
-    filtered = filtered.filter(item => item.category === selectedCategory);
-  }
-  
-  if (selectedStatus !== 'all') {
-    filtered = filtered.filter(item => item.status === selectedStatus);
-  }
-  
-  if (showFavoritesOnly) {
-    filtered = filtered.filter(item => item.favorite);
-  }
-  
-  return filtered;
-}, [items, selectedCategory, selectedStatus, showFavoritesOnly]);
-```
-
-## Design System & UI Components
-
-### 1. Color Palette
-```css
-/* Digital Atelier Color System */
-:root {
-  --background: 0 0% 100%;           /* Pure White */
-  --sidebar: 0 0% 16%;               /* Dark Gray #2A2A2A */
-  --frame: 43 13% 97%;               /* Warm Greige #F7F7F5 */
-  --primary: 248 39% 39%;            /* Deep Plum #585076 */
-  --text-primary: 0 0% 10%;          /* Dark Charcoal #1A1A1A */
-  --text-secondary: 0 0% 53%;        /* Medium Gray #888888 */
-  --border: 0 0% 92%;                /* Subtle Gray #EAEAEA */
-}
-
-/* Category Colors */
-.category-ai-tools { @apply bg-red-500 text-white; }
-.category-saas { @apply bg-green-500 text-white; }
-.category-development { @apply bg-blue-500 text-white; }
-.category-design { @apply bg-purple-500 text-white; }
-.category-marketing { @apply bg-orange-500 text-white; }
-.category-ecommerce { @apply bg-yellow-500 text-black; }
-.category-education { @apply bg-indigo-500 text-white; }
-```
-
-### 2. Typography Scale
-```css
-/* Ultra-condensed typography for maximum density */
-.table-header { @apply text-xs font-semibold text-gray-700; }
-.table-cell { @apply text-xs text-gray-900; }
-.table-secondary { @apply text-xs text-gray-500; }
-.badge-text { @apply text-xs px-1 py-0.5; }
-```
-
-### 3. Grid System
-```css
-/* 16-column grid for precise table alignment */
-.grid-cols-16 {
-  grid-template-columns: repeat(16, minmax(0, 1fr));
-}
-
-/* Fixed row heights for consistency */
-.table-row {
-  @apply h-8 px-2 py-1;
-}
-```
-
-### 4. Component Patterns
-```typescript
-// Badge component with vibrant colors
-<Badge className="bg-red-500 text-white text-xs px-1 py-0.5 rounded">
-  {category}
-</Badge>
-
-// Truncated text for space efficiency
-<div className="font-medium text-gray-900 truncate text-xs">
-  {item.name || 'Untitled'}
-</div>
-
-// Icon indicators
-<ContentIcon className="h-3 w-3 text-blue-500 flex-shrink-0" />
-```
-
-## AI Integration
-
-### 1. OpenAI Configuration
-```typescript
-const openai = new OpenAI({ 
-  apiKey: process.env.OPENAI_API_KEY 
-});
-
-// Always use gpt-4o (latest model as of May 2024)
-const response = await openai.chat.completions.create({
-  model: "gpt-4o",
-  messages: [...],
-  response_format: { type: "json_object" }
-});
-```
-
-### 2. Categorization Prompts
-```typescript
-const CATEGORIZATION_PROMPT = `
-Analyze this knowledge resource and categorize it precisely:
-
-Resource Details:
-- Name: ${item.name}
-- URL: ${item.url}  
-- Domain: ${getDomain(item.url)}
-- Description: ${item.description || 'None provided'}
-
-Instructions:
-1. Choose the most appropriate primary category from: AI Tools, SaaS, Development, Design, Marketing, E-commerce, Education, Uncategorized
-2. Suggest a specific subcategory if applicable
-3. Generate 2-3 relevant tags that describe the tool's purpose or domain
-4. Provide confidence score (0-1)
-5. Explain your reasoning
-
-Respond with valid JSON only:
-{
-  "category": "primary_category",
-  "subCategory": "specific_subcategory_or_null",
-  "tags": ["tag1", "tag2", "tag3"],
-  "confidence": 0.95,
-  "reasoning": "Brief explanation of categorization logic"
-}
-`;
-```
-
-### 3. Content Processing
-```typescript
-// Outline generation for parsed content
-const OUTLINE_PROMPT = `
-Generate a hierarchical outline for this content:
-
-Content: ${text.substring(0, 4000)}
-Title: ${title}
-
-Create a structured outline with:
-- Main sections (level 1)
-- Subsections (level 2-3 as needed)
-- Brief descriptions for each section
-- Logical hierarchical organization
-
-Return JSON format:
-{
-  "sections": [
-    {
-      "id": "section-1",
-      "title": "Section Title",
-      "description": "Brief description",
-      "level": 1,
-      "children": [...]
-    }
-  ]
-}
-`;
+# Start development server
+npm run dev
 ```
 
 ## Environment Configuration
@@ -541,128 +97,1149 @@ Return JSON format:
 ### Required Environment Variables
 ```bash
 # Database
-DATABASE_URL=postgresql://username:password@host:port/database
+DATABASE_URL=postgresql://user:password@localhost:5432/knowledge_hub
+
+# AI Services (Required)
+OPENAI_API_KEY=sk-proj-...
+
+# News Aggregation (Recommended)
+NEWS_API_KEY=...
+
+# Optional External APIs
+GITHUB_TOKEN=ghp_...
+HACKER_NEWS_API_TOKEN=...
+```
+
+### Complete Environment File (.env)
+```bash
+# Core Configuration
+NODE_ENV=development
+PORT=5000
+
+# Database Configuration
+DATABASE_URL=postgresql://localhost:5432/knowledge_hub
 
 # AI Services
-OPENAI_API_KEY=sk-your-openai-api-key
+OPENAI_API_KEY=sk-proj-your-key-here
 
-# Optional: News API for future features
+# External APIs
 NEWS_API_KEY=your-news-api-key
+GITHUB_TOKEN=ghp_your-github-token
 
-# Server Configuration
-PORT=5000
-NODE_ENV=development
+# Optional Configuration
+RATE_LIMIT_WINDOW_MS=900000
+RATE_LIMIT_MAX_REQUESTS=100
+SESSION_SECRET=your-session-secret
 ```
 
-### Database Setup
-```bash
-# Install dependencies
-npm install
+---
 
-# Set up database schema
-npm run db:push
+# Technical Architecture
 
-# Optional: Seed with sample data
-npm run db:seed
+## High-Level System Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Frontend (React + TypeScript)            │
+├─────────────────────────────────────────────────────────────┤
+│  ┌─────────────────┐  ┌─────────────────┐  ┌──────────────┐ │
+│  │ Knowledge Base  │  │ Trending Tools  │  │  AI News     │ │
+│  │   AG Grid       │  │   Dashboard     │  │ Aggregator   │ │
+│  └─────────────────┘  └─────────────────┘  └──────────────┘ │
+├─────────────────────────────────────────────────────────────┤
+│                    API Layer (Express.js)                   │
+├─────────────────────────────────────────────────────────────┤
+│  ┌─────────────────┐  ┌─────────────────┐  ┌──────────────┐ │
+│  │   Knowledge     │  │   Trending      │  │     News     │ │
+│  │   Service       │  │   Analytics     │  │ Aggregation  │ │
+│  └─────────────────┘  └─────────────────┘  └──────────────┘ │
+├─────────────────────────────────────────────────────────────┤
+│                    AI Integration Layer                      │
+├─────────────────────────────────────────────────────────────┤
+│  ┌─────────────────┐  ┌─────────────────┐  ┌──────────────┐ │
+│  │    OpenAI       │  │   Content       │  │ Recommendation│ │
+│  │  Integration    │  │  Analysis       │  │    Engine    │ │
+│  └─────────────────┘  └─────────────────┘  └──────────────┘ │
+├─────────────────────────────────────────────────────────────┤
+│                  Database Layer (PostgreSQL)                │
+├─────────────────────────────────────────────────────────────┤
+│  ┌─────────────────┐  ┌─────────────────┐  ┌──────────────┐ │
+│  │ Knowledge Items │  │ Trending Tools  │  │ News Articles│ │
+│  │   Categories    │  │   Metrics       │  │  Sources     │ │
+│  └─────────────────┘  └─────────────────┘  └──────────────┘ │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-## Development Workflow
+## Design Patterns
 
-### 1. Local Development
-```bash
-# Start development server (both frontend and backend)
-npm run dev
+- **MVC Architecture**: Clear separation between models (database), views (React components), and controllers (API routes)
+- **Service Layer Pattern**: Business logic encapsulated in dedicated service classes
+- **Repository Pattern**: Data access abstracted through storage interfaces
+- **Observer Pattern**: Real-time updates via WebSocket connections
+- **Factory Pattern**: Dynamic component rendering based on data types
 
-# Database operations
-npm run db:push      # Push schema changes
-npm run db:studio    # Open Drizzle Studio
-npm run db:migrate   # Run migrations (if using migration files)
+## Project Structure
 
-# Type checking
-npm run type-check
-
-# Build for production
-npm run build
+```
+project-root/
+├── client/                     # Frontend React application
+│   ├── src/
+│   │   ├── components/        # Reusable UI components
+│   │   │   ├── ui/           # Shadcn/ui base components
+│   │   │   ├── trending-dashboard.tsx
+│   │   │   ├── enhanced-sidebar.tsx
+│   │   │   └── tool-news.tsx
+│   │   ├── pages/            # Route components
+│   │   │   ├── knowledge-base.tsx
+│   │   │   └── dashboard.tsx
+│   │   ├── lib/              # Utility functions
+│   │   ├── hooks/            # Custom React hooks
+│   │   └── App.tsx           # Main application component
+├── server/                    # Backend Express application
+│   ├── services/             # Business logic services
+│   │   ├── aiCategorizationService.ts
+│   │   ├── newsAggregationService.ts
+│   │   ├── trendingAnalyticsService.ts
+│   │   ├── knowledgeService.ts
+│   │   └── mlRecommendationEngine.ts
+│   ├── routes.ts             # API endpoint definitions
+│   ├── storage.ts            # Database abstraction layer
+│   ├── db.ts                 # Database connection
+│   └── index.ts              # Server entry point
+├── shared/                   # Shared TypeScript definitions
+│   └── schema.ts             # Database schema and types
+├── package.json              # Dependencies and scripts
+├── tailwind.config.ts        # Tailwind configuration
+├── vite.config.ts           # Vite build configuration
+└── drizzle.config.ts        # Database migration configuration
 ```
 
-### 2. Project Scripts (package.json)
+## Component Architecture
+
+```
+App
+├── Router
+│   ├── KnowledgeBase
+│   │   ├── EnhancedSidebar
+│   │   │   ├── SearchInput
+│   │   │   ├── CategoryList
+│   │   │   └── QuickAccess
+│   │   ├── KnowledgeGrid (AG Grid)
+│   │   │   ├── CustomCellRenderers
+│   │   │   ├── ActionButtons
+│   │   │   └── StatusIndicators
+│   │   └── AddItemDialog
+│   ├── TrendingDashboard
+│   │   ├── StatsHeader
+│   │   ├── FilterControls
+│   │   ├── TrendingTable (AG Grid)
+│   │   │   ├── ScoreCellRenderer
+│   │   │   ├── GrowthRateRenderer
+│   │   │   ├── MetricsRenderer
+│   │   │   └── ActionsCellRenderer
+│   │   └── ExportControls
+│   └── ToolNews
+│       ├── NewsFilters
+│       ├── ArticleList
+│       │   ├── ArticleCard
+│       │   ├── SourceBadge
+│       │   └── SentimentIndicator
+│       └── RealTimeUpdates
+```
+
+---
+
+# Database Design
+
+## Core Tables Schema
+
+### Knowledge Items
+```sql
+CREATE TABLE knowledge_items (
+  id SERIAL PRIMARY KEY,
+  url TEXT UNIQUE NOT NULL,
+  name TEXT,
+  description TEXT,
+  category TEXT,
+  sub_category TEXT,
+  company TEXT,
+  tags TEXT[],
+  status TEXT DEFAULT 'Pending',
+  favorite BOOLEAN DEFAULT false,
+  notes TEXT,
+  rating INTEGER,
+  embedding VECTOR(1536),
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+### Trending Tools
+```sql
+CREATE TABLE trending_tools (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  description TEXT,
+  category TEXT,
+  website TEXT,
+  github_url TEXT,
+  trending_score INTEGER DEFAULT 0,
+  growth_rate DECIMAL(5,2) DEFAULT 0,
+  monthly_visits INTEGER DEFAULT 0,
+  github_stars INTEGER,
+  sentiment INTEGER DEFAULT 50,
+  funding TEXT,
+  team_size INTEGER,
+  use_cases TEXT[],
+  last_updated TIMESTAMP DEFAULT NOW()
+);
+```
+
+### News Articles
+```sql
+CREATE TABLE news_articles (
+  id SERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  content TEXT,
+  summary TEXT,
+  url TEXT UNIQUE,
+  author TEXT,
+  source_id INTEGER REFERENCES news_sources(id),
+  published_at TIMESTAMP,
+  impact_score INTEGER DEFAULT 0,
+  sentiment TEXT DEFAULT 'neutral',
+  category TEXT,
+  tags TEXT[],
+  reading_time INTEGER,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+### Analytics Tables
+
+#### Trending Metrics
+```sql
+CREATE TABLE trending_metrics (
+  id SERIAL PRIMARY KEY,
+  tool_id INTEGER REFERENCES trending_tools(id),
+  metric_type TEXT NOT NULL,
+  value DECIMAL,
+  recorded_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+#### Social Mentions
+```sql
+CREATE TABLE social_mentions (
+  id SERIAL PRIMARY KEY,
+  tool_id INTEGER REFERENCES trending_tools(id),
+  platform TEXT,
+  mention_count INTEGER,
+  sentiment_score DECIMAL(3,2),
+  recorded_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+## Database Optimization
+
+### Essential Indexes
+```sql
+-- Performance indexes
+CREATE INDEX CONCURRENTLY idx_knowledge_items_category ON knowledge_items(category);
+CREATE INDEX CONCURRENTLY idx_knowledge_items_status ON knowledge_items(status);
+CREATE INDEX CONCURRENTLY idx_knowledge_items_created_at ON knowledge_items(created_at DESC);
+CREATE INDEX CONCURRENTLY idx_trending_tools_score ON trending_tools(trending_score DESC);
+CREATE INDEX CONCURRENTLY idx_news_articles_published ON news_articles(published_at DESC);
+
+-- Full-text search indexes
+CREATE INDEX CONCURRENTLY idx_knowledge_items_search 
+ON knowledge_items USING gin(to_tsvector('english', name || ' ' || description));
+
+-- Partial indexes for active items
+CREATE INDEX CONCURRENTLY idx_knowledge_items_active 
+ON knowledge_items(created_at DESC) WHERE status = 'Active';
+```
+
+---
+
+# API Reference
+
+## Base URL
+```
+Production: https://your-app.replit.app/api
+Development: http://localhost:5000/api
+```
+
+## Authentication
+Currently uses session-based authentication. Include session cookies with requests.
+
+```http
+Cookie: connect.sid=s%3A...
+```
+
+## Common Response Format
+
+### Success Response
 ```json
 {
-  "scripts": {
-    "dev": "NODE_ENV=development tsx server/index.ts",
-    "build": "vite build",
-    "db:push": "drizzle-kit push:pg",
-    "db:studio": "drizzle-kit studio",
-    "type-check": "tsc --noEmit"
+  "success": true,
+  "data": {...},
+  "meta": {
+    "total": 100,
+    "page": 1,
+    "limit": 50
   }
 }
 ```
 
-### 3. File Structure Guidelines
-```
-- All shared types in `shared/schema.ts`
-- Backend services in `server/services/`
-- Frontend components in `client/src/components/`
-- Pages in `client/src/pages/`
-- Utility functions in `client/src/lib/`
-```
-
-## Deployment Instructions
-
-### 1. Replit Deployment (Recommended)
-```yaml
-# .replit
-run = "npm run dev"
-modules = ["nodejs-20"]
-
-[deployment]
-run = ["npm", "run", "dev"]
+### Error Response
+```json
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid input parameters",
+    "details": {...}
+  }
+}
 ```
 
-### 2. Environment Setup
-1. Set `DATABASE_URL` to PostgreSQL connection string
-2. Set `OPENAI_API_KEY` for AI features
-3. Ensure all dependencies are installed
-4. Run database migrations
+## Knowledge Items API
 
-### 3. Production Considerations
-- Enable connection pooling for database
-- Set up error logging and monitoring
-- Configure CORS for production domains
-- Optimize bundle size with Vite build
-- Use environment-specific configurations
+### List Knowledge Items
+```http
+GET /api/knowledge-items
+```
 
-## Key Implementation Details
+**Query Parameters:**
+- `category` (string, optional): Filter by category
+- `status` (string, optional): Filter by status (Active, Pending, Archived)
+- `search` (string, optional): Search in name and description
+- `favorite` (boolean, optional): Filter favorites
+- `limit` (number, optional): Number of items per page (default: 50)
+- `offset` (number, optional): Skip items for pagination
 
-### 1. Ultra-Compact Table Requirements
-- **Fixed row height**: Exactly 32px (8px padding) for predictable layout
-- **30-40 rows visible**: Achieves maximum information density
-- **16-column grid**: Precise alignment across all data types
-- **Horizontal data flow**: No vertical stacking within cells
-- **Text truncation**: Smart truncation with ellipsis for space efficiency
+**Example Response:**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "url": "https://openai.com",
+      "name": "OpenAI",
+      "description": "AI research and deployment company",
+      "category": "AI Tools",
+      "subCategory": "LLM Providers",
+      "company": "OpenAI",
+      "tags": ["ai", "llm", "gpt", "api"],
+      "status": "Active",
+      "favorite": true,
+      "rating": 5,
+      "notes": "Primary AI service provider",
+      "createdAt": "2024-01-15T10:30:00Z",
+      "updatedAt": "2024-01-20T14:15:00Z"
+    }
+  ]
+}
+```
 
-### 2. AI-Powered Features
-- **Automatic categorization**: GPT-4o analyzes URL, domain, and content
-- **Smart tag generation**: Context-aware tags for better organization
-- **Content parsing**: Extracts text from multiple file formats
-- **Outline generation**: Hierarchical structure for long documents
+### Create Knowledge Item
+```http
+POST /api/knowledge-items
+```
 
-### 3. Performance Optimizations
-- **TanStack Query caching**: Efficient server state management
-- **Virtualized scrolling**: Handle large datasets efficiently
-- **Optimistic updates**: Immediate UI feedback for user actions
-- **Debounced search**: Prevent excessive API calls during typing
+**Request Body:**
+```json
+{
+  "url": "https://example.com",
+  "name": "Example Tool",
+  "description": "Optional description",
+  "category": "AI Tools",
+  "notes": "Personal notes"
+}
+```
 
-### 4. User Experience Priorities
-- **Instant visual feedback**: Hover states and loading indicators
-- **Keyboard navigation**: Full keyboard accessibility
-- **Command-driven interface**: Natural language commands
-- **Visual hierarchy**: Color coding and typography for quick scanning
+### Update Knowledge Item
+```http
+PUT /api/knowledge-items/:id
+```
 
-## Conclusion
+### Delete Knowledge Item
+```http
+DELETE /api/knowledge-items/:id
+```
 
-This guide provides complete implementation details for recreating the TagTeam Knowledge Hub application. The key to success is maintaining the ultra-compact, information-dense design while ensuring proper data flow between the AI services, database, and frontend components.
+## Trending Tools API
 
-The application's strength lies in its ability to display maximum information in minimum space while providing powerful AI-driven organization and categorization features. Pay special attention to the grid layout, color system, and fixed row heights to achieve the desired "Digital Atelier" aesthetic.
+### List Trending Tools
+```http
+GET /api/trending/tools
+```
 
-For questions or clarifications on any implementation details, refer to the existing codebase structure and the specific component implementations outlined in this guide.
+**Query Parameters:**
+- `category` (string, optional): Filter by category
+- `sort` (string, optional): Sort by score|growth|stars (default: score)
+- `order` (string, optional): asc|desc (default: desc)
+- `limit` (number, optional): Number of tools (default: 50)
+
+**Example Response:**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "name": "Gumloop",
+      "description": "No-code automation platform for AI workflows",
+      "category": "AI Workflow Automation",
+      "website": "https://gumloop.com",
+      "githubUrl": "https://github.com/gumloop/platform",
+      "trendingScore": 95,
+      "growthRate": 156.7,
+      "monthlyVisits": 245000,
+      "githubStars": 2400,
+      "sentiment": 92,
+      "funding": "$12M Series A",
+      "teamSize": 25,
+      "useCases": ["automation", "ai-workflows", "no-code"],
+      "metrics": {
+        "trafficGrowth": 156.7,
+        "socialMentions": 450,
+        "githubActivity": 85,
+        "reviewScore": 4.6
+      },
+      "lastUpdated": "2024-01-21T12:00:00Z"
+    }
+  ]
+}
+```
+
+### Refresh Trending Data
+```http
+POST /api/trending/refresh
+```
+
+## News API
+
+### List News Articles
+```http
+GET /api/news/articles
+```
+
+**Query Parameters:**
+- `category` (string, optional): Filter by category
+- `source` (string, optional): Filter by source
+- `since` (ISO date, optional): Articles since date
+- `sentiment` (string, optional): positive|negative|neutral
+- `limit` (number, optional): Articles per page
+
+### Get News Sources
+```http
+GET /api/news/sources
+```
+
+### Refresh News Feeds
+```http
+POST /api/news/refresh
+```
+
+## AI Services API
+
+### Categorize Content
+```http
+POST /api/ai/categorize
+```
+
+**Request Body:**
+```json
+{
+  "url": "https://example.com",
+  "content": "Optional content text",
+  "title": "Optional title",
+  "description": "Optional description"
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "category": "AI Tools",
+    "subCategory": "Code Generation",
+    "tags": ["ai", "coding", "automation"],
+    "confidence": 0.92,
+    "reasoning": "Content discusses AI-powered code generation tools and automation",
+    "suggestedName": "GitHub Copilot",
+    "suggestedDescription": "AI pair programmer that helps write code faster"
+  }
+}
+```
+
+## WebSocket Events
+
+### Connection
+```javascript
+const ws = new WebSocket('wss://your-app.replit.app');
+
+// Subscribe to updates
+ws.send(JSON.stringify({
+  type: 'subscribe',
+  room: 'knowledge-items'
+}));
+```
+
+### Event Types
+- `knowledge-item-created`: New item added
+- `knowledge-item-updated`: Item modified
+- `trending-data-updated`: Trending scores refreshed
+- `news-article-published`: New article available
+- `system-notification`: System messages
+
+## Rate Limiting
+
+- **General API**: 100 requests per 15 minutes per IP
+- **AI Services**: 20 requests per minute per user
+- **News Refresh**: 5 requests per hour per user
+- **Search**: 50 requests per minute per user
+
+---
+
+# Frontend Architecture
+
+## Component Structure
+
+### Knowledge Base Component
+```typescript
+interface KnowledgeBaseProps {
+  items: KnowledgeItem[];
+  categories: Category[];
+  onFilter: (category: string) => void;
+  onSearch: (query: string) => void;
+}
+
+const KnowledgeBase: React.FC<KnowledgeBaseProps> = ({ 
+  items, 
+  categories, 
+  onFilter, 
+  onSearch 
+}) => {
+  // Component implementation with AG Grid
+};
+```
+
+### Enhanced Sidebar
+```typescript
+export function EnhancedSidebar({
+  items,
+  onCategoryFilter,
+  selectedCategory,
+  onQuickSearch,
+  onAddNew,
+  isCollapsed,
+  onToggleCollapse,
+  width,
+  onWidthChange
+}: EnhancedSidebarProps) {
+  // Clean, minimal navigation interface
+}
+```
+
+### Trending Dashboard
+```typescript
+export function TrendingDashboard() {
+  // AG Grid with custom cell renderers
+  // Real-time data updates
+  // Export functionality
+}
+```
+
+## State Management
+
+The application uses TanStack Query for server state management:
+
+```typescript
+// Example query configuration
+const { data: knowledgeItems, isLoading } = useQuery({
+  queryKey: ['/api/knowledge-items', category, search],
+  queryFn: async () => {
+    const params = new URLSearchParams({
+      category: category || '',
+      search: search || ''
+    });
+    
+    const response = await fetch(`/api/knowledge-items?${params}`);
+    if (!response.ok) throw new Error('Failed to fetch items');
+    return response.json();
+  }
+});
+```
+
+## AG Grid Integration
+
+### Custom Cell Renderers
+```typescript
+const TrendingScoreCellRenderer = (params: any) => {
+  const score = params.value;
+  const getScoreColor = (score: number) => {
+    if (score >= 90) return 'bg-red-100 text-red-800 border-red-200';
+    if (score >= 80) return 'bg-orange-100 text-orange-800 border-orange-200';
+    if (score >= 70) return 'bg-blue-100 text-blue-800 border-blue-200';
+    return 'bg-gray-100 text-gray-800 border-gray-200';
+  };
+  
+  return (
+    <div className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium border ${getScoreColor(score)}`}>
+      <TrendingUp className="h-3 w-3 mr-1" />
+      {score}
+    </div>
+  );
+};
+```
+
+### Column Definitions
+```typescript
+const columnDefs: ColDef[] = useMemo(() => [
+  {
+    headerName: 'Tool Name',
+    field: 'name',
+    width: 280,
+    cellRenderer: NameCellRenderer,
+    pinned: 'left',
+    filter: true,
+    sortable: true
+  },
+  {
+    headerName: 'Trending Score',
+    field: 'trendingScore',
+    width: 130,
+    cellRenderer: TrendingScoreCellRenderer,
+    sortable: true,
+    sort: 'desc'
+  }
+], []);
+```
+
+---
+
+# AI Integration
+
+## OpenAI Integration Architecture
+
+The application leverages OpenAI's GPT-4o model for various AI-powered features:
+
+```typescript
+// Content Analysis Service
+const analyzeContent = async (content: string): Promise<ContentAnalysis> => {
+  const response = await openai.chat.completions.create({
+    model: "gpt-4o", // Latest model as of May 2024
+    messages: [
+      {
+        role: "system",
+        content: "You are an expert content analyzer. Analyze the provided content and return structured data about its category, tags, and relevance."
+      },
+      {
+        role: "user",
+        content: content
+      }
+    ],
+    response_format: { type: "json_object" }
+  });
+  
+  return JSON.parse(response.choices[0].message.content);
+};
+```
+
+## AI Service Pipeline
+
+1. **Content Extraction**: Fetch and clean web content
+2. **Preprocessing**: Prepare content for AI analysis
+3. **OpenAI API Call**: Send to GPT-4o for analysis
+4. **Response Parsing**: Extract structured data
+5. **Validation**: Verify results meet quality standards
+6. **Post-processing**: Enhance and format results
+7. **Database Storage**: Store with embeddings for similarity search
+
+## AI Services
+
+### 1. Content Categorization Service
+- **Purpose**: Automatically categorize and tag content
+- **Input**: URL, title, description, content text
+- **Output**: Category, subcategory, tags, confidence score
+- **Model**: GPT-4o with structured output format
+
+### 2. News Analysis Service
+- **Purpose**: Analyze news articles for relevance and impact
+- **Input**: Article content, metadata
+- **Output**: Summary, impact score, sentiment, categories
+- **Features**: Duplicate detection, quality scoring
+
+### 3. Recommendation Engine
+- **Purpose**: Generate personalized content recommendations
+- **Input**: User preferences, interaction history, content similarity
+- **Output**: Ranked list of recommended items
+- **Algorithm**: Hybrid collaborative and content-based filtering
+
+## AI Configuration
+
+```typescript
+interface AIServiceConfig {
+  openai: {
+    model: 'gpt-4o';  // Latest model as of May 2024
+    maxTokens: 4000;
+    temperature: 0.3;
+    responseFormat: 'json_object';
+  };
+  
+  categorization: {
+    categories: string[];
+    confidenceThreshold: 0.7;
+    fallbackCategory: 'Other';
+  };
+  
+  summarization: {
+    maxLength: 500;
+    style: 'professional';
+    includeSources: true;
+  };
+}
+```
+
+---
+
+# Development Workflow
+
+## Database Operations
+```bash
+# View current schema
+npm run db:introspect
+
+# Generate types from database
+npm run db:generate
+
+# Push schema changes
+npm run db:push
+
+# Seed database with sample data
+npm run db:seed
+
+# Reset database (development only)
+npm run db:reset
+```
+
+## Adding New Features
+
+### 1. Adding New Database Table
+```typescript
+// 1. Add to shared/schema.ts
+export const newTable = pgTable("new_table", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// 2. Add insert/select schemas
+export const insertNewTableSchema = createInsertSchema(newTable);
+export type InsertNewTable = z.infer<typeof insertNewTableSchema>;
+export type NewTable = typeof newTable.$inferSelect;
+
+// 3. Generate migration
+npm run db:generate
+
+// 4. Apply migration
+npm run db:push
+```
+
+### 2. Adding New API Endpoint
+```typescript
+// In server/routes.ts
+app.get("/api/new-endpoint", async (req, res) => {
+  try {
+    const data = await someService.getData();
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+```
+
+### 3. Adding New React Component
+```typescript
+// Create component file
+interface NewComponentProps {
+  data: SomeType[];
+  onAction: (id: number) => void;
+}
+
+export function NewComponent({ data, onAction }: NewComponentProps) {
+  return (
+    <div className="p-4">
+      {/* Component content */}
+    </div>
+  );
+}
+```
+
+## Code Quality
+```bash
+# Run linting
+npm run lint
+
+# Fix linting issues
+npm run lint:fix
+
+# Format code
+npm run format
+
+# Type checking
+npm run type-check
+```
+
+---
+
+# Deployment Guide
+
+## Replit Deployment (Recommended)
+The application is optimized for Replit deployment:
+
+1. **Automatic Detection**: Replit automatically detects the Node.js project
+2. **Environment Secrets**: Configure secrets in Replit dashboard
+3. **Database**: PostgreSQL automatically provisioned
+4. **Domain**: `.replit.app` domain automatically assigned
+
+## Manual Server Deployment
+```bash
+# Build for production
+npm run build
+
+# Set environment variables
+export NODE_ENV=production
+export DATABASE_URL=postgresql://...
+export OPENAI_API_KEY=sk-...
+
+# Start production server
+npm start
+```
+
+## Docker Deployment
+```dockerfile
+FROM node:18-alpine
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+RUN npm run build
+
+EXPOSE 5000
+CMD ["npm", "start"]
+```
+
+---
+
+# Security & Performance
+
+## Security Measures
+
+### Authentication & Authorization
+- Passport.js integration for multiple auth strategies
+- Session management with secure cookies
+- Role-based access control (future enhancement)
+
+### Data Protection
+- Input validation and sanitization
+- SQL injection prevention with parameterized queries
+- XSS protection with proper output encoding
+
+### API Security
+- Rate limiting for API endpoints
+- API key management for external services
+- CORS configuration for cross-origin requests
+
+## Performance Optimizations
+
+### Frontend Optimizations
+- Code splitting with dynamic imports
+- Image optimization and lazy loading
+- Component memoization for expensive renders
+- Virtual scrolling for large datasets (AG Grid)
+
+### Backend Optimizations
+- Database query optimization with proper indexing
+- Connection pooling for database connections
+- Response caching for frequently accessed data
+- Batch processing for bulk operations
+
+### Database Performance
+```sql
+-- Composite indexes for common queries
+CREATE INDEX CONCURRENTLY idx_knowledge_items_composite 
+ON knowledge_items(category, status, created_at DESC);
+
+-- Vacuum and analyze regularly
+VACUUM ANALYZE knowledge_items;
+VACUUM ANALYZE trending_tools;
+```
+
+---
+
+# Troubleshooting
+
+## Common Issues
+
+### Database Connection Issues
+```bash
+# Check PostgreSQL is running
+brew services list | grep postgresql
+
+# Test connection
+psql $DATABASE_URL
+
+# Reset database if corrupted
+npm run db:reset
+```
+
+### API Key Issues
+```bash
+# Verify OpenAI key
+curl -H "Authorization: Bearer $OPENAI_API_KEY" \
+  https://api.openai.com/v1/models
+
+# Test News API key
+curl "https://newsapi.org/v2/everything?q=AI&apiKey=$NEWS_API_KEY"
+```
+
+### Frontend Build Issues
+```bash
+# Clear cache
+rm -rf node_modules package-lock.json
+npm install
+
+# Check for TypeScript errors
+npm run type-check
+
+# Clear Vite cache
+rm -rf client/dist client/.vite
+```
+
+## Error Messages
+
+### "OpenAI API key not found"
+```bash
+# Check environment variable
+echo $OPENAI_API_KEY
+
+# Verify in .env file
+grep OPENAI_API_KEY .env
+```
+
+### "Database connection failed"
+```bash
+# Test database connection
+psql $DATABASE_URL
+
+# Check if PostgreSQL is running
+pg_isready -h localhost -p 5432
+```
+
+### "Module not found" errors
+```bash
+# Clear and reinstall dependencies
+rm -rf node_modules package-lock.json
+npm install
+
+# Check Node.js version
+node --version  # Should be 18+
+```
+
+## Monitoring and Health Checks
+
+### Basic Health Endpoint
+```typescript
+// Add to server/index.ts
+app.use('/health', (req, res) => {
+  res.json({
+    status: 'healthy',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+    memory: process.memoryUsage()
+  });
+});
+```
+
+### Error Logging
+```typescript
+// Global error handler
+app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+  console.error('Error:', err.message, {
+    url: req.url,
+    method: req.method,
+    stack: err.stack
+  });
+  
+  res.status(500).json({
+    error: process.env.NODE_ENV === 'production' 
+      ? 'Internal server error' 
+      : err.message
+  });
+});
+```
+
+---
+
+# SDK Examples
+
+## JavaScript/TypeScript Client
+```typescript
+class KnowledgeHubAPI {
+  private baseURL: string;
+  private apiKey?: string;
+
+  constructor(baseURL: string, apiKey?: string) {
+    this.baseURL = baseURL;
+    this.apiKey = apiKey;
+  }
+
+  async getKnowledgeItems(params: {
+    category?: string;
+    status?: string;
+    search?: string;
+    limit?: number;
+  } = {}): Promise<KnowledgeItem[]> {
+    const query = new URLSearchParams(params as any);
+    const response = await fetch(`${this.baseURL}/knowledge-items?${query}`, {
+      headers: this.getHeaders(),
+    });
+    
+    if (!response.ok) {
+      throw new Error(`API Error: ${response.status}`);
+    }
+    
+    const result = await response.json();
+    return result.data;
+  }
+
+  async createKnowledgeItem(item: CreateKnowledgeItemRequest): Promise<KnowledgeItem> {
+    const response = await fetch(`${this.baseURL}/knowledge-items`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify(item),
+    });
+    
+    const result = await response.json();
+    if (!result.success) {
+      throw new Error(result.error.message);
+    }
+    
+    return result.data;
+  }
+
+  private getHeaders(): Headers {
+    const headers = new Headers({
+      'Content-Type': 'application/json',
+    });
+    
+    if (this.apiKey) {
+      headers.set('Authorization', `Bearer ${this.apiKey}`);
+    }
+    
+    return headers;
+  }
+}
+
+// Usage
+const api = new KnowledgeHubAPI('https://your-app.replit.app/api');
+
+// Get all AI tools
+const aiTools = await api.getKnowledgeItems({ 
+  category: 'AI Tools',
+  status: 'Active' 
+});
+
+// Create new item
+const newItem = await api.createKnowledgeItem({
+  url: 'https://example.com',
+  name: 'Example Tool',
+  description: 'A useful AI tool'
+});
+```
+
+## Python Client
+```python
+import requests
+from typing import Optional, List, Dict, Any
+
+class KnowledgeHubAPI:
+    def __init__(self, base_url: str, api_key: Optional[str] = None):
+        self.base_url = base_url
+        self.session = requests.Session()
+        if api_key:
+            self.session.headers.update({'Authorization': f'Bearer {api_key}'})
+        self.session.headers.update({'Content-Type': 'application/json'})
+
+    def get_knowledge_items(self, **params) -> List[Dict[str, Any]]:
+        """Get knowledge items with optional filtering."""
+        response = self.session.get(f'{self.base_url}/knowledge-items', params=params)
+        response.raise_for_status()
+        return response.json()['data']
+
+    def create_knowledge_item(self, item_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Create a new knowledge item."""
+        response = self.session.post(f'{self.base_url}/knowledge-items', json=item_data)
+        response.raise_for_status()
+        return response.json()['data']
+
+    def get_trending_tools(self, **params) -> List[Dict[str, Any]]:
+        """Get trending AI tools."""
+        response = self.session.get(f'{self.base_url}/trending/tools', params=params)
+        response.raise_for_status()
+        return response.json()['data']
+
+# Usage
+api = KnowledgeHubAPI('https://your-app.replit.app/api')
+
+# Get trending tools
+trending = api.get_trending_tools(limit=10, sort='score')
+
+# Create new knowledge item
+new_item = api.create_knowledge_item({
+    'url': 'https://example.com',
+    'name': 'Example Tool',
+    'description': 'A useful tool'
+})
+```
+
+---
+
+# Contributing Guidelines
+
+## Development Standards
+- TypeScript strict mode enabled
+- ESLint configuration for consistent code style
+- Prettier for automatic code formatting
+- Conventional commit messages
+
+## Testing Strategy
+```typescript
+// Example test structure
+describe('Knowledge Service', () => {
+  test('should categorize content correctly', async () => {
+    const result = await categorizeContent(mockContent);
+    expect(result.category).toBe('AI Tools');
+    expect(result.confidence).toBeGreaterThan(0.8);
+  });
+});
+```
+
+## Future Enhancements
+- User authentication and personalization
+- Advanced analytics dashboard
+- Mobile-responsive design improvements
+- Bulk export/import capabilities
+- Real-time collaborative features
+
+---
+
+**This comprehensive guide provides everything needed to understand, develop, and extend the TagTeam Knowledge Hub platform. For specific questions or clarifications, refer to the inline code documentation or contact the development team.**

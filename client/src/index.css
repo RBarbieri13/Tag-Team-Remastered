@@ -7,33 +7,28 @@
 @tailwind utilities;
 
 :root {
-  /* Digital Atelier Color Palette */
-  --background: 0 0% 100%; /* Pure White #FFFFFF */
-  --foreground: 0 0% 10.2%; /* Dark Charcoal #1A1A1A */
-  --muted: 60 5% 96.9%; /* Gallery Wall #F7F7F5 */
-  --muted-foreground: 0 0% 53.3%; /* Medium Gray #888888 */
-  --popover: 0 0% 100%; /* Pure White #FFFFFF */
-  --popover-foreground: 0 0% 10.2%; /* Dark Charcoal #1A1A1A */
-  --card: 0 0% 100%; /* Pure White #FFFFFF */
-  --card-foreground: 0 0% 10.2%; /* Dark Charcoal #1A1A1A */
-  --border: 0 0% 91.8%; /* Subtle Border #EAEAEA */
-  --input: 0 0% 91.8%; /* Subtle Border #EAEAEA */
-  --primary: 248 21% 40%; /* Deep Plum #585076 */
-  --primary-foreground: 0 0% 100%; /* Pure White */
-  --secondary: 60 5% 96.9%; /* Gallery Wall #F7F7F5 */
-  --secondary-foreground: 0 0% 10.2%; /* Dark Charcoal #1A1A1A */
-  --accent: 60 5% 96.9%; /* Gallery Wall #F7F7F5 */
-  --accent-foreground: 0 0% 10.2%; /* Dark Charcoal #1A1A1A */
+  --background: 210 11% 98%; /* #F5F7FA */
+  --foreground: 210 40% 2%; /* #0F172A */
+  --muted: 210 11% 94%; /* #E2E8F0 */
+  --muted-foreground: 210 9% 46%; /* #64748B */
+  --popover: 210 11% 98%; /* #F5F7FA */
+  --popover-foreground: 210 40% 2%; /* #0F172A */
+  --card: 0 0% 100%; /* #FFFFFF */
+  --card-foreground: 210 40% 2%; /* #0F172A */
+  --border: 210 13% 90%; /* #D1D5DB */
+  --input: 210 13% 90%; /* #D1D5DB */
+  --primary: 239 84% 67%; /* #6366F1 */
+  --primary-foreground: 210 100% 99%; /* #FEFEFE */
+  --secondary: 210 11% 94%; /* #E2E8F0 */
+  --secondary-foreground: 210 9% 20%; /* #334155 */
+  --accent: 210 11% 94%; /* #E2E8F0 */
+  --accent-foreground: 210 9% 20%; /* #334155 */
   --destructive: 0 84% 60%; /* #EF4444 */
   --destructive-foreground: 0 0% 100%; /* #FFFFFF */
-  --ring: 248 21% 40%; /* Deep Plum #585076 */
+  --ring: 239 84% 67%; /* #6366F1 */
   --radius: 0.5rem;
   
-  /* Muted Tag Palette */
-  --terracotta: 12 48% 66%; /* #D88C78 */
-  --sage: 106 20% 65%; /* #9DB19B */
-  --dusty-blue: 206 25% 60%; /* #8AA1B1 */
-  --ochre: 36 39% 63%; /* #C8A97E */
+  /* Custom colors matching design */
   --warning: 43 96% 56%; /* #F59E0B */
   --success: 142 71% 45%; /* #10B981 */
   --error: 0 84% 60%; /* #EF4444 */

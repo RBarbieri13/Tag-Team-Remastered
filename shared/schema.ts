@@ -2,30 +2,6 @@ import { pgTable, text, serial, integer, boolean, timestamp, jsonb, varchar, rea
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Outline tree interfaces for knowledge mapping
-export interface OutlineNode {
-  id: string;
-  title: string;
-  description: string;
-  level: number;
-  children: OutlineNode[];
-  metadata?: {
-    wordCount?: number;
-    importance?: number;
-  };
-}
-
-export interface OutlineTree {
-  root: OutlineNode;
-  metadata: {
-    totalNodes: number;
-    maxDepth: number;
-    generatedAt: Date;
-    sourceType: string;
-    processingTime?: number;
-  };
-}
-
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
@@ -51,9 +27,6 @@ export const knowledgeItems = pgTable("knowledge_items", {
   processingStatus: text("processing_status").default("pending"),
   importSource: text("import_source"), // Track import source (e.g., "bookmark_import")
   originalAddDate: timestamp("original_add_date"), // Original bookmark date
-  outline: jsonb("outline"), // Hierarchical knowledge map outline
-  processed: boolean("processed").default(false).notNull(), // Flag if item has been analyzed
-  extractedText: text("extracted_text"), // Full extracted text content
 });
 
 export const youtubeVideos = pgTable("youtube_videos", {
@@ -169,9 +142,6 @@ export const insertKnowledgeItemSchema = createInsertSchema(knowledgeItems).pick
   company: true,
   status: true,
   favorite: true,
-  outline: true,
-  processed: true,
-  extractedText: true,
 });
 
 export const insertYoutubeVideoSchema = createInsertSchema(youtubeVideos).pick({
