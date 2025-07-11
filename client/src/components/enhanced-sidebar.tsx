@@ -233,7 +233,6 @@ export function EnhancedSidebar({
               )
             )}
           </button>
-
           {/* Subcategories */}
           {isExpanded && Object.entries(category.subcategories).map(([subName, subData]) => {
             const subcategoryKey = `${category.name}::${subName}`;
@@ -255,7 +254,7 @@ export function EnhancedSidebar({
                 >
                   <div className="flex items-center">
                     <Folder className="h-3 w-3 mr-2 text-gray-400" />
-                    <span>{subName}</span>
+                    <span className="text-[#ffffff]">{subName}</span>
                     <Badge variant="outline" className="ml-2 text-[10px] px-1 py-0 h-4">
                       {subData.count}
                     </Badge>
@@ -268,7 +267,6 @@ export function EnhancedSidebar({
                     )
                   )}
                 </button>
-
                 {/* Sub-subcategories */}
                 {isSubExpanded && subData.subSubcategories && Object.entries(subData.subSubcategories).map(([subSubName, subSubData]) => (
                   <div key={`${subcategoryKey}::${subSubName}`} className="ml-4 mt-1">
