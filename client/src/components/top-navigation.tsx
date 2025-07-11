@@ -110,6 +110,7 @@ export function TopNavigation({
                     `}
                   >
                     <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
                   </button>
                 );
               })}

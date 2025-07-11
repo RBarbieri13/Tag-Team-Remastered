@@ -212,10 +212,10 @@ export function EnhancedSidebar({
               onCategoryFilter(category.name);
               handleCategoryToggle(category.name);
             }}
-            className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors flex items-center justify-between group ${
+            className={`w-full text-left px-3 py-2 text-sm rounded-md transition-all duration-200 flex items-center justify-between group ${
               isSelected 
-                ? 'bg-blue-50 text-blue-700 border-l-2 border-blue-500' 
-                : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                ? 'bg-gradient-to-r from-purple-100 to-blue-100 text-purple-800 border-l-4 border-purple-500 shadow-md' 
+                : 'text-gray-700 hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 hover:text-purple-900 hover:shadow-sm'
             }`}
           >
             <div className="flex items-center">
@@ -246,10 +246,10 @@ export function EnhancedSidebar({
                     onCategoryFilter(subName);
                     handleSubcategoryToggle(subcategoryKey);
                   }}
-                  className={`w-full text-left px-3 py-1.5 text-xs rounded-md transition-colors flex items-center justify-between ${
+                  className={`w-full text-left px-3 py-1.5 text-xs rounded-md transition-all duration-200 flex items-center justify-between ${
                     isSubSelected 
-                      ? 'bg-blue-50 text-blue-600' 
-                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-800'
+                      ? 'bg-gradient-to-r from-indigo-100 to-purple-100 text-indigo-700 shadow-sm' 
+                      : 'text-gray-600 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 hover:text-indigo-800'
                   }`}
                 >
                   <div className="flex items-center">
@@ -311,13 +311,13 @@ export function EnhancedSidebar({
 
   return (
     <div 
-      className="bg-white border-r border-gray-200 flex flex-col"
+      className="bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 border-r border-gray-200 flex flex-col shadow-lg"
       style={{ width }}
     >
       {/* Header */}
-      <div className="p-4 border-b border-gray-100">
+      <div className="p-4 border-b border-purple-200 bg-gradient-to-r from-purple-100 to-blue-100">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-semibold text-gray-900">Knowledge Base</h2>
+          <h2 className="text-sm font-semibold text-purple-900">Knowledge Base</h2>
           <Button
             variant="ghost"
             size="sm"
@@ -330,12 +330,12 @@ export function EnhancedSidebar({
         
         {/* Search */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-3 w-3" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-purple-400 h-3 w-3" />
           <Input
             placeholder="Search"
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
-            className="pl-8 h-8 text-sm border-gray-200 focus:border-gray-300"
+            className="pl-8 h-8 text-sm border-purple-200 focus:border-purple-400 bg-white/80 backdrop-blur-sm focus:bg-white focus:ring-2 focus:ring-purple-200"
           />
         </div>
       </div>
@@ -344,14 +344,14 @@ export function EnhancedSidebar({
           
           {/* Quick Access */}
           <div>
-            <h3 className="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">Quick Access</h3>
+            <h3 className="text-xs font-medium text-purple-600 mb-2 uppercase tracking-wide">Quick Access</h3>
             <div className="space-y-1">
               <button
                 onClick={() => onCategoryFilter('')}
-                className={`w-full text-left px-3 py-1.5 text-sm rounded-md transition-colors ${
+                className={`w-full text-left px-3 py-1.5 text-sm rounded-md transition-all duration-200 ${
                   selectedCategory === '' 
-                    ? 'bg-gray-100 text-gray-900' 
-                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                    ? 'bg-gradient-to-r from-purple-100 to-blue-100 text-purple-800 shadow-sm' 
+                    : 'text-gray-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 hover:text-purple-900'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -362,10 +362,10 @@ export function EnhancedSidebar({
               
               <button
                 onClick={() => onCategoryFilter('active')}
-                className={`w-full text-left px-3 py-1.5 text-sm rounded-md transition-colors ${
+                className={`w-full text-left px-3 py-1.5 text-sm rounded-md transition-all duration-200 ${
                   selectedCategory === 'active' 
-                    ? 'bg-gray-100 text-gray-900' 
-                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                    ? 'bg-gradient-to-r from-purple-100 to-blue-100 text-purple-800 shadow-sm' 
+                    : 'text-gray-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 hover:text-purple-900'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -376,10 +376,10 @@ export function EnhancedSidebar({
               
               <button
                 onClick={() => onCategoryFilter('favorites')}
-                className={`w-full text-left px-3 py-1.5 text-sm rounded-md transition-colors ${
+                className={`w-full text-left px-3 py-1.5 text-sm rounded-md transition-all duration-200 ${
                   selectedCategory === 'favorites' 
-                    ? 'bg-gray-100 text-gray-900' 
-                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                    ? 'bg-gradient-to-r from-purple-100 to-blue-100 text-purple-800 shadow-sm' 
+                    : 'text-gray-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 hover:text-purple-900'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -392,7 +392,7 @@ export function EnhancedSidebar({
 
           {/* Hierarchical Categories */}
           <div>
-            <h3 className="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">Categories</h3>
+            <h3 className="text-xs font-medium text-purple-600 mb-2 uppercase tracking-wide">Categories</h3>
             <div className="space-y-1">
               {renderHierarchicalCategories()}
             </div>
@@ -400,11 +400,11 @@ export function EnhancedSidebar({
         </div>
       </ScrollArea>
       {/* Footer */}
-      <div className="p-3 border-t border-gray-100">
+      <div className="p-3 border-t border-purple-200 bg-gradient-to-r from-purple-100 to-blue-100">
         <Button
           onClick={onAddNew}
           size="sm"
-          className="w-full justify-start h-8 text-sm"
+          className="w-full justify-start h-8 text-sm bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white shadow-md border-0"
         >
           <Plus className="h-3 w-3 mr-2" />
           Add New Item
