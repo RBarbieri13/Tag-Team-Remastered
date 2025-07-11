@@ -27,26 +27,7 @@ TagTeam Knowledge Hub is a sophisticated AI-powered knowledge management applica
 - **Real-time filtering**: Category, status, and favorites filtering
 - **Clickable URLs**: Direct navigation to external resources
 
-### Design Philosophy: "Digital Atelier"
-- **Maximum information density**: Every pixel utilized efficiently
-- **Horizontal data flow**: All elements arranged horizontally within cells
-- **Dark sidebar contrast**: #2A2A2A sidebar against white content canvas
-- **Vibrant categorical colors**: Bright colors for instant visual recognition
-- **Fixed grid structure**: Rigid column alignment for scannability
-- **Ultra-condensed spacing**: Minimal padding and margins throughout
-
-## Architecture & Technology Stack
-
-### Frontend Stack
-- **React 18** with TypeScript for type safety
-- **Vite** for build tooling and development server
-- **Tailwind CSS** for utility-first styling
-- **Wouter** for lightweight client-side routing
-- **TanStack Query v5** for server state management
-- **React Hook Form** with Zod validation for form handling
-- **Radix UI** components with shadcn/ui styling
-- **Lucide React** for iconography
-
+### Design Philosophy: "Digital Atelier" Alexa light 5%
 ### Backend Stack
 - **Node.js** with Express.js framework
 - **TypeScript** for type safety across the stack
