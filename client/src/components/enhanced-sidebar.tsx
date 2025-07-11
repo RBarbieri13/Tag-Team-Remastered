@@ -341,9 +341,8 @@ export function EnhancedSidebar({
           />
         </div>
       </div>
-
       <ScrollArea className="flex-1">
-        <div className="p-3 space-y-4">
+        <div className="p-3 space-y-4 bg-[#464749] pl-[5px] pr-[5px] text-left text-[17px] font-semibold text-[#ffffff]">
           
           {/* Quick Access */}
           <div>
@@ -402,7 +401,6 @@ export function EnhancedSidebar({
           </div>
         </div>
       </ScrollArea>
-
       {/* Footer */}
       <div className="p-3 border-t border-gray-100">
         <Button
