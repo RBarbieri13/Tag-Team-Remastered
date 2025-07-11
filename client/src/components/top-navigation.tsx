@@ -76,7 +76,7 @@ export function TopNavigation({
 
   return (
     <nav className="bg-white border-b border-gray-200 shadow-sm">
-      <div className="max-w-full mx-auto px-6 py-4">
+      <div className="max-w-full mx-auto px-6 py-4 bg-[#7b7b8f00]">
         <div className="flex items-center justify-between">
           {/* Left Section - Logo and Navigation */}
           <div className="flex items-center space-x-8">
