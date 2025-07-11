@@ -61,7 +61,7 @@ export function SimpleEnhancedSearch({
           value={searchQuery}
           onChange={(e) => handleSearch(e.target.value)}
           placeholder={searchMode === 'semantic' ? "Describe what you're looking for..." : placeholder}
-          className="pl-10 pr-4"
+          className="pl-10 pr-4 bg-[#d5d5f2]"
         />
         {searchMode === 'semantic' && (
           <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
