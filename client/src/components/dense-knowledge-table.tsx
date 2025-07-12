@@ -280,7 +280,7 @@ const ActionsCellRenderer = (params: ICellRendererParams) => {
       <Button
         variant="ghost"
         size="sm"
-        className={`action-button favorite-button ${data.favorite ? 'active' : ''}`}
+        className={`action-button favorite-button rounded-lg transition-all duration-200 hover:bg-slate-100 hover:shadow-sm ${data.favorite ? 'active text-red-500' : 'text-slate-500'}`}
         onClick={(e) => {
           e.stopPropagation();
           context.onToggleFavorite(data.id, !data.favorite);
@@ -293,7 +293,7 @@ const ActionsCellRenderer = (params: ICellRendererParams) => {
       <Button
         variant="ghost"
         size="sm"
-        className="action-button edit-button"
+        className="action-button edit-button rounded-lg transition-all duration-200 hover:bg-slate-100 hover:shadow-sm text-slate-500 hover:text-slate-700"
         onClick={(e) => {
           e.stopPropagation();
           context.onEdit(data);
@@ -306,7 +306,7 @@ const ActionsCellRenderer = (params: ICellRendererParams) => {
       <Button
         variant="ghost"
         size="sm"
-        className="action-button delete-button"
+        className="action-button delete-button rounded-lg transition-all duration-200 hover:bg-red-50 hover:shadow-sm text-slate-500 hover:text-red-600"
         onClick={(e) => {
           e.stopPropagation();
           if (confirm(`Are you sure you want to delete "${data.name || 'this item'}"?`)) {
@@ -324,10 +324,10 @@ const ActionsCellRenderer = (params: ICellRendererParams) => {
           <Button
             variant="ghost"
             size="sm"
-            className="action-button p-1 h-6 w-6"
+            className="action-button p-1 h-6 w-6 rounded-lg transition-all duration-200 hover:bg-slate-100 hover:shadow-sm text-slate-500 hover:text-slate-700"
             onClick={(e) => e.stopPropagation()}
           >
-            <MoreVertical className="h-3 w-3 text-gray-500" />
+            <MoreVertical className="h-3 w-3" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">

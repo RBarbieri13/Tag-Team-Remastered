@@ -110,9 +110,9 @@ export function AddKnowledgeModal({ open, onOpenChange, onSubmit, isLoading }: A
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full flex items-center justify-between p-3"
+                  className="w-full flex items-center justify-between p-3 text-sm font-bold rounded-lg transition-all duration-200 border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-slate-400 hover:shadow-sm"
                 >
-                  <span className="text-sm font-medium">Manual Override (Optional)</span>
+                  <span>Manual Override (Optional)</span>
                   {showManualOverride ? (
                     <ChevronUp className="w-4 h-4" />
                   ) : (
@@ -223,10 +223,19 @@ export function AddKnowledgeModal({ open, onOpenChange, onSubmit, isLoading }: A
 
             {/* Submit Buttons */}
             <div className="flex items-center justify-end space-x-3 pt-4 border-t">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => onOpenChange(false)}
+                className="px-4 py-2 text-sm font-bold rounded-lg transition-all duration-200 border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-slate-400 hover:shadow-sm"
+              >
                 Cancel
               </Button>
-              <Button type="submit" disabled={isLoading}>
+              <Button 
+                type="submit" 
+                disabled={isLoading}
+                className="px-4 py-2 text-sm font-bold rounded-lg bg-blue-500 hover:bg-blue-600 text-white transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-70"
+              >
                 {isLoading ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
