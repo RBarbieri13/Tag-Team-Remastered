@@ -74,14 +74,6 @@ export function TopNavigation({
         setActiveTab('knowledge-graph');
         onViewChange('knowledge-graph');
       }
-    },
-    {
-      key: 'settings',
-      label: 'Settings',
-      icon: Cog6ToothIcon,
-      onClick: () => {
-        // Handle settings
-      }
     }
   ];
 
@@ -123,6 +115,7 @@ export function TopNavigation({
                     `}
                   >
                     <Icon className="w-4 h-4" />
+                    <span className="hidden sm:inline">{item.label}</span>
                   </button>
                 );
               })}
