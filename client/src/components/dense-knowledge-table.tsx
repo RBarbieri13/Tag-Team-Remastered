@@ -84,6 +84,7 @@ const formatDate = (date: Date | string) => {
 const NameCellRenderer = (params: ICellRendererParams) => {
   const { data } = params;
   const logoUrl = getCompanyLogo(data.url);
+  const summary = data.summary || generateDescription(data.name, data.url);
   
   return (
     <div className="flex items-center gap-2 py-1">
@@ -93,13 +94,18 @@ const NameCellRenderer = (params: ICellRendererParams) => {
           {data.name?.charAt(0)?.toUpperCase() || '?'}
         </AvatarFallback>
       </Avatar>
-      <button
-        onClick={() => window.open(data.url, '_blank')}
-        className="text-sm truncate font-semibold text-gray-900 hover:text-blue-700 hover:underline cursor-pointer text-left leading-tight"
-        title={`${data.name || 'Untitled'} - Click to open`}
-      >
-        {data.name || 'Untitled'}
-      </button>
+      <div className="flex flex-col min-w-0">
+        <button
+          onClick={() => window.open(data.url, '_blank')}
+          className="text-sm truncate font-semibold text-gray-900 hover:text-blue-700 hover:underline cursor-pointer text-left leading-tight"
+          title={`${data.name || 'Untitled'} - Click to open`}
+        >
+          {data.name || 'Untitled'}
+        </button>
+        <span className="text-xs text-gray-500 truncate leading-tight" title={summary}>
+          {summary}
+        </span>
+      </div>
     </div>
   );
 };
@@ -109,21 +115,9 @@ const CategoryCellRenderer = (params: ICellRendererParams) => {
   const { value } = params;
   if (!value) return null;
   
-  const getCategoryColor = (category: string) => {
-    const colors: Record<string, string> = {
-      'AI Tools': 'bg-purple-100 text-purple-700',
-      'Development': 'bg-blue-100 text-blue-700',
-      'Videos': 'bg-red-100 text-red-700',
-      'Programming': 'bg-green-100 text-green-700',
-      'Documentation': 'bg-yellow-100 text-yellow-700',
-      'Articles': 'bg-indigo-100 text-indigo-700',
-      'Tools': 'bg-gray-100 text-gray-700',
-    };
-    return colors[category] || 'bg-gray-100 text-gray-600';
-  };
-  
+  // Categories are informational - use neutral colors
   return (
-    <Badge variant="outline" className={`text-[10px] px-1 py-0 h-4 ${getCategoryColor(value)}`}>
+    <Badge variant="outline" className="text-[10px] px-2 py-0 h-4 bg-gray-100 text-gray-700 border-gray-300">
       {value}
     </Badge>
   );
@@ -133,13 +127,14 @@ const CategoryCellRenderer = (params: ICellRendererParams) => {
 const StatusCellRenderer = (params: ICellRendererParams) => {
   const { value } = params;
   const statusColors: Record<string, string> = {
-    'Active': 'bg-green-100 text-green-700',
-    'Pending': 'bg-yellow-100 text-yellow-700',
-    'Processing': 'bg-blue-100 text-blue-700',
+    'Active': 'bg-green-100 text-green-700 border-green-300',
+    'Pending': 'bg-yellow-100 text-yellow-700 border-yellow-300',
+    'Processing': 'bg-blue-100 text-blue-700 border-blue-300',
+    'Archived': 'bg-gray-100 text-gray-700 border-gray-300',
   };
   
   return (
-    <Badge variant="outline" className={`text-[10px] px-1 py-0 h-4 ${statusColors[value] || 'bg-gray-100 text-gray-600'}`}>
+    <Badge variant="outline" className={`text-[10px] px-2 py-0 h-4 ${statusColors[value] || 'bg-gray-100 text-gray-600 border-gray-300'}`}>
       {value}
     </Badge>
   );
@@ -152,14 +147,14 @@ const TagsCellRenderer = (params: ICellRendererParams) => {
   
   return (
     <div className="flex gap-1 flex-wrap">
-      {value.slice(0, 2).map((tag: string, index: number) => (
-        <Badge key={index} variant="outline" className="text-[9px] px-1 py-0 h-3 bg-gray-50 text-gray-600">
+      {value.slice(0, 1).map((tag: string, index: number) => (
+        <Badge key={index} variant="outline" className="text-[9px] px-1 py-0 h-3 bg-gray-50 text-gray-600 border-gray-300">
           {tag}
         </Badge>
       ))}
-      {value.length > 2 && (
-        <Badge variant="outline" className="text-[9px] px-1 py-0 h-3 bg-gray-50 text-gray-500">
-          +{value.length - 2}
+      {value.length > 1 && (
+        <Badge variant="outline" className="text-[9px] px-1 py-0 h-3 bg-gray-50 text-gray-500 border-gray-300">
+          +{value.length - 1} more
         </Badge>
       )}
     </div>
@@ -427,6 +422,7 @@ export function DenseKnowledgeTable({
       sortable: true,
       filter: true,
       editable: true,
+      hide: true,
       cellRenderer: (params: ICellRendererParams) => {
         const summary = params.value || generateDescription(params.data.name, params.data.url);
         return (

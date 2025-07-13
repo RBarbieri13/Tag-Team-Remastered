@@ -134,21 +134,20 @@ export function TopNavigation({
 
           {/* Right Section - Actions and User */}
           <div className="flex items-center space-x-3">
-            {/* Reset Filter Button */}
-            <Button
+            {/* Reset Filter Button - Tertiary Action */}
+            <button
               onClick={() => {
                 onSearchChange('');
                 if (onCategoryFilter) {
                   onCategoryFilter('');
                 }
               }}
-              variant="outline"
-              className="px-3 py-2 h-9 text-sm font-bold rounded-lg transition-all duration-200 border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-slate-400 hover:shadow-sm"
+              className="px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:underline transition-colors duration-200"
             >
               Reset Filters
-            </Button>
+            </button>
 
-            {/* AI Categorize Button */}
+            {/* AI Categorize Button - Secondary Action */}
             <Button
               onClick={async () => {
                 try {
@@ -167,7 +166,8 @@ export function TopNavigation({
                   alert('Error migrating categories');
                 }
               }}
-              className="bg-purple-500 hover:bg-purple-600 text-white px-3 py-2 h-9 text-sm font-bold rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
+              variant="outline"
+              className="border-purple-300 text-purple-700 hover:bg-purple-50 hover:border-purple-400 px-3 py-2 h-9 text-sm font-bold rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
             >
               Fix Categories
             </Button>

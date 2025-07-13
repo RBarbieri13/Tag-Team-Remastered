@@ -3,7 +3,7 @@
 }
 
 .hover-actions-container .ag-row:hover {
-  background-color: #f8fafc !important;
+  background-color: #f3f4f6 !important;
 }
 
 .hover-actions-container .ag-row:hover .actions-hover {
@@ -25,11 +25,13 @@
 }
 
 .hover-actions-container .ag-header-cell {
-  background: linear-gradient(to bottom, #f8fafc, #f1f5f9);
+  background: transparent;
   font-weight: 600;
   font-size: 11px;
-  color: #475569;
-  border-bottom: 2px solid #e2e8f0;
+  color: #374151;
+  border-bottom: 1px solid #e5e7eb;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
 }
 
 .hover-actions-container .ag-row-even {
@@ -38,6 +40,14 @@
 
 .hover-actions-container .ag-row-odd {
   background-color: #ffffff;
+}
+
+.hover-actions-container .ag-row-selected {
+  background-color: #dbeafe !important;
+}
+
+.hover-actions-container .ag-row-selected:hover {
+  background-color: #bfdbfe !important;
 }
 
 .hover-actions-container .ag-cell[col-id="name"] {
