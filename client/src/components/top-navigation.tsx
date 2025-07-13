@@ -13,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import logoImage from "@assets/TT Logo v1_1752385481035.jpg";
 
 interface TopNavigationProps {
   currentView: 'grid' | 'tool-news' | 'ml-recommendations';
@@ -82,9 +83,11 @@ export function TopNavigation({
           <div className="flex items-center space-x-8">
             {/* Logo */}
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
-                <span className="text-white font-semibold text-sm">TT</span>
-              </div>
+              <img 
+                src={logoImage} 
+                alt="TagTeam Knowledge Hub Logo" 
+                className="w-10 h-10 rounded-lg shadow-sm"
+              />
               <div className="flex flex-col">
                 <span className="text-lg font-bold text-slate-900 leading-none">TagTeam</span>
                 <span className="text-xs text-slate-600 font-medium">Knowledge Hub</span>
