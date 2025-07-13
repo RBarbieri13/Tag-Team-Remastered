@@ -290,8 +290,8 @@ export const KnowledgeGraphView = () => {
               </Button>
               <Button 
                 size="sm" 
-                variant={layoutType === 'dagre' ? 'default' : 'outline'}
-                onClick={() => changeLayout('dagre')}
+                variant={layoutType === 'breadthfirst' ? 'default' : 'outline'}
+                onClick={() => changeLayout('breadthfirst')}
               >
                 Hierarchy
               </Button>

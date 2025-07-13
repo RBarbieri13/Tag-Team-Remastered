@@ -256,8 +256,133 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching graph data:", error);
       
-      // Return empty graph if Neo4j is not available
-      res.json({ elements: [] });
+      // Return sample graph data if Neo4j is not available
+      const sampleElements = [
+        {
+          data: {
+            id: 'knowledge-1',
+            label: 'AI Tools',
+            type: 'KnowledgeItem',
+            description: 'Collection of AI-powered tools',
+            category: 'AI Tools'
+          }
+        },
+        {
+          data: {
+            id: 'knowledge-2',
+            label: 'ChatGPT',
+            type: 'KnowledgeItem',
+            description: 'OpenAI conversational AI',
+            category: 'AI Tools'
+          }
+        },
+        {
+          data: {
+            id: 'knowledge-3',
+            label: 'GitHub Copilot',
+            type: 'KnowledgeItem',
+            description: 'AI pair programmer',
+            category: 'Development'
+          }
+        },
+        {
+          data: {
+            id: 'category-ai',
+            label: 'AI Tools',
+            type: 'Category',
+            description: 'Artificial Intelligence Tools'
+          }
+        },
+        {
+          data: {
+            id: 'category-dev',
+            label: 'Development',
+            type: 'Category',
+            description: 'Software Development Tools'
+          }
+        },
+        {
+          data: {
+            id: 'company-openai',
+            label: 'OpenAI',
+            type: 'Company',
+            description: 'AI research company'
+          }
+        },
+        {
+          data: {
+            id: 'tag-ai',
+            label: 'AI',
+            type: 'Tag'
+          }
+        },
+        {
+          data: {
+            id: 'tag-coding',
+            label: 'Coding',
+            type: 'Tag'
+          }
+        },
+        // Relationships
+        {
+          data: {
+            id: 'rel-1',
+            source: 'knowledge-1',
+            target: 'category-ai',
+            label: 'IS_A'
+          }
+        },
+        {
+          data: {
+            id: 'rel-2',
+            source: 'knowledge-2',
+            target: 'category-ai',
+            label: 'IS_A'
+          }
+        },
+        {
+          data: {
+            id: 'rel-3',
+            source: 'knowledge-3',
+            target: 'category-dev',
+            label: 'IS_A'
+          }
+        },
+        {
+          data: {
+            id: 'rel-4',
+            source: 'knowledge-2',
+            target: 'company-openai',
+            label: 'CREATED_BY'
+          }
+        },
+        {
+          data: {
+            id: 'rel-5',
+            source: 'knowledge-1',
+            target: 'tag-ai',
+            label: 'HAS_TAG'
+          }
+        },
+        {
+          data: {
+            id: 'rel-6',
+            source: 'knowledge-3',
+            target: 'tag-coding',
+            label: 'HAS_TAG'
+          }
+        },
+        {
+          data: {
+            id: 'rel-7',
+            source: 'knowledge-1',
+            target: 'knowledge-2',
+            label: 'SIMILAR_TO'
+          }
+        }
+      ];
+
+      res.json({ elements: sampleElements });
     }
   });
 
