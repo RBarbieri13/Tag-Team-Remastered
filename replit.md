@@ -47,6 +47,26 @@ knowledge_items:
   - favorite: boolean default false
   - rating: integer default 0 (5-star rating system)
   - embedding: jsonb (number array for vector search)
+
+hierarchical_knowledge_items:
+  - id: serial primary key
+  - url: text unique not null
+  - name: text
+  - description: text
+  - parentId: integer (self-reference)
+  - pathIds: text array (breadcrumb trail)
+  - level: integer (0=root, 1=child, etc.)
+  - sortOrder: integer
+  - nodeType: text (folder/item/reference/category)
+  - isContainer: boolean
+  - All original fields for compatibility
+
+hierarchical_relationships:
+  - id: serial primary key
+  - sourceId: integer
+  - targetId: integer
+  - relationshipType: text
+  - strength: integer (1-5)
 ```
 
 ## Key Components
@@ -59,6 +79,7 @@ knowledge_items:
 5. **Real-time Updates**: WebSocket integration for live data synchronization
 6. **Knowledge Management**: CRUD operations with favorites, ratings, and status tracking
 7. **Multi-View Interface**: Grid view, AI news, ML recommendations, and knowledge graph visualization
+8. **Hierarchical Knowledge System**: NEW - Tree-based knowledge organization with parent-child relationships
 
 ### Frontend Components
 - **enhanced-knowledge-table.tsx**: Main data table with AG Grid integration
@@ -71,6 +92,7 @@ knowledge_items:
 - **openaiService.ts**: OpenAI API integration for content analysis
 - **vectorService.ts**: Semantic search with embeddings (planned)
 - **routes.ts**: API endpoints and WebSocket handling
+- **hierarchicalKnowledgeService.ts**: NEW - Tree-based knowledge organization service
 
 ## Data Flow
 
@@ -124,3 +146,29 @@ The application requires the following environment variables:
 - Vector search capabilities prepared for future ChromaDB integration
 
 The application is designed to be modular and extensible, with clear separation between AI services, data management, and user interface components. The architecture supports both rapid development and production scalability.
+
+## Recent Changes (July 13, 2025)
+
+### Hierarchical Knowledge System Implementation
+- **Database Schema**: Added `hierarchical_knowledge_items` and `hierarchical_relationships` tables with full tree-based organization support
+- **Storage Interface**: Extended with hierarchical operations (create, read, update, delete, tree queries)
+- **API Routes**: Added complete REST API for hierarchical operations at `/api/hierarchical-items/*`
+- **Core Features**:
+  - Parent-child relationships with automatic level calculation
+  - Path tracking for breadcrumb navigation
+  - Container vs item distinction (folders vs files)
+  - Cross-reference relationships between items
+  - Tree structure queries and operations
+
+### Safety Strategy
+- **Parallel Table Approach**: New hierarchical tables run alongside existing `knowledge_items` table
+- **Data Preservation**: All 173 existing knowledge items remain untouched and fully operational
+- **Testing**: Comprehensive test suite validates hierarchical operations
+- **Rollback Capability**: Can easily revert to original system if needed
+
+### Status
+- **Implementation**: ✅ Complete and tested
+- **Database**: ✅ Tables created and operational
+- **API**: ✅ Full REST endpoints available
+- **Testing**: ✅ All hierarchical operations verified
+- **Next Steps**: Ready for UI integration and data migration utilities

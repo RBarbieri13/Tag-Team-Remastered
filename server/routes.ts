@@ -402,6 +402,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Hierarchical Knowledge Items API Routes
+  
+  // Get all hierarchical items
+  app.get("/api/hierarchical-items", async (req, res) => {
+    try {
+      const items = await storage.getAllHierarchicalKnowledgeItems();
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching hierarchical items:", error);
+      res.status(500).json({ error: "Failed to fetch hierarchical items" });
+    }
+  });
+  
+  // Get root items only
+  app.get("/api/hierarchical-items/root", async (req, res) => {
+    try {
+      const items = await storage.getHierarchicalRootItems();
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching root items:", error);
+      res.status(500).json({ error: "Failed to fetch root items" });
+    }
+  });
+  
+  // Get children of a specific item
+  app.get("/api/hierarchical-items/:id/children", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const children = await storage.getHierarchicalChildren(id);
+      res.json(children);
+    } catch (error) {
+      console.error("Error fetching children:", error);
+      res.status(500).json({ error: "Failed to fetch children" });
+    }
+  });
+  
+  // Create a new hierarchical item
+  app.post("/api/hierarchical-items", async (req, res) => {
+    try {
+      const item = await storage.createHierarchicalKnowledgeItem(req.body);
+      res.status(201).json(item);
+    } catch (error) {
+      console.error("Error creating hierarchical item:", error);
+      res.status(500).json({ error: "Failed to create hierarchical item" });
+    }
+  });
+  
+  // Update a hierarchical item
+  app.put("/api/hierarchical-items/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updated = await storage.updateHierarchicalKnowledgeItem(id, req.body);
+      if (!updated) {
+        return res.status(404).json({ error: "Hierarchical item not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating hierarchical item:", error);
+      res.status(500).json({ error: "Failed to update hierarchical item" });
+    }
+  });
+  
+  // Delete a hierarchical item
+  app.delete("/api/hierarchical-items/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteHierarchicalKnowledgeItem(id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Hierarchical item not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting hierarchical item:", error);
+      res.status(500).json({ error: "Failed to delete hierarchical item" });
+    }
+  });
+  
+  // Get item relationships
+  app.get("/api/hierarchical-items/:id/relationships", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const relationships = await storage.getRelationshipsForItem(id);
+      res.json(relationships);
+    } catch (error) {
+      console.error("Error fetching relationships:", error);
+      res.status(500).json({ error: "Failed to fetch relationships" });
+    }
+  });
+  
+  // Create a relationship between items
+  app.post("/api/hierarchical-relationships", async (req, res) => {
+    try {
+      const relationship = await storage.createHierarchicalRelationship(req.body);
+      res.status(201).json(relationship);
+    } catch (error) {
+      console.error("Error creating relationship:", error);
+      res.status(500).json({ error: "Failed to create relationship" });
+    }
+  });
+
   // Create HTTP server without WebSocket for now to avoid connection issues
   const server = createServer(app);
   return server;
