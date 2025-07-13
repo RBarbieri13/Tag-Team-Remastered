@@ -54,9 +54,11 @@ knowledge_items:
 ### Core Features
 1. **AI-Powered Content Analysis**: Automatic categorization using OpenAI GPT-4o with 30+ granular categories
 2. **Professional Data Grid**: AG Grid integration with hover actions, sorting, filtering, and bulk operations
-3. **Semantic Search**: Vector-based content similarity matching (in development)
-4. **Real-time Updates**: WebSocket integration for live data synchronization
-5. **Knowledge Management**: CRUD operations with favorites, ratings, and status tracking
+3. **Knowledge Graph Visualization**: Interactive Cytoscape.js graph with node relationships and layout controls
+4. **Neo4j Graph Database**: Hybrid PostgreSQL + Neo4j architecture with graceful fallback
+5. **Real-time Updates**: WebSocket integration for live data synchronization
+6. **Knowledge Management**: CRUD operations with favorites, ratings, and status tracking
+7. **Multi-View Interface**: Grid view, AI news, ML recommendations, and knowledge graph visualization
 
 ### Frontend Components
 - **enhanced-knowledge-table.tsx**: Main data table with AG Grid integration
