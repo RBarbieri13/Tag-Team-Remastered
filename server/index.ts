@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { initNeo4j, checkNeo4jHealth } from "./neo4j";
 
 const app = express();
 app.use(express.json());
@@ -37,6 +38,19 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Initialize Neo4j connection
+  try {
+    initNeo4j();
+    const isNeo4jHealthy = await checkNeo4jHealth();
+    if (isNeo4jHealthy) {
+      log("Neo4j connection established successfully");
+    } else {
+      log("Neo4j connection failed health check - continuing without graph features");
+    }
+  } catch (error) {
+    log("Neo4j initialization failed - continuing without graph features");
+  }
+
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
