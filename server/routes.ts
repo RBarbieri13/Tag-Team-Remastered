@@ -4,6 +4,8 @@ import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { processKnowledgeItem, searchKnowledgeItems, getKnowledgeItemStats, getCategories } from "./services/knowledgeService";
 import { addKnowledgeItemRequestSchema, searchKnowledgeRequestSchema } from "@shared/schema";
+import { getSession } from "./neo4j";
+import { getGraphStats } from "./services/knowledgeGraphService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Knowledge Base API Routes
@@ -190,6 +192,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching categories:", error);
       res.status(500).json({ error: "Failed to fetch categories" });
+    }
+  });
+
+  // Get graph data for Cytoscape.js visualization
+  app.get("/api/graph-data", async (req, res) => {
+    try {
+      const session = getSession();
+      
+      // Query all nodes and relationships from Neo4j
+      const result = await session.run(`
+        MATCH (n)
+        OPTIONAL MATCH (n)-[r]->(m)
+        RETURN n, r, m
+      `);
+
+      const elements = new Map(); // Use Map to handle duplicates
+
+      result.records.forEach(record => {
+        const nodeN = record.get('n');
+        if (nodeN) {
+          elements.set(nodeN.identity.toString(), {
+            data: {
+              id: nodeN.identity.toString(),
+              label: nodeN.properties.name || nodeN.labels[0],
+              // Add all properties and the first label as a 'type'
+              ...nodeN.properties,
+              type: nodeN.labels[0]
+            }
+          });
+        }
+
+        const nodeM = record.get('m');
+        if (nodeM) {
+          elements.set(nodeM.identity.toString(), {
+            data: {
+              id: nodeM.identity.toString(),
+              label: nodeM.properties.name || nodeM.labels[0],
+              ...nodeM.properties,
+              type: nodeM.labels[0]
+            }
+          });
+        }
+
+        const relR = record.get('r');
+        if (relR) {
+          elements.set('e' + relR.identity.toString(), {
+            data: {
+              id: 'e' + relR.identity.toString(),
+              source: relR.start.toString(),
+              target: relR.end.toString(),
+              label: relR.type,
+              ...relR.properties
+            }
+          });
+        }
+      });
+
+      await session.close();
+
+      res.json({ elements: Array.from(elements.values()) });
+
+    } catch (error) {
+      console.error("Error fetching graph data:", error);
+      
+      // Return empty graph if Neo4j is not available
+      res.json({ elements: [] });
+    }
+  });
+
+  // Get graph statistics
+  app.get("/api/graph-stats", async (req, res) => {
+    try {
+      const stats = await getGraphStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching graph stats:", error);
+      res.json({
+        totalNodes: 0,
+        totalRelationships: 0,
+        nodeTypes: {},
+        relationshipTypes: {}
+      });
     }
   });
 

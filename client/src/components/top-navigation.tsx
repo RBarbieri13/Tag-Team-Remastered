@@ -8,7 +8,8 @@ import {
   BellIcon,
   UserIcon,
   SparklesIcon,
-  ChartBarIcon
+  ChartBarIcon,
+  ShareIcon
 } from "@heroicons/react/24/outline";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -16,8 +17,8 @@ import { Badge } from "@/components/ui/badge";
 import logoImage from "@assets/TT Logo v1_1752385481035.jpg";
 
 interface TopNavigationProps {
-  currentView: 'grid' | 'tool-news' | 'ml-recommendations';
-  onViewChange: (view: 'grid' | 'tool-news' | 'ml-recommendations') => void;
+  currentView: 'grid' | 'tool-news' | 'ml-recommendations' | 'knowledge-graph';
+  onViewChange: (view: 'grid' | 'tool-news' | 'ml-recommendations' | 'knowledge-graph') => void;
   onAddNew: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -63,6 +64,15 @@ export function TopNavigation({
       onClick: () => {
         setActiveTab('ml-recommendations');
         onViewChange('ml-recommendations');
+      }
+    },
+    {
+      key: 'knowledge-graph',
+      label: 'Knowledge Graph',
+      icon: ShareIcon,
+      onClick: () => {
+        setActiveTab('knowledge-graph');
+        onViewChange('knowledge-graph');
       }
     },
     {

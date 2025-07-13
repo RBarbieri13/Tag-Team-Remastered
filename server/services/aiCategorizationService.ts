@@ -2,6 +2,7 @@ import OpenAI from "openai";
 import type { KnowledgeItem, InsertKnowledgeItem } from "@shared/schema";
 import { categorizeItem, preserveExistingCategories } from "./categoryMappingService";
 import { storage } from "../storage";
+import { updateKnowledgeGraph, createSemanticRelationships } from "./knowledgeGraphService";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
@@ -196,6 +197,24 @@ export async function batchCategorizeUnsortedItems(): Promise<{ processed: numbe
           if (updatedItem) {
             updated++;
             console.log(`✓ Updated item ${item.id}: ${suggestion.category} / ${suggestion.subCategory}`);
+            
+            // Update the graph database (non-blocking)
+            try {
+              await updateKnowledgeGraph(item.id, {
+                ...suggestion,
+                name: item.name,
+                url: item.url,
+                description: updates.description,
+                company: item.company
+              });
+              
+              // Create semantic relationships (async)
+              createSemanticRelationships(item.id).catch(err => 
+                console.log(`Warning: Could not create semantic relationships for item ${item.id}:`, err.message)
+              );
+            } catch (graphError) {
+              console.log(`Warning: Could not update graph for item ${item.id}:`, graphError.message);
+            }
           }
         }
         
@@ -215,6 +234,55 @@ export async function batchCategorizeUnsortedItems(): Promise<{ processed: numbe
   } catch (error) {
     console.error("Error in batch categorization:", error);
     return { processed: 0, updated: 0 };
+  }
+}
+
+/**
+ * Enhanced categorization function that performs both PostgreSQL and Neo4j operations
+ * This is used for new items and ensures graph database synchronization
+ */
+export async function categorizeAndStoreWithGraph(item: KnowledgeItem): Promise<KnowledgeItem> {
+  try {
+    // First, perform AI categorization
+    const suggestion = await categorizeKnowledgeItem(item);
+    
+    // Update the PostgreSQL database
+    const updates: Partial<InsertKnowledgeItem> = {
+      category: suggestion.category,
+      subCategory: suggestion.subCategory,
+      tags: suggestion.tags,
+      description: suggestion.description || generateSmartDescription(item.name || '', item.url)
+    };
+    
+    const updatedItem = await storage.updateKnowledgeItem(item.id, updates);
+    if (!updatedItem) {
+      throw new Error(`Failed to update item ${item.id} in PostgreSQL`);
+    }
+    
+    // Update the graph database (non-blocking)
+    try {
+      await updateKnowledgeGraph(item.id, {
+        ...suggestion,
+        name: item.name,
+        url: item.url,
+        description: updates.description,
+        company: item.company
+      });
+      
+      // Create semantic relationships (async)
+      createSemanticRelationships(item.id).catch(err => 
+        console.log(`Warning: Could not create semantic relationships for item ${item.id}:`, err.message)
+      );
+      
+      console.log(`✓ Categorized and stored item ${item.id} with graph integration`);
+    } catch (graphError) {
+      console.log(`Warning: Could not update graph for item ${item.id}:`, graphError.message);
+    }
+    
+    return updatedItem;
+  } catch (error) {
+    console.error(`Error in categorizeAndStoreWithGraph for item ${item.id}:`, error);
+    throw error;
   }
 }
 

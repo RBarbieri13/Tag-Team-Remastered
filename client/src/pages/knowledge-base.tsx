@@ -24,6 +24,7 @@ import { useNotificationContext } from "@/components/notification-provider";
 import { MLRecommendations } from "@/components/ml-recommendations";
 import { ToolNews } from "@/components/tool-news";
 import { KnowledgeMapViewer } from "@/components/knowledge-map-viewer";
+import { KnowledgeGraphView } from "@/components/knowledge-graph-view";
 
 import { useWebSocket, type WebSocketMessage } from "@/hooks/use-websocket";
 import type { KnowledgeItem } from "@shared/schema";
@@ -54,7 +55,7 @@ export default function KnowledgeBase() {
     'name', 'category', 'url', 'tags', 'rating', 'dateAdded', 'status'
   ]);
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
-  const [currentView, setCurrentView] = useState<'grid' | 'tool-news' | 'ml-recommendations'>('grid');
+  const [currentView, setCurrentView] = useState<'grid' | 'tool-news' | 'ml-recommendations' | 'knowledge-graph'>('grid');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [semanticSearchMode, setSemanticSearchMode] = useState(false);
   const [isEnhancedModal, setIsEnhancedModal] = useState(true);
@@ -503,6 +504,10 @@ export default function KnowledgeBase() {
                   ))}
                 </div>
               </div>
+            </div>
+          ) : currentView === 'knowledge-graph' ? (
+            <div className="h-full">
+              <KnowledgeGraphView />
             </div>
           ) : isMobile ? (
             <MobileKnowledgeTable
