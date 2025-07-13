@@ -86,7 +86,7 @@ export function TopNavigation({
               <img 
                 src={logoImage} 
                 alt="TagTeam Knowledge Hub Logo" 
-                className="w-10 h-10 rounded-lg shadow-sm"
+                className="w-12 h-12 rounded-lg shadow-sm"
               />
               <div className="flex flex-col">
                 <span className="text-lg font-bold text-slate-900 leading-none">TagTeam</span>
