@@ -242,18 +242,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   async function getHierarchicalGraphData() {
     console.log("📊 Generating hierarchical graph data from PostgreSQL...");
     
-    // Get all items with their hierarchical structure
-    const items = await db
-      .select({
-        id: knowledgeItemsV2.id,
-        name: knowledgeItemsV2.name,
-        category: knowledgeItemsV2.category,
-        subcategory: knowledgeItemsV2.subcategory,
-        short_summary: knowledgeItemsV2.short_summary,
-        source_url: knowledgeItemsV2.source_url
-      })
-      .from(knowledgeItemsV2)
-      .where(sql`category IS NOT NULL`);
+    // Get all items with their hierarchical structure using raw SQL
+    const result = await db.execute(sql`
+      SELECT 
+        id, name, category, subcategory, short_summary, source_url
+      FROM knowledge_items_v2
+      WHERE category IS NOT NULL
+      ORDER BY category, subcategory, name
+    `);
+    
+    const items = result.rows;
 
     const elements = [];
     const nodeIds = new Set();
