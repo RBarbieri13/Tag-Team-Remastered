@@ -8,7 +8,9 @@ import { z } from "zod";
 import { getSession } from "./neo4j";
 import { getGraphStats } from "./services/knowledgeGraphService";
 import { richKnowledgeGraphService } from "./services/richKnowledgeGraphService";
-import { addKnowledgeItemV2RequestSchema } from "@shared/schema";
+import { addKnowledgeItemV2RequestSchema, knowledgeItemsV2 } from "@shared/schema";
+import { db } from "./db";
+import { sql } from "drizzle-orm";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Knowledge Base API Routes
@@ -236,6 +238,166 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Function to generate hierarchical graph data from PostgreSQL
+  async function getHierarchicalGraphData() {
+    console.log("📊 Generating hierarchical graph data from PostgreSQL...");
+    
+    // Get all items with their hierarchical structure
+    const items = await db
+      .select({
+        id: knowledgeItemsV2.id,
+        name: knowledgeItemsV2.name,
+        category: knowledgeItemsV2.category,
+        subcategory: knowledgeItemsV2.subcategory,
+        short_summary: knowledgeItemsV2.short_summary,
+        source_url: knowledgeItemsV2.source_url
+      })
+      .from(knowledgeItemsV2)
+      .where(sql`category IS NOT NULL`);
+
+    const elements = [];
+    const nodeIds = new Set();
+    
+    // Group items by category and subcategory
+    const hierarchy = new Map();
+    
+    items.forEach(item => {
+      const category = item.category || 'Uncategorized';
+      const subcategory = item.subcategory;
+      
+      if (!hierarchy.has(category)) {
+        hierarchy.set(category, new Map());
+      }
+      
+      if (subcategory) {
+        if (!hierarchy.get(category).has(subcategory)) {
+          hierarchy.get(category).set(subcategory, []);
+        }
+        hierarchy.get(category).get(subcategory).push(item);
+      } else {
+        if (!hierarchy.get(category).has('_root')) {
+          hierarchy.get(category).set('_root', []);
+        }
+        hierarchy.get(category).get('_root').push(item);
+      }
+    });
+    
+    // Create nodes and edges for hierarchical structure
+    hierarchy.forEach((subcategories, category) => {
+      const categoryId = `category-${category.toLowerCase().replace(/\s+/g, '-')}`;
+      
+      // Create category node
+      if (!nodeIds.has(categoryId)) {
+        elements.push({
+          data: {
+            id: categoryId,
+            label: category,
+            type: 'Category',
+            description: `${category} category`,
+            size: 30,
+            color: '#4F46E5'
+          }
+        });
+        nodeIds.add(categoryId);
+      }
+      
+      subcategories.forEach((itemsArray, subcategory) => {
+        if (subcategory === '_root') {
+          // Items directly under category (no subcategory)
+          itemsArray.forEach(item => {
+            const itemId = `item-${item.id}`;
+            if (!nodeIds.has(itemId)) {
+              elements.push({
+                data: {
+                  id: itemId,
+                  label: item.name || `Item ${item.id}`,
+                  type: 'KnowledgeItem',
+                  description: item.short_summary || 'No description',
+                  url: item.source_url,
+                  size: 15,
+                  color: '#10B981'
+                }
+              });
+              nodeIds.add(itemId);
+              
+              // Create edge from category to item
+              elements.push({
+                data: {
+                  id: `edge-${categoryId}-${itemId}`,
+                  source: categoryId,
+                  target: itemId,
+                  label: 'CONTAINS'
+                }
+              });
+            }
+          });
+        } else {
+          // Create subcategory node
+          const subcategoryId = `subcategory-${category.toLowerCase().replace(/\s+/g, '-')}-${subcategory.toLowerCase().replace(/\s+/g, '-')}`;
+          
+          if (!nodeIds.has(subcategoryId)) {
+            elements.push({
+              data: {
+                id: subcategoryId,
+                label: subcategory,
+                type: 'Subcategory',
+                description: `${subcategory} subcategory under ${category}`,
+                size: 20,
+                color: '#8B5CF6'
+              }
+            });
+            nodeIds.add(subcategoryId);
+            
+            // Create edge from category to subcategory
+            elements.push({
+              data: {
+                id: `edge-${categoryId}-${subcategoryId}`,
+                source: categoryId,
+                target: subcategoryId,
+                label: 'HAS_SUBCATEGORY'
+              }
+            });
+          }
+          
+          // Create item nodes under subcategory
+          itemsArray.forEach(item => {
+            const itemId = `item-${item.id}`;
+            if (!nodeIds.has(itemId)) {
+              elements.push({
+                data: {
+                  id: itemId,
+                  label: item.name || `Item ${item.id}`,
+                  type: 'KnowledgeItem',
+                  description: item.short_summary || 'No description',
+                  url: item.source_url,
+                  size: 15,
+                  color: '#10B981'
+                }
+              });
+              nodeIds.add(itemId);
+              
+              // Create edge from subcategory to item
+              elements.push({
+                data: {
+                  id: `edge-${subcategoryId}-${itemId}`,
+                  source: subcategoryId,
+                  target: itemId,
+                  label: 'CONTAINS'
+                }
+              });
+            }
+          });
+        }
+      });
+    });
+    
+    console.log(`📊 Generated ${elements.length} graph elements from hierarchical structure`);
+    console.log(`   - Categories: ${hierarchy.size}`);
+    console.log(`   - Total items: ${items.length}`);
+    
+    return elements;
+  }
+
   // Get graph data for Cytoscape.js visualization
   app.get("/api/graph-data", async (req, res) => {
     try {
@@ -423,7 +585,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       ];
 
-      res.json({ elements: sampleElements });
+      // Fallback to PostgreSQL hierarchical data
+      try {
+        console.log("📊 Neo4j failed, falling back to PostgreSQL hierarchical data");
+        const hierarchicalElements = await getHierarchicalGraphData();
+        res.json({ elements: hierarchicalElements });
+      } catch (pgError) {
+        console.error("Error fetching hierarchical graph data:", pgError);
+        res.status(500).json({ error: "Failed to fetch graph data" });
+      }
     }
   });
 
