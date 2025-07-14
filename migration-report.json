@@ -1,0 +1,35 @@
+{
+  "migrationStats": {
+    "total": 173,
+    "migrated": 171,
+    "failed": 2,
+    "aiGenerated": 0,
+    "startTime": "2025-07-14T05:22:11.678Z",
+    "errors": [
+      {
+        "itemId": 172,
+        "itemName": "Epiphany",
+        "error": "invalid input syntax for type json",
+        "timestamp": "2025-07-14T05:22:14.149Z"
+      },
+      {
+        "itemId": 173,
+        "itemName": "AutoGPT",
+        "error": "invalid input syntax for type json",
+        "timestamp": "2025-07-14T05:22:14.151Z"
+      }
+    ],
+    "endTime": "2025-07-14T05:22:14.448Z",
+    "duration": 2.77,
+    "successRate": "98.84"
+  },
+  "verificationResults": {
+    "v1Total": 173,
+    "v2Total": 172,
+    "migrationComplete": false,
+    "requiredFieldsCheck": true,
+    "tagCheck": true,
+    "hierarchyCheck": true
+  },
+  "timestamp": "2025-07-14T05:22:14.448Z"
+}

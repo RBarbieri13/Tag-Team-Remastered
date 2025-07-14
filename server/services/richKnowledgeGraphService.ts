@@ -563,8 +563,8 @@ Requirements:
       tags.push(existingData.category.toLowerCase().replace(/\s+/g, '-'));
     }
     
-    if (existingData.subCategory) {
-      tags.push(existingData.subCategory.toLowerCase().replace(/\s+/g, '-'));
+    if (existingData.subcategory) {
+      tags.push(existingData.subcategory.toLowerCase().replace(/\s+/g, '-'));
     }
     
     if (existingData.company) {

@@ -1,0 +1,161 @@
+{
+  "timestamp": "2025-07-14T05:27:22.950Z",
+  "migrationStatus": "SUCCESS",
+  "summary": {
+    "dataIntegrity": false,
+    "neo4jSync": false,
+    "apiEndpoints": false,
+    "performance": true
+  },
+  "results": {
+    "dataIntegrity": {
+      "itemCounts": {
+        "v1Total": 173,
+        "v2Total": 174,
+        "matched": false
+      },
+      "requiredFields": {
+        "total": 174,
+        "hasName": 174,
+        "hasType": 174,
+        "hasMinTags": 174,
+        "hasHierarchy": 172
+      },
+      "typeDistribution": [
+        {
+          "type": "tool",
+          "count": 110
+        },
+        {
+          "type": "website",
+          "count": 39
+        },
+        {
+          "type": "video",
+          "count": 12
+        },
+        {
+          "type": "code",
+          "count": 11
+        },
+        {
+          "type": "pdf",
+          "count": 1
+        },
+        {
+          "type": "reference",
+          "count": 1
+        }
+      ],
+      "aiGeneration": {
+        "total": 174,
+        "aiGenerated": 172,
+        "hasConfidenceScores": 172
+      }
+    },
+    "neo4jSync": {
+      "available": false
+    },
+    "apiEndpoints": {
+      "tests": [
+        {
+          "endpoint": "/api/knowledge-items-v2",
+          "method": "GET",
+          "success": false,
+          "status": 500,
+          "responseTime": 68
+        },
+        {
+          "endpoint": "/api/knowledge-items-v2/stats",
+          "method": "GET",
+          "success": true,
+          "status": 200,
+          "responseTime": 2535
+        }
+      ]
+    },
+    "performance": {
+      "tests": [
+        {
+          "name": "V2 table full scan",
+          "queryTime": 43,
+          "resultCount": 174
+        },
+        {
+          "name": "V2 table with filters",
+          "queryTime": 45,
+          "resultCount": 0
+        },
+        {
+          "name": "Tag array query",
+          "queryTime": 44,
+          "resultCount": 1
+        },
+        {
+          "name": "JSONB parent_nodes query",
+          "queryTime": 44,
+          "resultCount": 174
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_knowledge_items_v2_creator_author",
+          "definition": "CREATE INDEX idx_knowledge_items_v2_creator_author ON public.knowledge_items_v2 USING btree (creator_author)"
+        },
+        {
+          "name": "idx_knowledge_items_v2_date_added",
+          "definition": "CREATE INDEX idx_knowledge_items_v2_date_added ON public.knowledge_items_v2 USING btree (date_added)"
+        },
+        {
+          "name": "idx_knowledge_items_v2_hierarchy_path",
+          "definition": "CREATE INDEX idx_knowledge_items_v2_hierarchy_path ON public.knowledge_items_v2 USING btree (hierarchy_path)"
+        },
+        {
+          "name": "idx_knowledge_items_v2_is_favorite",
+          "definition": "CREATE INDEX idx_knowledge_items_v2_is_favorite ON public.knowledge_items_v2 USING btree (is_favorite)"
+        },
+        {
+          "name": "idx_knowledge_items_v2_name",
+          "definition": "CREATE INDEX idx_knowledge_items_v2_name ON public.knowledge_items_v2 USING btree (name)"
+        },
+        {
+          "name": "idx_knowledge_items_v2_node_type",
+          "definition": "CREATE INDEX idx_knowledge_items_v2_node_type ON public.knowledge_items_v2 USING btree (node_type)"
+        },
+        {
+          "name": "idx_knowledge_items_v2_organization",
+          "definition": "CREATE INDEX idx_knowledge_items_v2_organization ON public.knowledge_items_v2 USING btree (organization_publisher)"
+        },
+        {
+          "name": "idx_knowledge_items_v2_parent_id",
+          "definition": "CREATE INDEX idx_knowledge_items_v2_parent_id ON public.knowledge_items_v2 USING btree (parent_id)"
+        },
+        {
+          "name": "idx_knowledge_items_v2_parent_nodes",
+          "definition": "CREATE INDEX idx_knowledge_items_v2_parent_nodes ON public.knowledge_items_v2 USING gin (parent_nodes)"
+        },
+        {
+          "name": "idx_knowledge_items_v2_rating",
+          "definition": "CREATE INDEX idx_knowledge_items_v2_rating ON public.knowledge_items_v2 USING btree (rating)"
+        },
+        {
+          "name": "idx_knowledge_items_v2_tags",
+          "definition": "CREATE INDEX idx_knowledge_items_v2_tags ON public.knowledge_items_v2 USING gin (tags)"
+        },
+        {
+          "name": "idx_knowledge_items_v2_topic_category",
+          "definition": "CREATE INDEX idx_knowledge_items_v2_topic_category ON public.knowledge_items_v2 USING btree (topic_category)"
+        },
+        {
+          "name": "idx_knowledge_items_v2_type",
+          "definition": "CREATE INDEX idx_knowledge_items_v2_type ON public.knowledge_items_v2 USING btree (type)"
+        },
+        {
+          "name": "knowledge_items_v2_pkey",
+          "definition": "CREATE UNIQUE INDEX knowledge_items_v2_pkey ON public.knowledge_items_v2 USING btree (id)"
+        }
+      ]
+    },
+    "errors": []
+  }
+}
