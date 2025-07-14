@@ -535,6 +535,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Rebalancing Engine endpoints
+  app.get('/api/rebalancing/analysis', async (req, res) => {
+    try {
+      const { GranularRebalancingEngine } = await import('./services/granularRebalancingEngine');
+      const engine = new GranularRebalancingEngine();
+      const analysis = await engine.getCurrentDistribution();
+      res.json(analysis);
+    } catch (error) {
+      console.error('Error getting rebalancing analysis:', error);
+      res.status(500).json({ error: 'Failed to get rebalancing analysis' });
+    }
+  });
+
+  app.get('/api/rebalancing/violations', async (req, res) => {
+    try {
+      const { GranularRebalancingEngine } = await import('./services/granularRebalancingEngine');
+      const engine = new GranularRebalancingEngine();
+      const analysis = await engine.getCurrentDistribution();
+      res.json({
+        violations: analysis.violations,
+        totalViolations: analysis.violations.length,
+        needsRebalancing: analysis.violations.length > 0
+      });
+    } catch (error) {
+      console.error('Error getting rebalancing violations:', error);
+      res.status(500).json({ error: 'Failed to get rebalancing violations' });
+    }
+  });
+
+  app.post('/api/rebalancing/preview', async (req, res) => {
+    try {
+      const { GranularRebalancingEngine } = await import('./services/granularRebalancingEngine');
+      const engine = new GranularRebalancingEngine();
+      const plan = await engine.createRebalancingPlan();
+      res.json(plan);
+    } catch (error) {
+      console.error('Error creating rebalancing preview:', error);
+      res.status(500).json({ error: 'Failed to create rebalancing preview' });
+    }
+  });
+
+  app.post('/api/rebalancing/execute', async (req, res) => {
+    try {
+      const { GranularRebalancingEngine } = await import('./services/granularRebalancingEngine');
+      const engine = new GranularRebalancingEngine();
+      
+      // Create and execute plan
+      const plan = await engine.createRebalancingPlan();
+      const result = await engine.executeRebalancingPlan(plan);
+      
+      res.json(result);
+    } catch (error) {
+      console.error('Error executing rebalancing:', error);
+      res.status(500).json({ error: 'Failed to execute rebalancing' });
+    }
+  });
+
+  app.get('/api/rebalancing/recommendation/:category', async (req, res) => {
+    try {
+      const { GranularRebalancingEngine } = await import('./services/granularRebalancingEngine');
+      const engine = new GranularRebalancingEngine();
+      const categoryPath = req.params.category.split(' > ');
+      const recommendation = await engine.getRebalancingRecommendation(categoryPath);
+      res.json(recommendation);
+    } catch (error) {
+      console.error('Error getting rebalancing recommendation:', error);
+      res.status(500).json({ error: 'Failed to get rebalancing recommendation' });
+    }
+  });
+
   // Generate smart split suggestions for category rebalancing
   app.post("/api/knowledge-items-v2/smart-split", async (req, res) => {
     try {
