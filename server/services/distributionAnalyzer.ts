@@ -83,14 +83,7 @@ export class DistributionAnalyzer {
   private async buildDistributionTree(): Promise<DistributionNode[]> {
     // Get all items with their category hierarchy
     const items = await db
-      .select({
-        category: knowledgeItemsV2.category,
-        subcategory: knowledgeItemsV2.subcategory,
-        topicCategory: knowledgeItemsV2.topicCategory,
-        parentNodes: knowledgeItemsV2.parentNodes,
-        name: knowledgeItemsV2.name,
-        id: knowledgeItemsV2.id
-      })
+      .select()
       .from(knowledgeItemsV2);
 
     const totalItems = items.length;
