@@ -1,5 +1,5 @@
-import { users, type User, type InsertUser, knowledgeItems, type KnowledgeItem, type InsertKnowledgeItem, youtubeVideos, type YoutubeVideo, type InsertYoutubeVideo, hierarchicalKnowledgeItems, type HierarchicalKnowledgeItem, type InsertHierarchicalKnowledgeItem, hierarchicalRelationships, type HierarchicalRelationship, type InsertHierarchicalRelationship } from "@shared/schema";
-import { eq, ilike, or, desc } from "drizzle-orm";
+import { users, type User, type InsertUser, knowledgeItems, type KnowledgeItem, type InsertKnowledgeItem, youtubeVideos, type YoutubeVideo, type InsertYoutubeVideo, knowledgeItemRelationships, type KnowledgeItemRelationship, type InsertKnowledgeItemRelationship } from "@shared/schema";
+import { eq, ilike, or, desc, sql } from "drizzle-orm";
 import { db } from "./db";
 
 export interface IStorage {
@@ -25,19 +25,15 @@ export interface IStorage {
   getYoutubeVideoByUrl(url: string): Promise<YoutubeVideo | undefined>;
   getAllYoutubeVideos(): Promise<YoutubeVideo[]>;
   
-  // Hierarchical Knowledge Items
-  createHierarchicalKnowledgeItem(item: InsertHierarchicalKnowledgeItem): Promise<HierarchicalKnowledgeItem>;
-  getHierarchicalKnowledgeItem(id: number): Promise<HierarchicalKnowledgeItem | undefined>;
-  getAllHierarchicalKnowledgeItems(): Promise<HierarchicalKnowledgeItem[]>;
-  getHierarchicalRootItems(): Promise<HierarchicalKnowledgeItem[]>;
-  getHierarchicalChildren(parentId: number): Promise<HierarchicalKnowledgeItem[]>;
-  updateHierarchicalKnowledgeItem(id: number, updates: Partial<InsertHierarchicalKnowledgeItem>): Promise<HierarchicalKnowledgeItem | undefined>;
-  deleteHierarchicalKnowledgeItem(id: number): Promise<boolean>;
+  // Hierarchical operations using existing table
+  getKnowledgeItemsByParent(parentId: number | null): Promise<KnowledgeItem[]>;
+  getKnowledgeItemDescendants(hierarchyPath: string): Promise<KnowledgeItem[]>;
+  moveKnowledgeItem(id: number, newParentId: number | null): Promise<KnowledgeItem | undefined>;
   
-  // Hierarchical Relationships
-  createHierarchicalRelationship(relationship: InsertHierarchicalRelationship): Promise<HierarchicalRelationship>;
-  getRelationshipsForItem(itemId: number): Promise<HierarchicalRelationship[]>;
-  deleteHierarchicalRelationship(id: number): Promise<boolean>;
+  // Knowledge Item Relationships
+  createKnowledgeItemRelationship(relationship: InsertKnowledgeItemRelationship): Promise<KnowledgeItemRelationship>;
+  getKnowledgeItemRelationships(itemId: number): Promise<KnowledgeItemRelationship[]>;
+  deleteKnowledgeItemRelationship(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -157,124 +153,71 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(youtubeVideos).orderBy(desc(youtubeVideos.dateAdded));
   }
   
-  // Hierarchical Knowledge Items
-  async createHierarchicalKnowledgeItem(item: InsertHierarchicalKnowledgeItem): Promise<HierarchicalKnowledgeItem> {
-    // Calculate level and pathIds based on parent
-    let level = 0;
-    let pathIds: string[] = [];
-    
-    if (item.parentId) {
-      const parent = await this.getHierarchicalKnowledgeItem(item.parentId);
-      if (parent) {
-        level = parent.level + 1;
-        pathIds = [...(parent.pathIds || []), parent.id.toString()];
+  // Hierarchical operations using existing table
+  async getKnowledgeItemsByParent(parentId: number | null): Promise<KnowledgeItem[]> {
+    return await db
+      .select()
+      .from(knowledgeItems)
+      .where(parentId ? eq(knowledgeItems.parentId, parentId) : eq(knowledgeItems.parentId, null))
+      .orderBy(knowledgeItems.sortOrder);
+  }
+  
+  async getKnowledgeItemDescendants(hierarchyPath: string): Promise<KnowledgeItem[]> {
+    return await db
+      .select()
+      .from(knowledgeItems)
+      .where(ilike(knowledgeItems.hierarchyPath, `${hierarchyPath}%`))
+      .orderBy(knowledgeItems.hierarchyPath);
+  }
+  
+  async moveKnowledgeItem(id: number, newParentId: number | null): Promise<KnowledgeItem | undefined> {
+    // Calculate new hierarchy path
+    let newHierarchyPath = 'root';
+    if (newParentId) {
+      const parent = await this.getKnowledgeItem(newParentId);
+      if (parent && parent.hierarchyPath) {
+        newHierarchyPath = `${parent.hierarchyPath}.${id}`;
       }
-    }
-    
-    const [created] = await db
-      .insert(hierarchicalKnowledgeItems)
-      .values({
-        ...item,
-        level,
-        pathIds,
-        dateModified: new Date(),
-      })
-      .returning();
-    return created;
-  }
-  
-  async getHierarchicalKnowledgeItem(id: number): Promise<HierarchicalKnowledgeItem | undefined> {
-    const [item] = await db
-      .select()
-      .from(hierarchicalKnowledgeItems)
-      .where(eq(hierarchicalKnowledgeItems.id, id));
-    return item || undefined;
-  }
-  
-  async getAllHierarchicalKnowledgeItems(): Promise<HierarchicalKnowledgeItem[]> {
-    return await db
-      .select()
-      .from(hierarchicalKnowledgeItems)
-      .orderBy(hierarchicalKnowledgeItems.level, hierarchicalKnowledgeItems.sortOrder);
-  }
-  
-  async getHierarchicalRootItems(): Promise<HierarchicalKnowledgeItem[]> {
-    return await db
-      .select()
-      .from(hierarchicalKnowledgeItems)
-      .where(eq(hierarchicalKnowledgeItems.parentId, null))
-      .orderBy(hierarchicalKnowledgeItems.sortOrder);
-  }
-  
-  async getHierarchicalChildren(parentId: number): Promise<HierarchicalKnowledgeItem[]> {
-    return await db
-      .select()
-      .from(hierarchicalKnowledgeItems)
-      .where(eq(hierarchicalKnowledgeItems.parentId, parentId))
-      .orderBy(hierarchicalKnowledgeItems.sortOrder);
-  }
-  
-  async updateHierarchicalKnowledgeItem(id: number, updates: Partial<InsertHierarchicalKnowledgeItem>): Promise<HierarchicalKnowledgeItem | undefined> {
-    const updateData = { ...updates, dateModified: new Date() };
-    
-    // If parent is changing, recalculate level and pathIds
-    if (updates.parentId !== undefined) {
-      let level = 0;
-      let pathIds: string[] = [];
-      
-      if (updates.parentId) {
-        const parent = await this.getHierarchicalKnowledgeItem(updates.parentId);
-        if (parent) {
-          level = parent.level + 1;
-          pathIds = [...(parent.pathIds || []), parent.id.toString()];
-        }
-      }
-      
-      updateData.level = level;
-      updateData.pathIds = pathIds;
     }
     
     const [updated] = await db
-      .update(hierarchicalKnowledgeItems)
-      .set(updateData)
-      .where(eq(hierarchicalKnowledgeItems.id, id))
+      .update(knowledgeItems)
+      .set({ 
+        parentId: newParentId,
+        hierarchyPath: newHierarchyPath,
+        lastModified: new Date(),
+        version: sql`${knowledgeItems.version} + 1`
+      })
+      .where(eq(knowledgeItems.id, id))
       .returning();
     return updated || undefined;
   }
   
-  async deleteHierarchicalKnowledgeItem(id: number): Promise<boolean> {
-    const result = await db
-      .delete(hierarchicalKnowledgeItems)
-      .where(eq(hierarchicalKnowledgeItems.id, id))
-      .returning();
-    return result.length > 0;
-  }
-  
-  // Hierarchical Relationships  
-  async createHierarchicalRelationship(relationship: InsertHierarchicalRelationship): Promise<HierarchicalRelationship> {
+  // Knowledge Item Relationships
+  async createKnowledgeItemRelationship(relationship: InsertKnowledgeItemRelationship): Promise<KnowledgeItemRelationship> {
     const [created] = await db
-      .insert(hierarchicalRelationships)
+      .insert(knowledgeItemRelationships)
       .values(relationship)
       .returning();
     return created;
   }
   
-  async getRelationshipsForItem(itemId: number): Promise<HierarchicalRelationship[]> {
+  async getKnowledgeItemRelationships(itemId: number): Promise<KnowledgeItemRelationship[]> {
     return await db
       .select()
-      .from(hierarchicalRelationships)
+      .from(knowledgeItemRelationships)
       .where(
         or(
-          eq(hierarchicalRelationships.sourceId, itemId),
-          eq(hierarchicalRelationships.targetId, itemId)
+          eq(knowledgeItemRelationships.sourceId, itemId),
+          eq(knowledgeItemRelationships.targetId, itemId)
         )
       );
   }
   
-  async deleteHierarchicalRelationship(id: number): Promise<boolean> {
+  async deleteKnowledgeItemRelationship(id: number): Promise<boolean> {
     const result = await db
-      .delete(hierarchicalRelationships)
-      .where(eq(hierarchicalRelationships.id, id))
+      .delete(knowledgeItemRelationships)
+      .where(eq(knowledgeItemRelationships.id, id))
       .returning();
     return result.length > 0;
   }

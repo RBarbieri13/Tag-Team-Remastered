@@ -4,6 +4,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { processKnowledgeItem, searchKnowledgeItems, getKnowledgeItemStats, getCategories } from "./services/knowledgeService";
 import { addKnowledgeItemRequestSchema, searchKnowledgeRequestSchema } from "@shared/schema";
+import { z } from "zod";
 import { getSession } from "./neo4j";
 import { getGraphStats } from "./services/knowledgeGraphService";
 
@@ -18,6 +19,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching knowledge items:", error);
       res.status(500).json({ error: "Failed to fetch knowledge items" });
+    }
+  });
+
+  // Create knowledge item
+  app.post("/api/knowledge-items", async (req, res) => {
+    try {
+      // Extended validation for hierarchical fields - allow fragment URLs for folders
+      const hierarchicalSchema = z.object({
+        url: z.string().refine((val) => val.startsWith('#') || z.string().url().safeParse(val).success, {
+          message: "Must be a valid URL or fragment URL starting with #"
+        }),
+        name: z.string().optional(),
+        category: z.string().optional(),
+        subCategory: z.string().optional(),
+        tags: z.array(z.string()).optional(),
+        description: z.string().optional(),
+        company: z.string().optional(),
+        status: z.string().optional(),
+        parentId: z.number().nullable().optional(),
+        hierarchyPath: z.string().optional(),
+        nodeType: z.string().optional(),
+        isContainer: z.boolean().optional(),
+        sortOrder: z.number().optional(),
+        version: z.number().optional(),
+        createdBy: z.number().optional(),
+        hierarchyHash: z.string().optional(),
+      });
+      
+      const validatedData = hierarchicalSchema.parse(req.body);
+      
+      const item = await storage.createKnowledgeItem(validatedData);
+      res.status(201).json(item);
+    } catch (error) {
+      console.error("Error creating knowledge item:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Validation error", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create knowledge item" });
     }
   });
 
@@ -402,23 +441,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Hierarchical Knowledge Items API Routes
+  // Hierarchical Knowledge Items API Routes (using consolidated table)
   
-  // Get all hierarchical items
-  app.get("/api/hierarchical-items", async (req, res) => {
+  // Get knowledge items by parent
+  app.get("/api/knowledge-items/by-parent/:parentId", async (req, res) => {
     try {
-      const items = await storage.getAllHierarchicalKnowledgeItems();
+      const parentId = req.params.parentId === 'null' ? null : parseInt(req.params.parentId);
+      const items = await storage.getKnowledgeItemsByParent(parentId);
       res.json(items);
     } catch (error) {
-      console.error("Error fetching hierarchical items:", error);
-      res.status(500).json({ error: "Failed to fetch hierarchical items" });
+      console.error("Error fetching items by parent:", error);
+      res.status(500).json({ error: "Failed to fetch items by parent" });
     }
   });
   
-  // Get root items only
-  app.get("/api/hierarchical-items/root", async (req, res) => {
+  // Get root items (items with no parent)
+  app.get("/api/knowledge-items/root", async (req, res) => {
     try {
-      const items = await storage.getHierarchicalRootItems();
+      const items = await storage.getKnowledgeItemsByParent(null);
       res.json(items);
     } catch (error) {
       console.error("Error fetching root items:", error);
@@ -426,64 +466,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Get children of a specific item
-  app.get("/api/hierarchical-items/:id/children", async (req, res) => {
+  // Get descendants of an item by hierarchy path
+  app.get("/api/knowledge-items/descendants/:hierarchyPath", async (req, res) => {
     try {
-      const id = parseInt(req.params.id);
-      const children = await storage.getHierarchicalChildren(id);
-      res.json(children);
+      const hierarchyPath = decodeURIComponent(req.params.hierarchyPath);
+      const items = await storage.getKnowledgeItemDescendants(hierarchyPath);
+      res.json(items);
     } catch (error) {
-      console.error("Error fetching children:", error);
-      res.status(500).json({ error: "Failed to fetch children" });
+      console.error("Error fetching descendants:", error);
+      res.status(500).json({ error: "Failed to fetch descendants" });
     }
   });
   
-  // Create a new hierarchical item
-  app.post("/api/hierarchical-items", async (req, res) => {
-    try {
-      const item = await storage.createHierarchicalKnowledgeItem(req.body);
-      res.status(201).json(item);
-    } catch (error) {
-      console.error("Error creating hierarchical item:", error);
-      res.status(500).json({ error: "Failed to create hierarchical item" });
-    }
-  });
-  
-  // Update a hierarchical item
-  app.put("/api/hierarchical-items/:id", async (req, res) => {
+  // Move a knowledge item to a new parent
+  app.put("/api/knowledge-items/:id/move", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const updated = await storage.updateHierarchicalKnowledgeItem(id, req.body);
+      const { newParentId } = req.body;
+      const updated = await storage.moveKnowledgeItem(id, newParentId);
       if (!updated) {
-        return res.status(404).json({ error: "Hierarchical item not found" });
+        return res.status(404).json({ error: "Knowledge item not found" });
       }
       res.json(updated);
     } catch (error) {
-      console.error("Error updating hierarchical item:", error);
-      res.status(500).json({ error: "Failed to update hierarchical item" });
+      console.error("Error moving knowledge item:", error);
+      res.status(500).json({ error: "Failed to move knowledge item" });
     }
   });
   
-  // Delete a hierarchical item
-  app.delete("/api/hierarchical-items/:id", async (req, res) => {
+  // Get relationships for a knowledge item
+  app.get("/api/knowledge-items/:id/relationships", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const deleted = await storage.deleteHierarchicalKnowledgeItem(id);
-      if (!deleted) {
-        return res.status(404).json({ error: "Hierarchical item not found" });
-      }
-      res.json({ success: true });
-    } catch (error) {
-      console.error("Error deleting hierarchical item:", error);
-      res.status(500).json({ error: "Failed to delete hierarchical item" });
-    }
-  });
-  
-  // Get item relationships
-  app.get("/api/hierarchical-items/:id/relationships", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const relationships = await storage.getRelationshipsForItem(id);
+      const relationships = await storage.getKnowledgeItemRelationships(id);
       res.json(relationships);
     } catch (error) {
       console.error("Error fetching relationships:", error);
@@ -491,14 +506,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Create a relationship between items
-  app.post("/api/hierarchical-relationships", async (req, res) => {
+  // Create a relationship between knowledge items
+  app.post("/api/knowledge-item-relationships", async (req, res) => {
     try {
-      const relationship = await storage.createHierarchicalRelationship(req.body);
+      const relationship = await storage.createKnowledgeItemRelationship(req.body);
       res.status(201).json(relationship);
     } catch (error) {
       console.error("Error creating relationship:", error);
       res.status(500).json({ error: "Failed to create relationship" });
+    }
+  });
+  
+  // Delete a relationship
+  app.delete("/api/knowledge-item-relationships/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteKnowledgeItemRelationship(id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Relationship not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting relationship:", error);
+      res.status(500).json({ error: "Failed to delete relationship" });
     }
   });
 

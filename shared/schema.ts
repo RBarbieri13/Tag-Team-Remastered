@@ -29,7 +29,19 @@ export const knowledgeItems = pgTable("knowledge_items", {
   originalAddDate: timestamp("original_add_date"), // Original bookmark date
   outline: jsonb("outline"), // AI-generated hierarchical outline
   processed: boolean("processed").default(false).notNull(),
-  extractedText: text("extracted_text") // Content parsing results
+  extractedText: text("extracted_text"), // Content parsing results
+  
+  // Hierarchical structure using PostgreSQL ltree
+  hierarchyPath: text("hierarchy_path"), // ltree path like 'root.ai_tools.language_models'
+  parentId: integer("parent_id").references(() => knowledgeItems.id),
+  nodeType: text("node_type").default("item"), // 'folder', 'item', 'reference', 'category'
+  isContainer: boolean("is_container").default(false),
+  sortOrder: integer("sort_order").default(0),
+  
+  // Versioning and permissions
+  version: integer("version").default(1).notNull(),
+  createdBy: integer("created_by"), // future user reference
+  hierarchyHash: text("hierarchy_hash"), // for change detection
 });
 
 export const youtubeVideos = pgTable("youtube_videos", {
@@ -345,82 +357,26 @@ export type TrendingTool = typeof trendingTools.$inferSelect;
 export type TrendingMetric = typeof trendingMetrics.$inferSelect;
 export type TrendingCategory = typeof trendingCategories.$inferSelect;
 
-// Hierarchical Knowledge Management Tables
-export const hierarchicalKnowledgeItems = pgTable("hierarchical_knowledge_items", {
+// Cross-reference relationships table for many-to-many relationships
+export const knowledgeItemRelationships = pgTable("knowledge_item_relationships", {
   id: serial("id").primaryKey(),
-  url: text("url").notNull().unique(),
-  name: text("name"),
-  description: text("description"),
-  
-  // Hierarchical structure fields
-  parentId: integer("parent_id").references(() => hierarchicalKnowledgeItems.id),
-  pathIds: text("path_ids").array(), // e.g., ["1", "5", "12"] for breadcrumb navigation
-  level: integer("level").default(0), // 0 = root, 1 = child, 2 = grandchild, etc.
-  sortOrder: integer("sort_order").default(0), // for custom ordering within a level
-  
-  // Original fields maintained for compatibility
-  category: text("category"),
-  subCategory: text("sub_category"),
-  tags: text("tags").array(),
-  company: text("company"),
-  
-  // Enhanced metadata
-  nodeType: text("node_type").default("item"), // "folder", "item", "reference", "category"
-  isContainer: boolean("is_container").default(false), // can this hold other items?
-  
-  // Status and user interaction
-  status: text("status").default("Active"),
-  favorite: boolean("favorite").default(false),
-  rating: integer("rating").default(0),
-  
-  // System fields
-  dateAdded: timestamp("date_added").defaultNow(),
-  dateModified: timestamp("date_modified").defaultNow(),
-  createdBy: integer("created_by"), // future user reference
-  
-  // Vector search capability
-  embedding: text("embedding"), // JSON string of number array
-});
-
-// Hierarchical relationships table for complex many-to-many relationships
-export const hierarchicalRelationships = pgTable("hierarchical_relationships", {
-  id: serial("id").primaryKey(),
-  sourceId: integer("source_id").references(() => hierarchicalKnowledgeItems.id),
-  targetId: integer("target_id").references(() => hierarchicalKnowledgeItems.id),
-  relationshipType: text("relationship_type"), // "parent", "reference", "similar", "prerequisite"
+  sourceId: integer("source_id").references(() => knowledgeItems.id, { onDelete: "cascade" }),
+  targetId: integer("target_id").references(() => knowledgeItems.id, { onDelete: "cascade" }),
+  relationshipType: text("relationship_type").notNull(), // "reference", "similar", "prerequisite", "blocks"
   strength: integer("strength").default(1), // 1-5 for relationship strength
+  bidirectional: boolean("bidirectional").default(false),
   createdAt: timestamp("created_at").defaultNow(),
+  createdBy: integer("created_by"), // future user reference
 });
 
-// Hierarchical schema types
-export const insertHierarchicalKnowledgeItemSchema = createInsertSchema(hierarchicalKnowledgeItems).pick({
-  url: true,
-  name: true,
-  description: true,
-  parentId: true,
-  pathIds: true,
-  level: true,
-  sortOrder: true,
-  category: true,
-  subCategory: true,
-  tags: true,
-  company: true,
-  nodeType: true,
-  isContainer: true,
-  status: true,
-  favorite: true,
-  rating: true,
-  embedding: true,
-});
-
-export const insertHierarchicalRelationshipSchema = createInsertSchema(hierarchicalRelationships).pick({
+// Knowledge item relationship types
+export const insertKnowledgeItemRelationshipSchema = createInsertSchema(knowledgeItemRelationships).pick({
   sourceId: true,
   targetId: true,
   relationshipType: true,
   strength: true,
+  bidirectional: true,
 });
 
-export type InsertHierarchicalKnowledgeItem = z.infer<typeof insertHierarchicalKnowledgeItemSchema>;
-export type HierarchicalKnowledgeItem = typeof hierarchicalKnowledgeItems.$inferSelect;
-export type InsertHierarchicalRelationship = z.infer<typeof insertHierarchicalRelationshipSchema>;
-export type HierarchicalRelationship = typeof hierarchicalRelationships.$inferSelect;
+export type InsertKnowledgeItemRelationship = z.infer<typeof insertKnowledgeItemRelationshipSchema>;
+export type KnowledgeItemRelationship = typeof knowledgeItemRelationships.$inferSelect;

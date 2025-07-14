@@ -149,26 +149,33 @@ The application is designed to be modular and extensible, with clear separation 
 
 ## Recent Changes (July 13, 2025)
 
-### Hierarchical Knowledge System Implementation
-- **Database Schema**: Added `hierarchical_knowledge_items` and `hierarchical_relationships` tables with full tree-based organization support
-- **Storage Interface**: Extended with hierarchical operations (create, read, update, delete, tree queries)
-- **API Routes**: Added complete REST API for hierarchical operations at `/api/hierarchical-items/*`
+### Hierarchical Knowledge System - Consolidated Architecture
+- **Database Schema**: Enhanced existing `knowledge_items` table with hierarchical fields (hierarchy_path, parent_id, node_type, is_container, etc.)
+- **Storage Interface**: Consolidated hierarchical operations in single table with optimized queries
+- **API Routes**: Updated to use consolidated endpoints at `/api/knowledge-items/*` with hierarchical operations
 - **Core Features**:
-  - Parent-child relationships with automatic level calculation
-  - Path tracking for breadcrumb navigation
+  - PostgreSQL-native hierarchy using path-based organization
+  - Parent-child relationships with automatic path calculation
   - Container vs item distinction (folders vs files)
-  - Cross-reference relationships between items
-  - Tree structure queries and operations
+  - Cross-reference relationships table for many-to-many connections
+  - Tree structure queries using single table
+  - Proper indexing for performance
 
-### Safety Strategy
-- **Parallel Table Approach**: New hierarchical tables run alongside existing `knowledge_items` table
-- **Data Preservation**: All 173 existing knowledge items remain untouched and fully operational
-- **Testing**: Comprehensive test suite validates hierarchical operations
-- **Rollback Capability**: Can easily revert to original system if needed
+### Architecture Decision
+- **Consolidated Single Table**: Eliminated parallel table approach to reduce complexity
+- **PostgreSQL Focus**: Removed dependency on Neo4j for hierarchy, using PostgreSQL as single source of truth
+- **Data Preservation**: All 173 existing knowledge items preserved and enhanced with hierarchical capabilities
+- **Migration Strategy**: Automated migration script to organize existing items into category-based folder structure
+
+### Technical Improvements
+- **Performance**: Added proper database indexes for hierarchy queries
+- **Scalability**: Path-based hierarchy supports efficient tree operations
+- **Maintainability**: Single table reduces synchronization complexity
+- **Flexibility**: Support for both flat and hierarchical views of same data
 
 ### Status
-- **Implementation**: ✅ Complete and tested
-- **Database**: ✅ Tables created and operational
-- **API**: ✅ Full REST endpoints available
-- **Testing**: ✅ All hierarchical operations verified
-- **Next Steps**: Ready for UI integration and data migration utilities
+- **Architecture**: ✅ Consolidated and operational
+- **Database**: ✅ Single table with hierarchical enhancements
+- **API**: ✅ Unified REST endpoints for all operations
+- **Migration**: ✅ Automated migration script ready
+- **Next Steps**: Execute migration and build hierarchical UI components
