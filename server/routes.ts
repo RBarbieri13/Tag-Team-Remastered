@@ -7,6 +7,8 @@ import { addKnowledgeItemRequestSchema, searchKnowledgeRequestSchema } from "@sh
 import { z } from "zod";
 import { getSession } from "./neo4j";
 import { getGraphStats } from "./services/knowledgeGraphService";
+import { richKnowledgeGraphService } from "./services/richKnowledgeGraphService";
+import { addKnowledgeItemV2RequestSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Knowledge Base API Routes
@@ -438,6 +440,114 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nodeTypes: {},
         relationshipTypes: {}
       });
+    }
+  });
+
+  // Rich Knowledge Graph V2 API Routes
+  
+  // Create rich knowledge item with AI enhancement
+  app.post("/api/knowledge-items-v2", async (req, res) => {
+    try {
+      const validatedData = addKnowledgeItemV2RequestSchema.parse(req.body);
+      const richItem = await richKnowledgeGraphService.createRichKnowledgeItem(validatedData);
+      res.status(201).json(richItem);
+    } catch (error) {
+      console.error("Error creating rich knowledge item:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Validation error", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create rich knowledge item" });
+    }
+  });
+
+  // Get rich knowledge items with advanced search
+  app.get("/api/knowledge-items-v2", async (req, res) => {
+    try {
+      const { 
+        q, 
+        type, 
+        topic_category, 
+        creator_author, 
+        organization_publisher, 
+        tags, 
+        min_rating, 
+        is_favorite 
+      } = req.query;
+      
+      const filters = {
+        type: type as any,
+        topicCategory: topic_category as string,
+        creatorAuthor: creator_author as string,
+        organizationPublisher: organization_publisher as string,
+        tags: tags ? (tags as string).split(',') : undefined,
+        minRating: min_rating ? parseInt(min_rating as string) : undefined,
+        isFavorite: is_favorite === 'true'
+      };
+      
+      const items = await richKnowledgeGraphService.searchRichKnowledgeItems(
+        q as string || '', 
+        filters
+      );
+      res.json(items);
+    } catch (error) {
+      console.error("Error searching rich knowledge items:", error);
+      res.status(500).json({ error: "Failed to search rich knowledge items" });
+    }
+  });
+
+  // Enhance existing item with AI
+  app.post("/api/knowledge-items-v2/:id/enhance", async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.id);
+      const enhancedItem = await richKnowledgeGraphService.enhanceExistingItem(itemId);
+      
+      if (!enhancedItem) {
+        return res.status(404).json({ error: "Knowledge item not found" });
+      }
+      
+      res.json(enhancedItem);
+    } catch (error) {
+      console.error("Error enhancing knowledge item:", error);
+      res.status(500).json({ error: "Failed to enhance knowledge item" });
+    }
+  });
+
+  // Discover relationships for an item
+  app.get("/api/knowledge-items-v2/:id/relationships/discover", async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.id);
+      const suggestions = await richKnowledgeGraphService.discoverRelationships(itemId);
+      res.json(suggestions);
+    } catch (error) {
+      console.error("Error discovering relationships:", error);
+      res.status(500).json({ error: "Failed to discover relationships" });
+    }
+  });
+
+  // Get rich knowledge graph statistics
+  app.get("/api/knowledge-items-v2/stats", async (req, res) => {
+    try {
+      const stats = await richKnowledgeGraphService.getRichStatistics();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching rich statistics:", error);
+      res.status(500).json({ error: "Failed to fetch statistics" });
+    }
+  });
+
+  // Generate smart split suggestions for category rebalancing
+  app.post("/api/knowledge-items-v2/smart-split", async (req, res) => {
+    try {
+      const { items } = req.body;
+      if (!Array.isArray(items)) {
+        return res.status(400).json({ error: "Items array is required" });
+      }
+      
+      const suggestions = await richKnowledgeGraphService.generateSmartSplitSuggestions(items);
+      res.json(suggestions);
+    } catch (error) {
+      console.error("Error generating smart split suggestions:", error);
+      res.status(500).json({ error: "Failed to generate suggestions" });
     }
   });
 
