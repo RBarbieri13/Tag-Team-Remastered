@@ -26,6 +26,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all knowledge items for TreeGrid (hierarchical structure)
+  app.get("/api/knowledge-items-treegrid", async (req, res) => {
+    try {
+      const result = await db.execute(sql`
+        SELECT 
+          id, name, category, subcategory, short_summary, 
+          functionality, tags, rating, source_url, type
+        FROM knowledge_items_v2
+        WHERE category IS NOT NULL
+        ORDER BY category, subcategory, name
+      `);
+      res.json(result.rows);
+    } catch (error) {
+      console.error("Error fetching knowledge items for treegrid:", error);
+      res.status(500).json({ error: "Failed to fetch knowledge items for treegrid" });
+    }
+  });
+
   // Create knowledge item
   app.post("/api/knowledge-items", async (req, res) => {
     try {
