@@ -211,6 +211,35 @@ export function KnowledgeTreeGrid() {
       </div>
     );
   }
+
+  // Debug: Show tree data structure
+  console.log('TreeGrid data:', { 
+    itemsCount: items?.length || 0, 
+    treeDataCount: treeData?.length || 0, 
+    sampleTreeData: treeData?.slice(0, 2) 
+  });
+
+  // Fallback if Syncfusion doesn't work
+  if (!treeData || treeData.length === 0) {
+    return (
+      <div className="p-4">
+        <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+          <h3 className="font-semibold text-yellow-800">TreeGrid Data Status</h3>
+          <p className="text-yellow-700">
+            API Items: {items?.length || 0} | Tree Data: {treeData?.length || 0}
+          </p>
+        </div>
+        {items && items.length > 0 && (
+          <div className="bg-white border rounded-lg p-4">
+            <h3 className="font-semibold mb-2">Raw Data (First 5 items):</h3>
+            <pre className="text-xs bg-gray-100 p-2 rounded overflow-x-auto">
+              {JSON.stringify(items.slice(0, 5), null, 2)}
+            </pre>
+          </div>
+        )}
+      </div>
+    );
+  }
   
   return (
     <div className="h-full w-full">

@@ -62,6 +62,13 @@ export function Sidebar({ categories, onCategoryFilter, selectedCategory }: Side
       iconSolid: ShareIconSolid,
       gradient: "from-green-500 to-emerald-600"
     },
+    { 
+      href: "/knowledge-treegrid", 
+      label: "TreeGrid View", 
+      icon: CubeIcon,
+      iconSolid: CubeIcon,
+      gradient: "from-purple-500 to-indigo-600"
+    },
   ];
 
   return (

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TreeGrid Test</title>
+</head>
+<body>
+    <h1>TreeGrid Test</h1>
+    <p>Navigate to <a href="/knowledge-treegrid">/knowledge-treegrid</a></p>
+    <p>API test: <a href="/api/knowledge-items-treegrid">/api/knowledge-items-treegrid</a></p>
+    
+    <script>
+        fetch('/api/knowledge-items-treegrid')
+            .then(r => r.json())
+            .then(data => {
+                console.log('API Data:', data);
+                document.body.innerHTML += `<pre>API returned ${data.length} items</pre>`;
+            })
+            .catch(err => {
+                console.error('API Error:', err);
+                document.body.innerHTML += `<pre>API Error: ${err}</pre>`;
+            });
+    </script>
+</body>
+</html>
