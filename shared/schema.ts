@@ -17,7 +17,7 @@ export interface LinkedEntity {
   confidence: number;
 }
 
-export type ContentType = 'article' | 'pdf' | 'tool' | 'tutorial' | 'code' | 'video' | 'podcast' | 'website' | 'document' | 'reference';
+export type ContentType = 'Implementation' | 'Dataset' | 'Code Repository' | 'Research Paper' | 'Documentation' | 'Technical Guide' | 'article' | 'pdf' | 'tool' | 'tutorial' | 'code' | 'video' | 'podcast' | 'website' | 'document' | 'reference';
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),

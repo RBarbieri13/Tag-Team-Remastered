@@ -13,6 +13,8 @@ import { EnhancedSidebar } from "@/components/enhanced-sidebar";
 import { EnhancedKnowledgeGrid } from "@/components/enhanced-knowledge-grid";
 import { MobileKnowledgeTable } from "@/components/mobile-knowledge-table";
 import { DenseKnowledgeTable } from "@/components/dense-knowledge-table";
+import { HierarchicalKnowledgeTable } from "@/components/hierarchical-knowledge-table";
+import { RelationshipPopup } from "@/components/relationship-popup";
 import { AdvancedToolbar } from "@/components/advanced-toolbar";
 import { AnalyticsDashboard } from "@/components/analytics-dashboard";
 import { TopNavigation } from "@/components/top-navigation";
@@ -55,13 +57,14 @@ export default function KnowledgeBase() {
     'name', 'category', 'url', 'tags', 'rating', 'dateAdded', 'status'
   ]);
   const [activeFilters, setActiveFilters] = useState<any[]>([]);
-  const [currentView, setCurrentView] = useState<'grid' | 'tool-news' | 'ml-recommendations' | 'knowledge-graph'>('grid');
+  const [currentView, setCurrentView] = useState<'grid' | 'hierarchical' | 'tool-news' | 'ml-recommendations' | 'knowledge-graph'>('hierarchical');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [semanticSearchMode, setSemanticSearchMode] = useState(false);
   const [isEnhancedModal, setIsEnhancedModal] = useState(true);
   const [sidebarWidth, setSidebarWidth] = useState(320);
   const [isMobile, setIsMobile] = useState(false);
   const [selectedItemForRecommendations, setSelectedItemForRecommendations] = useState<number | null>(null);
+  const [selectedItemForRelationships, setSelectedItemForRelationships] = useState<KnowledgeItem | null>(null);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -425,6 +428,10 @@ export default function KnowledgeBase() {
     setSearchQuery(query);
   };
 
+  const handleSelectItemForRelationships = (item: KnowledgeItem) => {
+    setSelectedItemForRelationships(item);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       {/* Top Navigation */}
@@ -509,6 +516,15 @@ export default function KnowledgeBase() {
             <div className="h-full">
               <KnowledgeGraphView />
             </div>
+          ) : currentView === 'hierarchical' ? (
+            <HierarchicalKnowledgeTable
+              items={filteredItems}
+              onToggleFavorite={handleToggleFavorite}
+              onEdit={handleEditItem}
+              onDelete={handleDeleteItem}
+              onSelectItem={handleSelectItemForRelationships}
+              isLoading={isLoadingItems}
+            />
           ) : isMobile ? (
             <MobileKnowledgeTable
               items={filteredItems}
@@ -564,6 +580,13 @@ export default function KnowledgeBase() {
           isLoading={addKnowledgeItemMutation.isPending}
         />
       )}
+
+      {/* Relationship Popup */}
+      <RelationshipPopup
+        item={selectedItemForRelationships}
+        onClose={() => setSelectedItemForRelationships(null)}
+        relatedItems={knowledgeItems || []}
+      />
     </div>
   );
 }

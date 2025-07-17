@@ -9,7 +9,8 @@ import {
   UserIcon,
   SparklesIcon,
   ChartBarIcon,
-  ShareIcon
+  ShareIcon,
+  CubeIcon
 } from "@heroicons/react/24/outline";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -17,8 +18,8 @@ import { Badge } from "@/components/ui/badge";
 import logoImage from "@assets/TT Logo v1_1752385481035.jpg";
 
 interface TopNavigationProps {
-  currentView: 'grid' | 'tool-news' | 'ml-recommendations' | 'knowledge-graph';
-  onViewChange: (view: 'grid' | 'tool-news' | 'ml-recommendations' | 'knowledge-graph') => void;
+  currentView: 'grid' | 'hierarchical' | 'tool-news' | 'ml-recommendations' | 'knowledge-graph';
+  onViewChange: (view: 'grid' | 'hierarchical' | 'tool-news' | 'ml-recommendations' | 'knowledge-graph') => void;
   onAddNew: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -45,6 +46,15 @@ export function TopNavigation({
       onClick: () => {
         setActiveTab('grid');
         onViewChange('grid');
+      }
+    },
+    {
+      key: 'hierarchical',
+      label: 'Hierarchical View',
+      icon: CubeIcon,
+      onClick: () => {
+        setActiveTab('hierarchical');
+        onViewChange('hierarchical');
       }
     },
     {
