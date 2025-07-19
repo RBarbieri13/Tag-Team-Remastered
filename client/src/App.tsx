@@ -9,16 +9,18 @@ import SemanticSearch from "@/pages/semantic-search";
 import YouTubeSummarizer from "@/pages/youtube-summarizer";
 import KnowledgeWeb from "@/pages/knowledge-web";
 import KnowledgeTreeGrid from "@/pages/knowledge-treegrid";
+import DevExpressKnowledgeBase from "@/pages/devexpress-knowledge-base";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={KnowledgeBase} />
+      <Route path="/" component={DevExpressKnowledgeBase} />
       <Route path="/youtube" component={YouTubeSummarizer} />
       <Route path="/search" component={SemanticSearch} />
       <Route path="/knowledge-web" component={KnowledgeWeb} />
       <Route path="/knowledge-treegrid" component={KnowledgeTreeGrid} />
+      <Route path="/devexpress" component={DevExpressKnowledgeBase} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -190,3 +190,66 @@
 .ag-theme-alpine ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* DevExpress WPF-style Data Grid */
+.devexpress-grid {
+  font-family: 'Segoe UI', 'Arial', sans-serif;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.devexpress-grid table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.devexpress-grid th {
+  background-color: #f0f4f7;
+  border: 1px solid #d3d8de;
+  font-weight: 600;
+  text-align: left;
+  padding: 4px 6px;
+  font-size: 11px;
+  color: #1e2328;
+}
+
+.devexpress-grid td {
+  border: 1px solid #e4e8ed;
+  padding: 2px 6px;
+  font-size: 11px;
+  color: #2d3339;
+}
+
+.devexpress-grid tr:hover {
+  background-color: #e8f4ff !important;
+}
+
+.devexpress-grid tr.group-header {
+  background-color: #e6eef5;
+  font-weight: 600;
+}
+
+.devexpress-grid tr.group-header:hover {
+  background-color: #d4e2ed !important;
+}
+
+/* High-density tree menu */
+.tree-menu {
+  font-family: 'Segoe UI', 'Arial', sans-serif;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.tree-menu .tree-node {
+  padding: 1px 4px;
+  cursor: pointer;
+}
+
+.tree-menu .tree-node:hover {
+  background-color: #e8f4ff;
+}
+
+.tree-menu .tree-node.selected {
+  background-color: #0078d4;
+  color: white;
+}
