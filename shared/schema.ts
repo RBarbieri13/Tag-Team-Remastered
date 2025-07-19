@@ -59,6 +59,17 @@ export const knowledgeItems = pgTable("knowledge_items", {
   version: integer("version").default(1).notNull(),
   createdBy: integer("created_by"), // future user reference
   hierarchyHash: text("hierarchy_hash"), // for change detection
+  
+  // New comprehensive fields
+  type: text("type"), // article, PDF, tool, tutorial, code snippet, video, podcast
+  parentNodes: jsonb("parent_nodes").$type<string[]>().default([]), // hierarchy coordinates
+  relatedTopics: jsonb("related_topics").$type<string[]>().default([]),
+  creator: text("creator"), // author
+  linkedTools: jsonb("linked_tools").$type<string[]>().default([]), // linked tools/companies
+  functionality: text("functionality"), // what it does/enables
+  notes: text("notes"), // user comments
+  attachments: jsonb("attachments").$type<{name: string, url: string, type: string}[]>().default([]),
+  fullDescription: text("full_description") // comprehensive description
 });
 
 // Enhanced knowledge items table with rich multi-dimensional structure
@@ -279,7 +290,13 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
 export type InsertKnowledgeItem = z.infer<typeof insertKnowledgeItemSchema>;
-export type KnowledgeItem = typeof knowledgeItems.$inferSelect;
+export type KnowledgeItem = typeof knowledgeItems.$inferSelect & {
+  // Ensure optional new fields are included
+  parentNodes?: string[];
+  relatedTopics?: string[];
+  linkedTools?: string[];
+  attachments?: {name: string, url: string, type: string}[];
+};
 
 export type InsertYoutubeVideo = z.infer<typeof insertYoutubeVideoSchema>;
 export type YoutubeVideo = typeof youtubeVideos.$inferSelect;

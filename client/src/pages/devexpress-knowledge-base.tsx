@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { DualSidebarLayout } from "@/components/dual-sidebar-layout";
 import { DevExpressDataGrid } from "@/components/devexpress-data-grid";
+import { ComprehensiveKnowledgeGrid } from "@/components/comprehensive-knowledge-grid";
 import { RelationshipPopup } from "@/components/relationship-popup";
 import type { KnowledgeItem } from "@shared/schema";
 
@@ -96,25 +97,46 @@ export default function DevExpressKnowledgeBase() {
     console.log("Node selected:", nodeId, nodePath);
   };
 
+  const handleAddNote = (id: number, note: string) => {
+    // TODO: Implement add note functionality
+    console.log("Add note to item:", id, note);
+    toast({
+      title: "Note Added",
+      description: "Note functionality coming soon",
+    });
+  };
+
+  const handleRateItem = (id: number, rating: number) => {
+    // TODO: Implement rating functionality
+    console.log("Rate item:", id, rating);
+    toast({
+      title: "Rating Updated",
+      description: `Item rated ${rating} stars`,
+    });
+  };
+
   return (
     <DualSidebarLayout 
       onSectionChange={handleSectionChange}
       onNodeSelect={handleNodeSelect}
     >
-      <DevExpressDataGrid
+      <ComprehensiveKnowledgeGrid
         items={knowledgeItems}
-        onToggleFavorite={handleToggleFavorite}
+        onToggleFavorite={(id) => handleToggleFavorite(id, !knowledgeItems.find(i => i.id === id)?.favorite)}
         onEdit={handleEditItem}
         onDelete={handleDeleteItem}
         onSelectItem={handleSelectItem}
-        selectedPath={selectedPath}
+        onAddNote={handleAddNote}
+        onRateItem={handleRateItem}
       />
       
-      <RelationshipPopup
-        item={selectedItemForRelationships}
-        onClose={() => setSelectedItemForRelationships(null)}
-        relatedItems={knowledgeItems}
-      />
+      {selectedItemForRelationships && (
+        <RelationshipPopup
+          item={selectedItemForRelationships}
+          onClose={() => setSelectedItemForRelationships(null)}
+          relatedItems={knowledgeItems}
+        />
+      )}
     </DualSidebarLayout>
   );
 }
