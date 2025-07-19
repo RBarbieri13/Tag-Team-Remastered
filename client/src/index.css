@@ -6,6 +6,25 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Ultra-dense grid styling */
+.ultra-dense-grid {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.ultra-dense-grid .grid-row {
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+}
+
+.ultra-dense-grid .grid-cell {
+  padding: 2px 4px !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 :root {
   --background: 210 11% 98%; /* #F5F7FA */
   --foreground: 210 40% 2%; /* #0F172A */

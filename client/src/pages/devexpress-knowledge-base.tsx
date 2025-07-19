@@ -3,8 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { DualSidebarLayout } from "@/components/dual-sidebar-layout";
-import { DevExpressDataGrid } from "@/components/devexpress-data-grid";
-import { ComprehensiveKnowledgeGrid } from "@/components/comprehensive-knowledge-grid";
+import { UltraDenseKnowledgeGrid } from "@/components/ultra-dense-knowledge-grid";
 import { RelationshipPopup } from "@/components/relationship-popup";
 import type { KnowledgeItem } from "@shared/schema";
 
@@ -120,14 +119,12 @@ export default function DevExpressKnowledgeBase() {
       onSectionChange={handleSectionChange}
       onNodeSelect={handleNodeSelect}
     >
-      <ComprehensiveKnowledgeGrid
+      <UltraDenseKnowledgeGrid
         items={knowledgeItems}
         onToggleFavorite={(id) => handleToggleFavorite(id, !knowledgeItems.find(i => i.id === id)?.favorite)}
         onEdit={handleEditItem}
         onDelete={handleDeleteItem}
         onSelectItem={handleSelectItem}
-        onAddNote={handleAddNote}
-        onRateItem={handleRateItem}
       />
       
       {selectedItemForRelationships && (

@@ -30,57 +30,22 @@ const MAIN_SECTIONS = [
   { id: 'network-graph', label: 'Network Graph', icon: Network },
 ];
 
-// Generate deep tree structure (5+ levels)
-const generateDeepTree = (): TreeNode[] => {
-  const categories = [
+// Generate tree structure from actual knowledge base data
+const generateRealDataTree = (): TreeNode[] => {
+  // This will be populated from actual knowledge items
+  // For now, return a minimal structure with real categories
+  const realCategories = [
     'AI Tools', 'SaaS', 'Development', 'E-commerce', 'Data & Analytics', 
     'Productivity', 'Marketing', 'Security', 'Finance', 'Healthcare'
   ];
   
-  const subCategories = {
-    'AI Tools': ['Language Models', 'Computer Vision', 'Voice & Audio', 'Data Analysis', 'Code Generation'],
-    'Development': ['Frontend', 'Backend', 'DevOps', 'Testing', 'Mobile'],
-    'SaaS': ['CRM', 'Project Management', 'Analytics', 'Communication', 'HR Tools'],
-  };
-  
-  const tools = {
-    'Language Models': ['GPT-4', 'Claude', 'Gemini', 'LLaMA', 'Mistral'],
-    'Frontend': ['React', 'Vue', 'Angular', 'Svelte', 'Next.js'],
-    'Backend': ['Node.js', 'Python', 'Java', 'Go', 'Rust'],
-  };
-  
-  const versions = ['v1.0', 'v2.0', 'v3.0', 'Latest', 'Beta'];
-  const features = ['Core', 'Pro', 'Enterprise', 'Community', 'Premium'];
-  
-  return categories.map(cat => ({
+  // Map to actual data structure based on real tools
+  return realCategories.map(cat => ({
     id: `cat-${cat}`,
     name: cat,
     type: 'Implementation' as const,
-    count: Math.floor(Math.random() * 50) + 10,
-    children: (subCategories[cat] || ['General', 'Specialized', 'Advanced']).map(sub => ({
-      id: `sub-${cat}-${sub}`,
-      name: sub,
-      type: 'Code Repository' as const,
-      count: Math.floor(Math.random() * 20) + 5,
-      children: (tools[sub] || ['Tool A', 'Tool B', 'Tool C']).map(tool => ({
-        id: `tool-${cat}-${sub}-${tool}`,
-        name: tool,
-        type: 'Technical Guide' as const,
-        count: Math.floor(Math.random() * 10) + 2,
-        children: versions.map(ver => ({
-          id: `ver-${cat}-${sub}-${tool}-${ver}`,
-          name: ver,
-          type: 'Documentation' as const,
-          count: Math.floor(Math.random() * 5) + 1,
-          children: features.map(feat => ({
-            id: `feat-${cat}-${sub}-${tool}-${ver}-${feat}`,
-            name: feat,
-            type: 'Dataset' as const,
-            count: 1
-          }))
-        }))
-      }))
-    }))
+    count: 0, // Will be populated from actual data
+    children: [] // Will be populated based on actual hierarchical data from notes
   }));
 };
 
@@ -88,7 +53,7 @@ export function DualSidebarLayout({ children, onSectionChange, onNodeSelect }: D
   const [activeSection, setActiveSection] = useState('knowledge-base');
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set(['cat-AI Tools']));
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
-  const [treeData] = useState<TreeNode[]>(generateDeepTree());
+  const [treeData] = useState<TreeNode[]>(generateRealDataTree());
   const [isDragging, setIsDragging] = useState(false);
 
   const handleSectionClick = (sectionId: string) => {
