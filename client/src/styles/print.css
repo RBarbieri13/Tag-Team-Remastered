@@ -1,0 +1,102 @@
+/* Print styles for table structure page */
+@media print {
+  /* Hide navigation and action buttons */
+  .no-print,
+  button,
+  nav,
+  .bg-gray-100 {
+    display: none !important;
+  }
+
+  /* Reset backgrounds and shadows for print */
+  * {
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Page setup */
+  @page {
+    margin: 1in;
+    size: letter;
+  }
+
+  /* Main content styling */
+  body {
+    font-size: 12pt;
+    line-height: 1.5;
+  }
+
+  /* Tree structure styling */
+  .font-mono {
+    font-family: 'Courier New', monospace;
+    font-size: 10pt;
+  }
+
+  /* Ensure proper page breaks */
+  h1, h2, h3 {
+    page-break-after: avoid;
+  }
+
+  .bg-white {
+    border: 1px solid #000 !important;
+    padding: 10px !important;
+    margin-bottom: 20px !important;
+  }
+
+  /* Tree nodes */
+  .hover\:bg-gray-50:hover {
+    background: transparent !important;
+  }
+
+  /* Icons */
+  svg {
+    display: inline-block !important;
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  /* Ensure content is visible */
+  .max-w-6xl {
+    max-width: 100% !important;
+  }
+
+  /* Grid layout for print */
+  .grid {
+    display: block !important;
+  }
+
+  .grid > div {
+    margin-bottom: 20px !important;
+    page-break-inside: avoid;
+  }
+
+  /* Title styling */
+  h1 {
+    font-size: 24pt !important;
+    margin-bottom: 20px !important;
+    text-align: center;
+  }
+
+  h2 {
+    font-size: 18pt !important;
+    margin-top: 20px !important;
+    margin-bottom: 10px !important;
+  }
+
+  h3 {
+    font-size: 14pt !important;
+    margin-top: 15px !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* List items */
+  ul {
+    margin-left: 20px !important;
+  }
+
+  li {
+    margin-bottom: 5px !important;
+  }
+}

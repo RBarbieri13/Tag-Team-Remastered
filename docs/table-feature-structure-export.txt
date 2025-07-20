@@ -1,0 +1,365 @@
+================================================================================
+                    TAGTEAM KNOWLEDGE HUB - TABLE FEATURE STRUCTURE
+================================================================================
+
+Date: January 20, 2025
+Version: 1.0
+
+================================================================================
+                              TABLE ARCHITECTURE OVERVIEW
+================================================================================
+
+Table
+├── Cell
+│   ├── Content type
+│   │   ├── Text / Plain
+│   │   ├── URL / Link
+│   │   ├── Badge / Tag
+│   │   ├── Rating (1-5 stars)
+│   │   ├── Icon + Text
+│   │   ├── Array / List
+│   │   └── Date / Timestamp
+│   │
+│   ├── Interaction
+│   │   ├── Read-only
+│   │   └── Editable
+│   │       ├── Click to expand
+│   │       ├── Hover to preview
+│   │       ├── Star toggle
+│   │       └── Action menu
+│   │
+│   ├── Content
+│   │   ├── Empty
+│   │   ├── Truncated (ellipsis)
+│   │   ├── Full text
+│   │   └── Rich formatted
+│   │
+│   ├── Data quality
+│   │   ├── Valid
+│   │   ├── Missing
+│   │   └── Placeholder
+│   │
+│   └── Accessories
+│       ├── Tooltip on hover
+│       ├── Sort indicator
+│       └── Filter icon
+│
+├── Row
+│   ├── Interaction
+│   │   ├── Normal (24px height)
+│   │   ├── Hover (highlight)
+│   │   ├── Selected (blue)
+│   │   └── Expanded (variable)
+│   │
+│   ├── States
+│   │   ├── Collapsed
+│   │   ├── Expanding (hover 500ms)
+│   │   └── Expanded
+│   │
+│   └── Actions
+│       ├── Expand/Collapse
+│       ├── Select
+│       ├── Edit
+│       ├── Delete
+│       └── View Relations
+│
+├── Column
+│   ├── Width
+│   │   ├── Fixed (ID: 60px)
+│   │   ├── Flexible (Name: 1fr)
+│   │   ├── Min/Max constrained
+│   │   └── Auto-sized
+│   │
+│   ├── Visibility
+│   │   ├── Always visible
+│   │   └── Conditional
+│   │
+│   └── Actions
+│       ├── Sort (asc/desc)
+│       ├── Filter
+│       │   ├── Type filter
+│       │   ├── Category filter
+│       │   ├── Rating filter
+│       │   └── Date range
+│       └── Resize (future)
+│
+├── Top bar
+│   ├── Title
+│   │   └── Logo & Title
+│   │
+│   └── Command format
+│       ├── Search
+│       │   ├── Global search
+│       │   └── Instant filter
+│       │
+│       └── Controls
+│           ├── Filter button
+│           └── View toggle
+│
+├── Tabs
+│   ├── Category tabs
+│   │   ├── All (blue)
+│   │   ├── AI Tools (purple)
+│   │   ├── SaaS (green)
+│   │   ├── Development (orange)
+│   │   ├── E-commerce (pink)
+│   │   └── [Dynamic categories]
+│   │
+│   └── Tab features
+│       ├── Color coding
+│       ├── Item count
+│       └── Active indicator
+│
+├── Keyboard support
+│   ├── Navigation
+│   │   ├── Tab (next field)
+│   │   ├── Arrow keys
+│   │   └── Enter (expand)
+│   │
+│   └── Actions
+│       ├── Space (toggle)
+│       ├── Delete key
+│       └── Escape (close)
+│
+└── Error handling
+    ├── Loading states
+    ├── Empty states
+    ├── Network errors
+    └── Validation errors
+
+================================================================================
+                           DATA FIELDS STRUCTURE
+================================================================================
+
+Knowledge Item
+├── Core Fields
+│   ├── ID (number)
+│   ├── Name (text)
+│   ├── URL (link)
+│   ├── Type (enum)
+│   └── Status (Active/Inactive)
+│
+├── Metadata Fields
+│   ├── Category
+│   ├── Tags (array)
+│   ├── Description
+│   ├── Rating (1-5)
+│   └── Favorite (boolean)
+│
+├── Attribution Fields
+│   ├── Creator/Author
+│   ├── Organization
+│   └── Date Added
+│
+├── Relationship Fields
+│   ├── Parent Nodes
+│   ├── Related Topics
+│   └── Linked Tools
+│
+└── Extended Fields
+    ├── Functionality
+    ├── Notes/Comments
+    ├── Attachments
+    └── Full Description
+
+================================================================================
+                           INTERACTION STATES
+================================================================================
+
+Cell States
+├── Default
+├── Hover
+│   ├── Background highlight
+│   └── Cursor pointer
+├── Active/Focus
+│   ├── Border highlight
+│   └── Keyboard accessible
+└── Disabled
+    ├── Grayed out
+    └── No interaction
+
+Row States
+├── Default (24px)
+├── Hover
+│   ├── Light blue background
+│   └── Auto-expand timer
+├── Selected
+│   ├── Blue background
+│   └── Checkbox checked
+└── Expanded
+    ├── Variable height
+    ├── Detail panel
+    └── Action buttons
+
+================================================================================
+                           FEATURE CAPABILITIES
+================================================================================
+
+Sorting
+├── Single column sort
+├── Ascending/Descending
+└── Sortable columns
+    ├── ID
+    ├── Name
+    ├── Type
+    ├── Category
+    ├── Creator
+    ├── Organization
+    ├── Date Added
+    └── Rating
+
+Filtering
+├── Search (global)
+├── Type filter
+├── Category tabs
+├── Rating filter
+└── Multi-criteria
+
+Actions
+├── Row actions
+│   ├── Toggle favorite
+│   ├── Edit item
+│   ├── Delete item
+│   └── View relations
+└── Bulk actions
+    ├── Select all
+    └── Bulk operations
+
+================================================================================
+                           VISUAL DESIGN SPECIFICATIONS
+================================================================================
+
+Typography
+├── Font size
+│   ├── Ultra-dense: 11px
+│   └── Normal: 14px
+├── Line height
+│   ├── Compact: 1.2
+│   └── Normal: 1.5
+└── Font weight
+    ├── Normal: 400
+    ├── Medium: 500
+    └── Bold: 600
+
+Spacing
+├── Cell padding
+│   ├── Ultra-dense: 2px 4px
+│   └── Normal: 8px 12px
+└── Row height
+    ├── Ultra-dense: 24px
+    └── Expanded: auto
+
+Colors
+├── Category colors
+│   ├── AI Tools: Purple (#9333EA)
+│   ├── SaaS: Green (#10B981)
+│   ├── Development: Orange (#F97316)
+│   ├── E-commerce: Pink (#EC4899)
+│   └── [Dynamic colors assigned]
+├── State colors
+│   ├── Hover: Blue-50 (#EFF6FF)
+│   ├── Selected: Blue-100 (#DBEAFE)
+│   └── Active: Blue-500 (#3B82F6)
+└── UI colors
+    ├── Border: Gray-200 (#E5E7EB)
+    ├── Background: White (#FFFFFF)
+    └── Text: Gray-900 (#111827)
+
+================================================================================
+                           TECHNICAL IMPLEMENTATION
+================================================================================
+
+Frontend Stack
+├── React 18 with TypeScript
+├── Tailwind CSS for styling
+├── Radix UI components
+├── TanStack Query for data
+└── Wouter for routing
+
+Backend Stack
+├── Node.js with Express
+├── PostgreSQL database
+├── Drizzle ORM
+├── OpenAI GPT-4o integration
+└── WebSocket support
+
+Grid Features
+├── Ultra-dense 24px rows
+├── Dynamic column widths
+├── Sticky headers
+├── Virtual scrolling ready
+├── Hover expand (500ms delay)
+└── Performance optimized
+
+Data Management
+├── Real-time updates
+├── Optimistic UI updates
+├── Client-side caching
+├── Server-side pagination
+└── Bulk operations support
+
+================================================================================
+                           KEYBOARD SHORTCUTS
+================================================================================
+
+Navigation
+├── Tab: Move to next field
+├── Shift+Tab: Move to previous field
+├── Arrow Up/Down: Navigate rows
+├── Arrow Left/Right: Navigate columns
+└── Enter: Expand/collapse row
+
+Actions
+├── Space: Toggle selection
+├── Delete: Delete selected item
+├── Escape: Close modal/dropdown
+├── Ctrl+A: Select all
+└── Ctrl+F: Focus search
+
+================================================================================
+                           ACCESSIBILITY FEATURES
+================================================================================
+
+Screen Reader Support
+├── ARIA labels on all interactive elements
+├── Proper heading hierarchy
+├── Descriptive link text
+└── Form field labels
+
+Keyboard Navigation
+├── Full keyboard support
+├── Focus indicators
+├── Skip navigation links
+└── Tab order management
+
+Visual Accessibility
+├── High contrast mode support
+├── Minimum font size 11px
+├── Color blind friendly palette
+└── Focus visible indicators
+
+================================================================================
+                           PERFORMANCE SPECIFICATIONS
+================================================================================
+
+Load Time Targets
+├── Initial page load: < 2 seconds
+├── Data fetch: < 500ms
+├── Row expand: < 100ms
+└── Search results: < 200ms
+
+Data Limits
+├── Maximum rows displayed: 1000
+├── Virtual scrolling after: 100 rows
+├── Search debounce: 300ms
+└── Auto-save interval: 30 seconds
+
+Memory Management
+├── Lazy loading of expanded content
+├── Image optimization
+├── Component code splitting
+└── Resource cleanup on unmount
+
+================================================================================
+                           END OF DOCUMENT
+================================================================================
