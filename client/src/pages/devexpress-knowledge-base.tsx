@@ -6,6 +6,8 @@ import { IconSidebar } from "@/components/icon-sidebar";
 import { UltraDenseKnowledgeTableV2 } from "@/components/ultra-dense-knowledge-table-v2";
 import { RelationshipPopup } from "@/components/relationship-popup";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
+import { TabWithMenu } from "@/components/tab-with-menu";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { KnowledgeItem } from "@shared/schema";
 
 export default function DevExpressKnowledgeBase() {
@@ -218,16 +220,127 @@ export default function DevExpressKnowledgeBase() {
         onLayout={handlePanelResize}
       >
         <ResizablePanel defaultSize={100} minSize={50}>
-          <UltraDenseKnowledgeTableV2
-            items={filteredItems}
-            onToggleFavorite={handleToggleFavorite}
-            onEdit={handleEditItem}
-            onDelete={handleDeleteItem}
-            onViewRelations={handleViewRelations}
-            onUpdateRating={handleUpdateRating}
-            onUpdateNotes={handleUpdateNotes}
-            selectedCategory={selectedCategory}
-          />
+          <Tabs defaultValue="all" className="h-full flex flex-col">
+            <TabsList className="grid w-full grid-cols-5">
+              <TabsTrigger value="all">All Items</TabsTrigger>
+              <TabsTrigger value="ai-tools">AI Tools</TabsTrigger>
+              <TabsTrigger value="saas">SaaS</TabsTrigger>
+              <TabsTrigger value="development">Development</TabsTrigger>
+              <TabsTrigger value="e-commerce">E-commerce</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="all" className="flex-1 overflow-hidden">
+              <TabWithMenu
+                items={knowledgeItems}
+                categoryData={knowledgeTreeData}
+                selectedCategory={selectedCategory}
+                onCategorySelect={handleCategorySelect}
+              >
+                <UltraDenseKnowledgeTableV2
+                  items={filteredItems}
+                  onToggleFavorite={handleToggleFavorite}
+                  onEdit={handleEditItem}
+                  onDelete={handleDeleteItem}
+                  onViewRelations={handleViewRelations}
+                  onUpdateRating={handleUpdateRating}
+                  onUpdateNotes={handleUpdateNotes}
+                  selectedCategory={selectedCategory}
+                />
+              </TabWithMenu>
+            </TabsContent>
+            
+            <TabsContent value="ai-tools" className="flex-1 overflow-hidden">
+              <TabWithMenu
+                items={knowledgeItems.filter(item => item.category === 'AI Tools')}
+                categoryData={{ 'AI Tools': knowledgeTreeData['AI Tools'] }}
+                selectedCategory={selectedCategory}
+                onCategorySelect={handleCategorySelect}
+              >
+                <UltraDenseKnowledgeTableV2
+                  items={knowledgeItems.filter(item => 
+                    item.category === 'AI Tools' && 
+                    (!selectedCategory || selectedCategory === 'AI Tools' || item.subCategory === selectedCategory)
+                  )}
+                  onToggleFavorite={handleToggleFavorite}
+                  onEdit={handleEditItem}
+                  onDelete={handleDeleteItem}
+                  onViewRelations={handleViewRelations}
+                  onUpdateRating={handleUpdateRating}
+                  onUpdateNotes={handleUpdateNotes}
+                  selectedCategory={selectedCategory}
+                />
+              </TabWithMenu>
+            </TabsContent>
+            
+            <TabsContent value="saas" className="flex-1 overflow-hidden">
+              <TabWithMenu
+                items={knowledgeItems.filter(item => item.category === 'SaaS')}
+                categoryData={{ 'SaaS': knowledgeTreeData['SaaS'] }}
+                selectedCategory={selectedCategory}
+                onCategorySelect={handleCategorySelect}
+              >
+                <UltraDenseKnowledgeTableV2
+                  items={knowledgeItems.filter(item => 
+                    item.category === 'SaaS' && 
+                    (!selectedCategory || selectedCategory === 'SaaS' || item.subCategory === selectedCategory)
+                  )}
+                  onToggleFavorite={handleToggleFavorite}
+                  onEdit={handleEditItem}
+                  onDelete={handleDeleteItem}
+                  onViewRelations={handleViewRelations}
+                  onUpdateRating={handleUpdateRating}
+                  onUpdateNotes={handleUpdateNotes}
+                  selectedCategory={selectedCategory}
+                />
+              </TabWithMenu>
+            </TabsContent>
+            
+            <TabsContent value="development" className="flex-1 overflow-hidden">
+              <TabWithMenu
+                items={knowledgeItems.filter(item => item.category === 'Development')}
+                categoryData={{ 'Development': knowledgeTreeData['Development'] }}
+                selectedCategory={selectedCategory}
+                onCategorySelect={handleCategorySelect}
+              >
+                <UltraDenseKnowledgeTableV2
+                  items={knowledgeItems.filter(item => 
+                    item.category === 'Development' && 
+                    (!selectedCategory || selectedCategory === 'Development' || item.subCategory === selectedCategory)
+                  )}
+                  onToggleFavorite={handleToggleFavorite}
+                  onEdit={handleEditItem}
+                  onDelete={handleDeleteItem}
+                  onViewRelations={handleViewRelations}
+                  onUpdateRating={handleUpdateRating}
+                  onUpdateNotes={handleUpdateNotes}
+                  selectedCategory={selectedCategory}
+                />
+              </TabWithMenu>
+            </TabsContent>
+            
+            <TabsContent value="e-commerce" className="flex-1 overflow-hidden">
+              <TabWithMenu
+                items={knowledgeItems.filter(item => item.category === 'E-commerce')}
+                categoryData={{ 'E-commerce': knowledgeTreeData['E-commerce'] }}
+                selectedCategory={selectedCategory}
+                onCategorySelect={handleCategorySelect}
+              >
+                <UltraDenseKnowledgeTableV2
+                  items={knowledgeItems.filter(item => 
+                    item.category === 'E-commerce' && 
+                    (!selectedCategory || selectedCategory === 'E-commerce' || item.subCategory === selectedCategory)
+                  )}
+                  onToggleFavorite={handleToggleFavorite}
+                  onEdit={handleEditItem}
+                  onDelete={handleDeleteItem}
+                  onViewRelations={handleViewRelations}
+                  onUpdateRating={handleUpdateRating}
+                  onUpdateNotes={handleUpdateNotes}
+                  selectedCategory={selectedCategory}
+                />
+              </TabWithMenu>
+            </TabsContent>
+          </Tabs>
         </ResizablePanel>
       </ResizablePanelGroup>
       

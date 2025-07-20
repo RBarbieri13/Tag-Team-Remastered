@@ -87,7 +87,7 @@ export function IconSidebar({ onCategorySelect, selectedCategory, knowledgeTreeD
       <div 
         className={cn(
           "bg-gray-900 text-white transition-all duration-300 ease-in-out flex flex-col h-full",
-          isExpanded ? "w-64" : "w-16"
+          isExpanded ? "w-64" : "w-48"
         )}
       >
         {/* Header */}
@@ -142,11 +142,8 @@ export function IconSidebar({ onCategorySelect, selectedCategory, knowledgeTreeD
           {/* Knowledge Tree Categories */}
           {knowledgeTreeData && (
             <div className="mt-6 px-2">
-              <div className={cn(
-                "text-xs font-semibold text-gray-400 uppercase tracking-wider px-3 py-2",
-                !isExpanded && "text-center"
-              )}>
-                {isExpanded ? 'Categories' : ''}
+              <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-3 py-2">
+                Categories
               </div>
               <div className="space-y-1">
                 {Object.entries(knowledgeTreeData).map(([category, data]: [string, any]) => {
@@ -176,18 +173,21 @@ export function IconSidebar({ onCategorySelect, selectedCategory, knowledgeTreeD
                               "h-5 w-5 flex-shrink-0",
                               selectedCategory === category && "text-purple-400"
                             )} />
-                            {isExpanded && (
-                              <>
-                                <span className="text-sm font-medium flex-1">{category}</span>
-                                {hasSubcategories && (
-                                  <ChevronRight className={cn(
-                                    "h-4 w-4 transition-transform",
-                                    isExpanded && "rotate-90"
-                                  )} />
-                                )}
+                            <>
+                              <span className={cn(
+                                "text-sm font-medium flex-1",
+                                !isExpanded && "text-xs"
+                              )}>{category}</span>
+                              {hasSubcategories && (
+                                <ChevronRight className={cn(
+                                  "h-4 w-4 transition-transform",
+                                  isExpanded && "rotate-90"
+                                )} />
+                              )}
+                              {isExpanded && (
                                 <span className="text-xs text-gray-400">{data.count || 0}</span>
-                              </>
-                            )}
+                              )}
+                            </>
                           </button>
                         </TooltipTrigger>
                         {!isExpanded && (
@@ -199,21 +199,54 @@ export function IconSidebar({ onCategorySelect, selectedCategory, knowledgeTreeD
                       </Tooltip>
 
                       {/* Subcategories */}
-                      {isExpanded && isExpanded && hasSubcategories && (
-                        <div className="ml-8 mt-1 space-y-1">
+                      {isExpanded && hasSubcategories && (
+                        <div className={cn(
+                          "mt-1 space-y-1",
+                          isExpanded ? "ml-8" : "ml-4"
+                        )}>
                           {Object.entries(data.subcategories).map(([subcat, subdata]: [string, any]) => (
-                            <button
-                              key={subcat}
-                              onClick={() => onCategorySelect?.(subcat, [category, subcat])}
-                              className={cn(
-                                "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors w-full text-left",
-                                "hover:bg-gray-800 text-sm",
-                                selectedCategory === subcat && "bg-gray-800 text-purple-400"
+                            <div key={subcat}>
+                              <button
+                                onClick={() => onCategorySelect?.(subcat, [category, subcat])}
+                                className={cn(
+                                  "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors w-full text-left",
+                                  "hover:bg-gray-800",
+                                  isExpanded ? "text-sm" : "text-xs",
+                                  selectedCategory === subcat && "bg-gray-800 text-purple-400"
+                                )}
+                              >
+                                <span className="flex-1">{subcat}</span>
+                                {isExpanded && (
+                                  <span className="text-xs text-gray-400">{subdata.count || 0}</span>
+                                )}
+                              </button>
+                              
+                              {/* Third level hierarchy */}
+                              {subdata.subcategories && Object.keys(subdata.subcategories).length > 0 && (
+                                <div className={cn(
+                                  "mt-1 space-y-1",
+                                  isExpanded ? "ml-8" : "ml-4"
+                                )}>
+                                  {Object.entries(subdata.subcategories).map(([thirdLevel, thirdData]: [string, any]) => (
+                                    <button
+                                      key={thirdLevel}
+                                      onClick={() => onCategorySelect?.(thirdLevel, [category, subcat, thirdLevel])}
+                                      className={cn(
+                                        "flex items-center gap-2 px-3 py-1 rounded-lg transition-colors w-full text-left",
+                                        "hover:bg-gray-800",
+                                        isExpanded ? "text-xs" : "text-[10px]",
+                                        selectedCategory === thirdLevel && "bg-gray-800 text-purple-400"
+                                      )}
+                                    >
+                                      <span className="flex-1">{thirdLevel}</span>
+                                      {isExpanded && (
+                                        <span className="text-[10px] text-gray-400">{thirdData.count || 0}</span>
+                                      )}
+                                    </button>
+                                  ))}
+                                </div>
                               )}
-                            >
-                              <span className="flex-1">{subcat}</span>
-                              <span className="text-xs text-gray-400">{subdata.count || 0}</span>
-                            </button>
+                            </div>
                           ))}
                         </div>
                       )}

@@ -3,7 +3,8 @@ import { KnowledgeItem } from '@shared/schema';
 import { 
   ChevronRight, ChevronDown, Star, Copy, Link as LinkIcon, 
   Paperclip, MessageSquare, Calendar, Building, User,
-  FileText, Video, Wrench, Code, Mic, BookOpen, Hash
+  FileText, Video, Wrench, Code, Mic, BookOpen, Hash,
+  Brain, Package, ShoppingCart, Folder
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +16,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+
 
 interface UltraDenseKnowledgeTableV2Props {
   items: KnowledgeItem[];
