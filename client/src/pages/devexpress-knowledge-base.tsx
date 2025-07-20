@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { IconSidebar } from "@/components/icon-sidebar";
-import { UltraDenseKnowledgeGrid } from "@/components/ultra-dense-knowledge-grid";
+import { UltraDenseKnowledgeTableV2 } from "@/components/ultra-dense-knowledge-table-v2";
 import { RelationshipPopup } from "@/components/relationship-popup";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import type { KnowledgeItem } from "@shared/schema";
@@ -151,6 +151,58 @@ export default function DevExpressKnowledgeBase() {
     setPanelSizes(sizes);
     localStorage.setItem('panel-sizes', JSON.stringify(sizes));
   };
+  
+  // Update rating mutation
+  const updateRatingMutation = useMutation({
+    mutationFn: async ({ id, rating }: { id: number; rating: number }) => {
+      const response = await apiRequest('PATCH', `/api/knowledge-items/${id}`, { rating });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items'] });
+      toast({
+        title: "Success",
+        description: "Rating updated",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update rating",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Update notes mutation
+  const updateNotesMutation = useMutation({
+    mutationFn: async ({ id, notes }: { id: number; notes: string }) => {
+      const response = await apiRequest('PATCH', `/api/knowledge-items/${id}`, { notes });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/knowledge-items'] });
+      toast({
+        title: "Success",
+        description: "Notes updated",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update notes",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  const handleUpdateRating = (id: number, rating: number) => {
+    updateRatingMutation.mutate({ id, rating });
+  };
+  
+  const handleUpdateNotes = (id: number, notes: string) => {
+    updateNotesMutation.mutate({ id, notes });
+  };
 
   return (
     <div className="h-screen flex">
@@ -166,12 +218,14 @@ export default function DevExpressKnowledgeBase() {
         onLayout={handlePanelResize}
       >
         <ResizablePanel defaultSize={100} minSize={50}>
-          <UltraDenseKnowledgeGrid
+          <UltraDenseKnowledgeTableV2
             items={filteredItems}
-            onToggleFavorite={(id) => handleToggleFavorite(id, !knowledgeItems.find(i => i.id === id)?.favorite)}
+            onToggleFavorite={handleToggleFavorite}
             onEdit={handleEditItem}
             onDelete={handleDeleteItem}
             onViewRelations={handleViewRelations}
+            onUpdateRating={handleUpdateRating}
+            onUpdateNotes={handleUpdateNotes}
             selectedCategory={selectedCategory}
           />
         </ResizablePanel>
