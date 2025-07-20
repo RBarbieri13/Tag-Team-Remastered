@@ -1,8 +1,8 @@
-import React from 'react';
+import React from "react";
 
 export function PrintableTableStructure() {
   return (
-    <div className="print-only" style={{ display: 'none' }}>
+    <div className="print-only" style={{ display: "none" }}>
       <style>{`
         @media print {
           .print-only {
@@ -54,12 +54,12 @@ export function PrintableTableStructure() {
           }
         }
       `}</style>
-      
+
       <h1>TagTeam Knowledge Hub - Table Feature Structure</h1>
-      <p style={{ textAlign: 'center', marginBottom: '30px' }}>
+      <p style={{ textAlign: "center", marginBottom: "30px" }}>
         Generated on: {new Date().toLocaleDateString()} | Version 1.0
       </p>
-      
+
       <h2>Table Architecture Overview</h2>
       <pre className="tree-structure">{`
 Table
@@ -180,9 +180,9 @@ Table
     ├── Network errors
     └── Validation errors
       `}</pre>
-      
+
       <div className="page-break"></div>
-      
+
       <h2>Data Fields Structure</h2>
       <pre className="tree-structure">{`
 Knowledge Item
@@ -216,7 +216,7 @@ Knowledge Item
     ├── Attachments
     └── Full Description
       `}</pre>
-      
+
       <h2>Technical Implementation</h2>
       <h3>Frontend Stack</h3>
       <ul>
@@ -226,7 +226,7 @@ Knowledge Item
         <li>TanStack Query for data</li>
         <li>Wouter for routing</li>
       </ul>
-      
+
       <h3>Backend Stack</h3>
       <ul>
         <li>Node.js with Express</li>
@@ -235,7 +235,7 @@ Knowledge Item
         <li>OpenAI GPT-4o integration</li>
         <li>WebSocket support</li>
       </ul>
-      
+
       <h3>Grid Features</h3>
       <ul>
         <li>Ultra-dense 24px rows</li>
@@ -245,26 +245,37 @@ Knowledge Item
         <li>Hover expand (500ms delay)</li>
         <li>Performance optimized</li>
       </ul>
-      
+
       <div className="page-break"></div>
-      
+
       <h2>Visual Design Specifications</h2>
       <h3>Typography</h3>
       <ul>
-        <li><strong>Font size:</strong> Ultra-dense: 11px, Normal: 14px</li>
-        <li><strong>Line height:</strong> Compact: 1.2, Normal: 1.5</li>
-        <li><strong>Font weight:</strong> Normal: 400, Medium: 500, Bold: 600</li>
+        <li>
+          <strong>Font size:</strong> Ultra-dense: 11px, Normal: 14px
+        </li>
+        <li>
+          <strong>Line height:</strong> Compact: 1.2, Normal: 1.5
+        </li>
+        <li>
+          <strong>Font weight:</strong> Normal: 400, Medium: 500, Bold: 600
+        </li>
       </ul>
-      
+
       <h3>Spacing</h3>
       <ul>
-        <li><strong>Cell padding:</strong> Ultra-dense: 2px 4px, Normal: 8px 12px</li>
-        <li><strong>Row height:</strong> Ultra-dense: 24px, Expanded: auto</li>
+        <li>
+          <strong>Cell padding:</strong> Ultra-dense: 2px 4px, Normal: 8px 12px
+        </li>
+        <li>
+          <strong>Row height:</strong> Ultra-dense: 24px, Expanded: auto
+        </li>
       </ul>
-      
+
       <h3>Colors</h3>
       <ul>
-        <li><strong>Category colors:</strong>
+        <li>
+          <strong>Category colors:</strong>
           <ul>
             <li>AI Tools: Purple (#9333EA)</li>
             <li>SaaS: Green (#10B981)</li>
@@ -272,7 +283,8 @@ Knowledge Item
             <li>E-commerce: Pink (#EC4899)</li>
           </ul>
         </li>
-        <li><strong>State colors:</strong>
+        <li>
+          <strong>State colors:</strong>
           <ul>
             <li>Hover: Blue-50 (#EFF6FF)</li>
             <li>Selected: Blue-100 (#DBEAFE)</li>
@@ -280,39 +292,75 @@ Knowledge Item
           </ul>
         </li>
       </ul>
-      
+
       <h2>Keyboard Shortcuts</h2>
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
+      <table
+        style={{ width: "100%", borderCollapse: "collapse", marginTop: "10px" }}
+      >
         <thead>
           <tr>
-            <th style={{ border: '1px solid black', padding: '8px', textAlign: 'left' }}>Shortcut</th>
-            <th style={{ border: '1px solid black', padding: '8px', textAlign: 'left' }}>Action</th>
+            <th
+              style={{
+                border: "1px solid black",
+                padding: "8px",
+                textAlign: "left",
+              }}
+            >
+              Shortcut
+            </th>
+            <th
+              style={{
+                border: "1px solid black",
+                padding: "8px",
+                textAlign: "left",
+              }}
+            >
+              Action
+            </th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td style={{ border: '1px solid black', padding: '8px' }}>Tab</td>
-            <td style={{ border: '1px solid black', padding: '8px' }}>Move to next field</td>
+            <td style={{ border: "1px solid black", padding: "8px" }}>Tab</td>
+            <td style={{ border: "1px solid black", padding: "8px" }}>
+              Move to next field
+            </td>
           </tr>
           <tr>
-            <td style={{ border: '1px solid black', padding: '8px' }}>Arrow Keys</td>
-            <td style={{ border: '1px solid black', padding: '8px' }}>Navigate rows/columns</td>
+            <td style={{ border: "1px solid black", padding: "8px" }}>
+              Arrow Keys
+            </td>
+            <td style={{ border: "1px solid black", padding: "8px" }}>
+              Navigate rows/columns
+            </td>
           </tr>
           <tr>
-            <td style={{ border: '1px solid black', padding: '8px' }}>Enter</td>
-            <td style={{ border: '1px solid black', padding: '8px' }}>Expand/collapse row</td>
+            <td style={{ border: "1px solid black", padding: "8px" }}>Enter</td>
+            <td style={{ border: "1px solid black", padding: "8px" }}>
+              Expand/collapse row
+            </td>
           </tr>
           <tr>
-            <td style={{ border: '1px solid black', padding: '8px' }}>Space</td>
-            <td style={{ border: '1px solid black', padding: '8px' }}>Toggle selection</td>
+            <td style={{ border: "1px solid black", padding: "8px" }}>Space</td>
+            <td style={{ border: "1px solid black", padding: "8px" }}>
+              Toggle selection
+            </td>
           </tr>
           <tr>
-            <td style={{ border: '1px solid black', padding: '8px' }}>Delete</td>
-            <td style={{ border: '1px solid black', padding: '8px' }}>Delete selected item</td>
+            <td style={{ border: "1px solid black", padding: "8px" }}>
+              Delete
+            </td>
+            <td style={{ border: "1px solid black", padding: "8px" }}>
+              Delete selected item
+            </td>
           </tr>
           <tr>
-            <td style={{ border: '1px solid black', padding: '8px' }}>Escape</td>
-            <td style={{ border: '1px solid black', padding: '8px' }}>Close modal/dropdown</td>
+            <td style={{ border: "1px solid black", padding: "8px" }}>
+              Escape
+            </td>
+            <td style={{ border: "1px solid black", padding: "8px" }}>
+              Close modal/dropdown
+            </td>
           </tr>
         </tbody>
       </table>

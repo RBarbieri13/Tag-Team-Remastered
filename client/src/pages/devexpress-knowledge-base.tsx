@@ -1,24 +1,80 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { DualSidebarLayout } from "@/components/dual-sidebar-layout";
+import { IconSidebar } from "@/components/icon-sidebar";
 import { UltraDenseKnowledgeGrid } from "@/components/ultra-dense-knowledge-grid";
 import { RelationshipPopup } from "@/components/relationship-popup";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import type { KnowledgeItem } from "@shared/schema";
 
 export default function DevExpressKnowledgeBase() {
-  const [selectedSection, setSelectedSection] = useState('knowledge-base');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedPath, setSelectedPath] = useState<string[]>([]);
   const [selectedItemForRelationships, setSelectedItemForRelationships] = useState<KnowledgeItem | null>(null);
+  const [panelSizes, setPanelSizes] = useState<number[]>([]);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Load saved panel sizes
+  useEffect(() => {
+    const savedSizes = localStorage.getItem('panel-sizes');
+    if (savedSizes) {
+      setPanelSizes(JSON.parse(savedSizes));
+    }
+  }, []);
 
   // Fetch knowledge items
   const { data: knowledgeItems = [], isLoading } = useQuery<KnowledgeItem[]>({
     queryKey: ["/api/knowledge-items"],
   });
+  
+  // Build knowledge tree structure from items
+  const knowledgeTreeData = useMemo(() => {
+    const tree: Record<string, any> = {};
+    
+    knowledgeItems.forEach(item => {
+      const category = item.category || 'Uncategorized';
+      const subCategory = item.subCategory;
+      
+      if (!tree[category]) {
+        tree[category] = { count: 0, items: [], subcategories: {} };
+      }
+      
+      tree[category].count++;
+      tree[category].items.push(item);
+      
+      if (subCategory) {
+        if (!tree[category].subcategories[subCategory]) {
+          tree[category].subcategories[subCategory] = { count: 0, items: [] };
+        }
+        tree[category].subcategories[subCategory].count++;
+        tree[category].subcategories[subCategory].items.push(item);
+      }
+    });
+    
+    return tree;
+  }, [knowledgeItems]);
+  
+  // Filter items based on selected category
+  const filteredItems = useMemo(() => {
+    if (selectedCategory === 'All') return knowledgeItems;
+    
+    // Check if it's a main category
+    if (knowledgeTreeData[selectedCategory]) {
+      return knowledgeTreeData[selectedCategory].items;
+    }
+    
+    // Check if it's a subcategory
+    for (const [mainCat, data] of Object.entries(knowledgeTreeData)) {
+      if (data.subcategories && data.subcategories[selectedCategory]) {
+        return data.subcategories[selectedCategory].items;
+      }
+    }
+    
+    return [];
+  }, [knowledgeItems, selectedCategory, knowledgeTreeData]);
 
   // Toggle favorite mutation
   const toggleFavoriteMutation = useMutation({
@@ -82,50 +138,44 @@ export default function DevExpressKnowledgeBase() {
     }
   };
 
-  const handleSelectItem = (item: KnowledgeItem) => {
+  const handleViewRelations = (item: KnowledgeItem) => {
     setSelectedItemForRelationships(item);
   };
-
-  const handleSectionChange = (section: string) => {
-    setSelectedSection(section);
-    console.log("Section changed to:", section);
+  
+  const handleCategorySelect = (category: string, path: string[]) => {
+    setSelectedCategory(category);
+    setSelectedPath(path);
   };
-
-  const handleNodeSelect = (nodeId: string, nodePath: string[]) => {
-    setSelectedPath(nodePath);
-    console.log("Node selected:", nodeId, nodePath);
-  };
-
-  const handleAddNote = (id: number, note: string) => {
-    // TODO: Implement add note functionality
-    console.log("Add note to item:", id, note);
-    toast({
-      title: "Note Added",
-      description: "Note functionality coming soon",
-    });
-  };
-
-  const handleRateItem = (id: number, rating: number) => {
-    // TODO: Implement rating functionality
-    console.log("Rate item:", id, rating);
-    toast({
-      title: "Rating Updated",
-      description: `Item rated ${rating} stars`,
-    });
+  
+  const handlePanelResize = (sizes: number[]) => {
+    setPanelSizes(sizes);
+    localStorage.setItem('panel-sizes', JSON.stringify(sizes));
   };
 
   return (
-    <DualSidebarLayout 
-      onSectionChange={handleSectionChange}
-      onNodeSelect={handleNodeSelect}
-    >
-      <UltraDenseKnowledgeGrid
-        items={knowledgeItems}
-        onToggleFavorite={(id) => handleToggleFavorite(id, !knowledgeItems.find(i => i.id === id)?.favorite)}
-        onEdit={handleEditItem}
-        onDelete={handleDeleteItem}
-        onSelectItem={handleSelectItem}
+    <div className="h-screen flex">
+      <IconSidebar 
+        onCategorySelect={handleCategorySelect}
+        selectedCategory={selectedCategory}
+        knowledgeTreeData={knowledgeTreeData}
       />
+      
+      <ResizablePanelGroup 
+        direction="horizontal" 
+        className="flex-1"
+        onLayout={handlePanelResize}
+      >
+        <ResizablePanel defaultSize={100} minSize={50}>
+          <UltraDenseKnowledgeGrid
+            items={filteredItems}
+            onToggleFavorite={(id) => handleToggleFavorite(id, !knowledgeItems.find(i => i.id === id)?.favorite)}
+            onEdit={handleEditItem}
+            onDelete={handleDeleteItem}
+            onViewRelations={handleViewRelations}
+            selectedCategory={selectedCategory}
+          />
+        </ResizablePanel>
+      </ResizablePanelGroup>
       
       {selectedItemForRelationships && (
         <RelationshipPopup
@@ -134,6 +184,6 @@ export default function DevExpressKnowledgeBase() {
           relatedItems={knowledgeItems}
         />
       )}
-    </DualSidebarLayout>
+    </div>
   );
 }

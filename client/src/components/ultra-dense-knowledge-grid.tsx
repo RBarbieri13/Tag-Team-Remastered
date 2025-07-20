@@ -1,8 +1,8 @@
-import React, { useState, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { KnowledgeItem } from '@shared/schema';
 import { 
   ChevronRight, ChevronDown, Star, Filter, Search,
-  Hash, Link as LinkIcon, Calendar, User, Building, Tag
+  Hash, Link as LinkIcon, Calendar, User, Building, Tag, GripVertical
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -17,7 +17,8 @@ interface UltraDenseKnowledgeGridProps {
   onToggleFavorite: (id: number) => void;
   onEdit: (item: KnowledgeItem) => void;
   onDelete: (id: number) => void;
-  onSelectItem: (item: KnowledgeItem) => void;
+  onViewRelations: (item: KnowledgeItem) => void;
+  selectedCategory?: string;
 }
 
 // Tab colors for different categories
@@ -42,14 +43,49 @@ export function UltraDenseKnowledgeGrid({
   onToggleFavorite,
   onEdit,
   onDelete,
-  onSelectItem
+  onViewRelations,
+  selectedCategory: propsSelectedCategory
 }: UltraDenseKnowledgeGridProps) {
   const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState(propsSelectedCategory || 'All');
   const [filterType, setFilterType] = useState<string>('all');
+  const [columnWidths, setColumnWidths] = useState<Record<string, number>>({
+    expand: 24,
+    id: 60,
+    name: 300,
+    category: 120,
+    type: 120,
+    tags: 100,
+    rating: 80,
+    actions: 60
+  });
+  const [isResizing, setIsResizing] = useState<string | null>(null);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  
+  // Load saved column widths
+  React.useEffect(() => {
+    const savedWidths = localStorage.getItem('column-widths');
+    if (savedWidths) {
+      setColumnWidths(prev => ({ ...prev, ...JSON.parse(savedWidths) }));
+    }
+  }, []);
+  
+  // Save column widths when they change
+  React.useEffect(() => {
+    if (!isResizing) {
+      localStorage.setItem('column-widths', JSON.stringify(columnWidths));
+    }
+  }, [columnWidths, isResizing]);
+  
+  // Update selected category when prop changes
+  React.useEffect(() => {
+    if (propsSelectedCategory) {
+      setSelectedCategory(propsSelectedCategory);
+    }
+  }, [propsSelectedCategory]);
 
   // Group items by category with real data only
   const categorizedItems = useMemo(() => {
@@ -72,7 +108,7 @@ export function UltraDenseKnowledgeGrid({
   const filteredItems = useMemo(() => {
     let filtered = selectedCategory === 'All' 
       ? items 
-      : categorizedItems[selectedCategory] || [];
+      : (categorizedItems as Record<string, KnowledgeItem[]>)[selectedCategory] || [];
 
     if (searchQuery) {
       filtered = filtered.filter((item: KnowledgeItem) =>
@@ -121,6 +157,57 @@ export function UltraDenseKnowledgeGrid({
       return newSet;
     });
   }, []);
+  
+  // Column resize handlers
+  const handleMouseDown = useCallback((column: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsResizing(column);
+  }, []);
+  
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    if (!isResizing || !containerRef.current) return;
+    
+    const containerRect = containerRef.current.getBoundingClientRect();
+    const relativeX = e.clientX - containerRect.left;
+    
+    // Calculate cumulative width up to the resizing column
+    let cumulativeWidth = 0;
+    const columns = ['expand', 'id', 'name', 'category', 'type', 'tags', 'rating', 'actions'];
+    for (const col of columns) {
+      if (col === isResizing) {
+        const newWidth = Math.max(30, relativeX - cumulativeWidth);
+        setColumnWidths(prev => ({ ...prev, [col]: newWidth }));
+        break;
+      }
+      cumulativeWidth += columnWidths[col];
+    }
+  }, [isResizing, columnWidths]);
+  
+  const handleMouseUp = useCallback(() => {
+    setIsResizing(null);
+  }, []);
+  
+  useEffect(() => {
+    if (isResizing) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+      
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+      };
+    }
+  }, [isResizing, handleMouseMove, handleMouseUp]);
+
+  // Generate grid template columns based on widths
+  const gridTemplateColumns = useMemo(() => {
+    const columns = ['expand', 'id', 'name', 'category', 'type', 'tags', 'rating', 'actions'];
+    return columns.map(col => `${columnWidths[col]}px`).join(' ');
+  }, [columnWidths]);
 
   const renderCompactRow = (item: KnowledgeItem) => {
     const isExpanded = expandedRows.has(item.id);
@@ -131,10 +218,9 @@ export function UltraDenseKnowledgeGrid({
         {/* Main Row - Ultra Dense 24px height */}
         <div
           className={cn(
-            "grid grid-cols-[24px_60px_1fr_120px_120px_100px_80px_60px] items-center h-6 px-2 text-xs cursor-pointer transition-colors",
-            isHovered && "bg-blue-50",
-            isExpanded && "bg-blue-100"
+            "grid items-center h-6 px-2 text-xs cursor-pointer transition-colors"
           )}
+          style={{ gridTemplateColumns }}
           onMouseEnter={() => handleRowHover(item.id)}
           onMouseLeave={handleRowLeave}
           onClick={() => toggleRowExpansion(item.id)}
@@ -289,7 +375,7 @@ export function UltraDenseKnowledgeGrid({
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => onSelectItem(item)}
+                onClick={() => onViewRelations(item)}
                 className="text-xs h-6"
               >
                 View Relations
@@ -358,16 +444,46 @@ export function UltraDenseKnowledgeGrid({
           ))}
         </TabsList>
 
-        <TabsContent value={selectedCategory} className="flex-1 m-0 overflow-auto">
+        <TabsContent value={selectedCategory} className="flex-1 m-0 overflow-auto" ref={containerRef}>
           {/* Grid Header */}
-          <div className="grid grid-cols-[24px_60px_1fr_120px_120px_100px_80px_60px] items-center h-8 px-2 bg-gray-100 border-b text-xs font-semibold sticky top-0 z-10">
-            <div></div>
-            <div>ID</div>
-            <div>Name</div>
-            <div>Category</div>
-            <div>Type</div>
-            <div>Tags</div>
-            <div className="text-center">Rating</div>
+          <div 
+            className="grid items-center h-8 px-2 bg-gray-100 border-b text-xs font-semibold sticky top-0 z-10"
+            style={{ gridTemplateColumns }}
+          >
+            <div className="relative">
+              <div className="absolute right-0 top-0 h-full w-1 hover:bg-blue-500 cursor-col-resize" 
+                onMouseDown={handleMouseDown('expand')} />
+            </div>
+            <div className="relative">
+              ID
+              <div className="absolute right-0 top-0 h-full w-1 hover:bg-blue-500 cursor-col-resize" 
+                onMouseDown={handleMouseDown('id')} />
+            </div>
+            <div className="relative">
+              Name
+              <div className="absolute right-0 top-0 h-full w-1 hover:bg-blue-500 cursor-col-resize" 
+                onMouseDown={handleMouseDown('name')} />
+            </div>
+            <div className="relative">
+              Category
+              <div className="absolute right-0 top-0 h-full w-1 hover:bg-blue-500 cursor-col-resize" 
+                onMouseDown={handleMouseDown('category')} />
+            </div>
+            <div className="relative">
+              Type
+              <div className="absolute right-0 top-0 h-full w-1 hover:bg-blue-500 cursor-col-resize" 
+                onMouseDown={handleMouseDown('type')} />
+            </div>
+            <div className="relative">
+              Tags
+              <div className="absolute right-0 top-0 h-full w-1 hover:bg-blue-500 cursor-col-resize" 
+                onMouseDown={handleMouseDown('tags')} />
+            </div>
+            <div className="relative text-center">
+              Rating
+              <div className="absolute right-0 top-0 h-full w-1 hover:bg-blue-500 cursor-col-resize" 
+                onMouseDown={handleMouseDown('rating')} />
+            </div>
             <div className="text-center">Actions</div>
           </div>
 
