@@ -10,6 +10,7 @@ import YouTubeSummarizer from "@/pages/youtube-summarizer";
 import KnowledgeWeb from "@/pages/knowledge-web";
 import KnowledgeTreeGrid from "@/pages/knowledge-treegrid";
 import DevExpressKnowledgeBase from "@/pages/devexpress-knowledge-base";
+import TableStructure from "@/pages/table-structure";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/knowledge-web" component={KnowledgeWeb} />
       <Route path="/knowledge-treegrid" component={KnowledgeTreeGrid} />
       <Route path="/devexpress" component={DevExpressKnowledgeBase} />
+      <Route path="/table-structure" component={TableStructure} />
       <Route component={NotFound} />
     </Switch>
   );

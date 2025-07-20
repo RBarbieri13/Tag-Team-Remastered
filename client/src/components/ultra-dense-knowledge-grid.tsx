@@ -2,13 +2,14 @@ import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { KnowledgeItem } from '@shared/schema';
 import { 
   ChevronRight, ChevronDown, Star, Filter, Search,
-  Hash, Link, Calendar, User, Building, Tag
+  Hash, Link as LinkIcon, Calendar, User, Building, Tag
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Link } from 'wouter';
 import logoImage from "@assets/c5f476ce-3d31-4534-84b7-b0f0cfa4b281_1752385464983.png";
 
 interface UltraDenseKnowledgeGridProps {
@@ -74,15 +75,15 @@ export function UltraDenseKnowledgeGrid({
       : categorizedItems[selectedCategory] || [];
 
     if (searchQuery) {
-      filtered = filtered.filter(item =>
+      filtered = filtered.filter((item: KnowledgeItem) =>
         item.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()))
+        item.tags?.some((tag: string) => tag.toLowerCase().includes(searchQuery.toLowerCase()))
       );
     }
 
     if (filterType !== 'all') {
-      filtered = filtered.filter(item => item.type === filterType);
+      filtered = filtered.filter((item: KnowledgeItem) => item.type === filterType);
     }
 
     return filtered;
@@ -213,10 +214,10 @@ export function UltraDenseKnowledgeGrid({
                   </div>
                 )}
                 
-                {item.organization && (
+                {item.company && (
                   <div className="flex items-center gap-1 mb-1">
                     <Building className="h-3 w-3 text-gray-400" />
-                    <span className="text-gray-600">Organization: {item.organization}</span>
+                    <span className="text-gray-600">Organization: {item.company}</span>
                   </div>
                 )}
                 
@@ -253,7 +254,7 @@ export function UltraDenseKnowledgeGrid({
 
                 {item.url && (
                   <div className="flex items-center gap-1">
-                    <Link className="h-3 w-3 text-gray-400" />
+                    <LinkIcon className="h-3 w-3 text-gray-400" />
                     <a 
                       href={item.url} 
                       target="_blank" 
@@ -326,10 +327,17 @@ export function UltraDenseKnowledgeGrid({
             />
           </div>
           
-          <Button variant="outline" size="sm" className="h-8">
-            <Filter className="h-3 w-3 mr-1" />
-            Filter
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" className="h-8">
+              <Filter className="h-3 w-3 mr-1" />
+              Filter
+            </Button>
+            <Link href="/table-structure">
+              <Button variant="outline" size="sm" className="h-8">
+                View Structure
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -365,7 +373,7 @@ export function UltraDenseKnowledgeGrid({
 
           {/* Data Rows */}
           <div className="overflow-auto">
-            {filteredItems.map(item => renderCompactRow(item))}
+            {filteredItems.map((item: KnowledgeItem) => renderCompactRow(item))}
           </div>
 
           {/* Status Bar */}
