@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { IconSidebar } from "@/components/icon-sidebar";
+import { SiteMenu } from "@/components/site-menu";
 import { UltraDenseKnowledgeTableV2 } from "@/components/ultra-dense-knowledge-table-v2";
 import { RelationshipPopup } from "@/components/relationship-popup";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
@@ -208,10 +208,11 @@ export default function DevExpressKnowledgeBase() {
 
   return (
     <div className="h-screen flex">
-      <IconSidebar 
+      <SiteMenu 
         onCategorySelect={handleCategorySelect}
         selectedCategory={selectedCategory}
         knowledgeTreeData={knowledgeTreeData}
+        items={knowledgeItems}
       />
       
       <ResizablePanelGroup 

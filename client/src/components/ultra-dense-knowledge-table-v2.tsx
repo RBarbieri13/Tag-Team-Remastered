@@ -548,10 +548,10 @@ export function UltraDenseKnowledgeTableV2({
   };
   
   return (
-    <div className="flex flex-col h-full bg-white" ref={containerRef}>
+    <div className="flex flex-col h-full bg-[#f5f7fa]" ref={containerRef}>
       {/* Header */}
       <div 
-        className="grid items-center h-8 px-2 bg-gray-100 border-b text-xs font-semibold sticky top-0 z-10"
+        className="grid items-center h-8 px-2 bg-white border-b border-[#ebecef] text-xs font-semibold sticky top-0 z-10"
         style={{ gridTemplateColumns }}
       >
         {COLUMN_CONFIGS.map((col, idx) => (
@@ -591,9 +591,9 @@ export function UltraDenseKnowledgeTableV2({
           <div 
             key={item.id}
             className={cn(
-              "grid items-center h-6 px-2 text-xs border-b border-gray-100 hover:bg-gray-50 cursor-pointer",
-              hoveredRow === item.id && "bg-blue-50",
-              selectedItems.has(item.id) && "bg-blue-100"
+              "grid items-center h-6 px-2 text-xs border-b border-[#ebecef] hover:bg-[#f5f7fa] cursor-pointer",
+              hoveredRow === item.id && "bg-[#e4f1ff]",
+              selectedItems.has(item.id) && "bg-[#d4e9ff]"
             )}
             style={{ gridTemplateColumns }}
             onMouseEnter={() => setHoveredRow(item.id)}
@@ -610,7 +610,7 @@ export function UltraDenseKnowledgeTableV2({
       </div>
       
       {/* Status bar */}
-      <div className="h-6 px-4 flex items-center justify-between bg-gray-50 border-t text-xs text-gray-600">
+      <div className="h-6 px-4 flex items-center justify-between bg-white border-t border-[#ebecef] text-xs text-[#4b5563]">
         <span>
           {selectedItems.size > 0 
             ? `${selectedItems.size} selected of ${items.length} items`

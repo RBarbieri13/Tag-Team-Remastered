@@ -53,10 +53,11 @@ export function TabWithMenu({
               onCategorySelect(key, currentPath);
             }}
             className={cn(
-              "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors w-full text-left",
-              "hover:bg-gray-100",
-              selectedCategory === key && "bg-gray-200 font-medium",
-              level === 0 ? "text-sm" : level === 1 ? "text-xs" : "text-[11px]"
+              "flex items-center gap-2 px-3 py-2 rounded-lg transition-colors w-full text-left",
+              "hover:bg-[#f5f7fa]",
+              selectedCategory === key && "bg-[#e4f1ff] text-[#111827]",
+              level === 0 ? "text-base font-medium" : level === 1 ? "text-sm" : "text-xs",
+              selectedCategory !== key && "text-[#4b5563]"
             )}
             style={{ paddingLeft: `${(level * 16) + 12}px` }}
           >
@@ -84,19 +85,19 @@ export function TabWithMenu({
   return (
     <div className="flex h-full">
       {/* Left sidebar menu */}
-      <div className="w-56 bg-gray-50 border-r overflow-y-auto">
-        <div className="p-3">
-          <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2">
+      <div className="w-56 bg-white border-r border-[#ebecef] overflow-y-auto">
+        <div className="p-4">
+          <h3 className="text-base font-semibold text-[#4b5563] uppercase tracking-wider mb-3">
             Categories
           </h3>
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             {renderHierarchy(categoryData)}
           </div>
         </div>
       </div>
 
       {/* Main content area */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 overflow-hidden bg-[#f5f7fa]">
         {children}
       </div>
     </div>
