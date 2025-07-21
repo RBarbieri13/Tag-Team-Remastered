@@ -5,6 +5,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { SiteMenu } from "@/components/site-menu";
 import { UltraDenseKnowledgeTableV2 } from "@/components/ultra-dense-knowledge-table-v2";
 import { RelationshipPopup } from "@/components/relationship-popup";
+import { TableBorderDemo } from "@/components/table-border-demo";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { TabWithMenu } from "@/components/tab-with-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -207,19 +208,21 @@ export default function DevExpressKnowledgeBase() {
   };
 
   return (
-    <div className="h-screen flex">
-      <SiteMenu 
-        onCategorySelect={handleCategorySelect}
-        selectedCategory={selectedCategory}
-        knowledgeTreeData={knowledgeTreeData}
-        items={knowledgeItems}
-      />
-      
-      <ResizablePanelGroup 
-        direction="horizontal" 
-        className="flex-1"
-        onLayout={handlePanelResize}
-      >
+    <div className="h-screen flex flex-col">
+      {/* Main content area */}
+      <div className="flex-1 flex min-h-0">
+        <SiteMenu 
+          onCategorySelect={handleCategorySelect}
+          selectedCategory={selectedCategory}
+          knowledgeTreeData={knowledgeTreeData}
+          items={knowledgeItems}
+        />
+        
+        <ResizablePanelGroup 
+          direction="horizontal" 
+          className="flex-1"
+          onLayout={handlePanelResize}
+        >
         <ResizablePanel defaultSize={100} minSize={50}>
           <Tabs defaultValue="all" className="h-full flex flex-col">
             <TabsList className="grid w-full grid-cols-5">
@@ -344,6 +347,12 @@ export default function DevExpressKnowledgeBase() {
           </Tabs>
         </ResizablePanel>
       </ResizablePanelGroup>
+      </div>
+      
+      {/* Bottom container */}
+      <div className="h-96 p-4 bg-[#f5f7fa] border-t border-[#ebecef] overflow-y-auto">
+        <TableBorderDemo />
+      </div>
       
       {selectedItemForRelationships && (
         <RelationshipPopup
