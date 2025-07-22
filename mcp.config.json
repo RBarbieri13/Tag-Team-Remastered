@@ -1,0 +1,36 @@
+{
+  "mcpSettings": {
+    "servers": {
+      "figma-dev-mode": {
+        "name": "Figma Dev Mode MCP",
+        "type": "sse",
+        "url": "http://127.0.0.1:3845/sse",
+        "description": "Figma Dev Mode integration for seamless design-to-code workflow",
+        "enabled": true,
+        "timeout": 30000,
+        "retries": 3
+      }
+    },
+    "discovery": {
+      "enabled": true,
+      "autoConnect": true
+    },
+    "logging": {
+      "level": "info",
+      "enabled": true
+    }
+  },
+  "figmaIntegration": {
+    "features": {
+      "componentSync": true,
+      "designTokens": true,
+      "assetExtraction": true,
+      "codeGeneration": true
+    },
+    "outputPaths": {
+      "components": "client/src/components/figma",
+      "assets": "client/src/assets/figma",
+      "tokens": "client/src/styles/tokens"
+    }
+  }
+}
