@@ -349,11 +349,6 @@ export default function DevExpressKnowledgeBase() {
       </ResizablePanelGroup>
       </div>
       
-      {/* Bottom container */}
-      <div className="h-96 p-4 bg-[#f5f7fa] border-t border-[#ebecef] overflow-y-auto">
-        <TableBorderDemo />
-      </div>
-      
       {selectedItemForRelationships && (
         <RelationshipPopup
           item={selectedItemForRelationships}
