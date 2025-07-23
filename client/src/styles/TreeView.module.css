@@ -1,0 +1,158 @@
+@import "https://fonts.googleapis.com/css?family=Roboto:0,400&display=swap";
+.TreeView_6478_92265 {
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  display: flex;
+}
+.TreeItem_6685_37149 {
+  align-items: center;
+  padding: 4px 8px;
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.TreeItem_6685_37149:hover {
+  background-color: #f5f7fa;
+}
+.TreeItem_6685_37149.selected {
+  background-color: #e4f1ff;
+  color: #111827;
+}
+.ExpandMoreFilled_6601_51143 {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.Typography_6601_51144 {
+  flex-direction: column;
+  align-items: flex-start;
+  padding-left: 4px;
+  display: flex;
+  flex: 1;
+}
+.Default_6605_52865 {
+  color: var(--text-primary, #4b5563);
+  font-feature-settings:
+    "liga" off,
+    "clig" off;
+  font-family: var(--fontFamily, 'Open Sans', sans-serif);
+  font-size: var(--_fontSize-1rem, 14px);
+  font-style: normal;
+  font-weight: var(--fontWeightRegular, 400);
+  letter-spacing: 0.15px;
+  line-height: 150%;
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.TreeItem_6685_37150 {
+  align-items: center;
+  padding: 4px 8px;
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.TreeItem_6685_37150:hover {
+  background-color: #f5f7fa;
+}
+.TreeItem_6685_37150.selected {
+  background-color: #e4f1ff;
+  color: #111827;
+}
+.SpacingHorizontal_6601_51151 {
+  flex-direction: column;
+  align-items: flex-start;
+  display: flex;
+}
+.Frame_9159_95571 {
+  flex: 1 0 0;
+  width: 16px;
+}
+.Spacer_9140_90679 {
+  width: 16px;
+  height: 24px;
+}
+.IconContainer_10307_142248 {
+  align-items: flex-start;
+  width: 19px;
+  height: 18px;
+  padding-right: 4px;
+  display: flex;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.Typography_6601_51152 {
+  flex-direction: column;
+  align-items: flex-start;
+  padding-left: 4px;
+  display: flex;
+  flex: 1;
+}
+.TreeItem_6685_37151,
+.TreeItem_6685_37152,
+.TreeItem_6685_37153 {
+  align-items: center;
+  padding: 4px 8px;
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.TreeItem_6685_37151:hover,
+.TreeItem_6685_37152:hover,
+.TreeItem_6685_37153:hover {
+  background-color: #f5f7fa;
+}
+.TreeItem_6685_37151.selected,
+.TreeItem_6685_37152.selected,
+.TreeItem_6685_37153.selected {
+  background-color: #e4f1ff;
+  color: #111827;
+}
+.IconContainer_10307_142081 {
+  align-items: flex-start;
+  width: 19px;
+  height: 18px;
+  padding-right: 4px;
+  display: flex;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.ChevronRightFilled_6601_51148 {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.Typography_6601_51149 {
+  flex-direction: column;
+  align-items: flex-start;
+  padding-left: 4px;
+  display: flex;
+  flex: 1;
+}
+.TreeItem_6685_37154 {
+  align-items: center;
+  padding: 4px 8px;
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.TreeItem_6685_37154:hover {
+  background-color: #f5f7fa;
+}
+.TreeItem_6685_37154.selected {
+  background-color: #e4f1ff;
+  color: #111827;
+}
+.ItemCount {
+  font-size: 10px;
+  color: #9ca3af;
+  margin-left: auto;
+  padding-left: 8px;
+  flex-shrink: 0;
+}
