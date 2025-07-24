@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { SiteMenu } from "@/components/site-menu";
+import { EnhancedSiteMenu } from "@/components/enhanced-site-menu";
 import { UltraDenseKnowledgeTableV2 } from "@/components/ultra-dense-knowledge-table-v2";
 import { RelationshipPopup } from "@/components/relationship-popup";
 import { TableBorderDemo } from "@/components/table-border-demo";
@@ -211,7 +211,7 @@ export default function DevExpressKnowledgeBase() {
     <div className="h-screen flex flex-col">
       {/* Main content area */}
       <div className="flex-1 flex min-h-0">
-        <SiteMenu 
+        <EnhancedSiteMenu 
           onCategorySelect={handleCategorySelect}
           selectedCategory={selectedCategory}
           knowledgeTreeData={knowledgeTreeData}
