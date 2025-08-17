@@ -29,11 +29,13 @@ git push -u origin main
 ## What's Included in This Repository
 
 ### ✅ Core Features
-- **AI-Powered Categorization**: 30 granular categories instead of broad groupings
-- **Professional Data Grid**: AG Grid with hover-to-show actions and kebab menus
-- **Visual Clutter Reduction**: Enhanced readability with zebra striping and hierarchy
-- **Reset Filters**: One-click return to original view
-- **Real-time Updates**: WebSocket integration for live data sync
+- **AI-Powered Knowledge Management**: Rich 41-field metadata schema with automatic population
+- **Multi-Dimensional Hierarchies**: Topic, organization, functional, and temporal categorization
+- **Professional Data Grid**: AG Grid with color-coded tags and hierarchy breadcrumbs
+- **Granular Rebalancing Engine**: AI automatically organizes content to prevent overcrowding
+- **Semantic Search**: Vector-based search across all metadata fields
+- **Real-time Updates**: WebSocket integration for live data synchronization
+- **Smart Import System**: CSV and bookmark import with full AI enhancement
 
 ### ✅ Technical Architecture
 - React + TypeScript frontend with Vite
@@ -49,11 +51,14 @@ git push -u origin main
 - Clean .gitignore excluding development files
 - Deployment guide for multiple platforms
 
-### ✅ Recent Improvements
-- **Migration System**: Successfully migrated 66 items from broad "AI Tools" to granular categories
-- **Hover Actions**: Actions only appear on row hover to reduce visual noise
-- **Enhanced Typography**: NAME field emphasized as primary identifier
-- **Better Spacing**: Improved padding and line height for readability
+### ✅ Recent Improvements (January 2025)
+- **Rich Knowledge Graph**: 221 knowledge items with 41-field metadata schema
+- **Auto-Population**: AI automatically fills all fields when adding new sources
+- **Color-Coded Tags**: Each tag gets unique, consistent colors
+- **Hierarchy Display**: Visual breadcrumbs showing multi-level organization (AI > Agents > Tools)
+- **Enhanced Limits**: Maximum 7 items per hierarchy level for optimal organization
+- **Clean Interface**: Removed unnecessary checkboxes for streamlined experience
+- **Multi-Dimensional Graph**: Items can exist in topic, organization, functional, and temporal hierarchies simultaneously
 
 ## Next Steps After GitHub Upload
 
