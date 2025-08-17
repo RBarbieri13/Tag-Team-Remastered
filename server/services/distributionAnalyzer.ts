@@ -36,8 +36,8 @@ export class DistributionAnalyzer {
   private config: RebalancingConfig;
 
   constructor(config: RebalancingConfig = {
-    maxLeafPercentage: 5,
-    maxItemsPerLeaf: 8,
+    maxLeafPercentage: 4.3,  // ~7 items per leaf for 173 total
+    maxItemsPerLeaf: 7,      // Changed from 8 to 7 as requested
     minItemsForSplit: 4,
     maxDepth: 6,
     splitStrategies: ['semantic', 'functional', 'alphabetical']

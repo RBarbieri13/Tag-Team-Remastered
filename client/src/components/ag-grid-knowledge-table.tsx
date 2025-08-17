@@ -315,14 +315,51 @@ export function AgGridKnowledgeTable({
       }
     },
     {
+      headerName: 'Hierarchy',
+      field: 'parentNodes',
+      cellRenderer: (params: any) => {
+        const parentNodes = params.value;
+        if (!parentNodes || parentNodes.length === 0) {
+          return <span className="text-gray-400 text-xs italic">No hierarchy</span>;
+        }
+        
+        // Get the topic hierarchy (primary dimension)
+        const topicHierarchy = parentNodes.find((node: any) => node.dimension === 'topic');
+        if (!topicHierarchy || !topicHierarchy.path) {
+          return <span className="text-gray-400 text-xs italic">No hierarchy</span>;
+        }
+        
+        return (
+          <div className="flex items-center gap-1 py-1">
+            {topicHierarchy.path.map((segment: string, index: number) => (
+              <React.Fragment key={index}>
+                {index > 0 && <ChevronRightIcon className="w-3 h-3 text-gray-400" />}
+                <span 
+                  className="px-2 py-0.5 bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-700 rounded text-xs font-medium border border-blue-200"
+                  title={`Level ${index + 1}: ${segment}`}
+                >
+                  {segment}
+                </span>
+              </React.Fragment>
+            ))}
+          </div>
+        );
+      },
+      filter: 'agTextColumnFilter',
+      sortable: false,
+      resizable: true,
+      minWidth: 250,
+      flex: 1.5
+    },
+    {
       headerName: 'Tags',
       field: 'tags',
       cellRenderer: TagsCellRenderer,
       filter: 'agTextColumnFilter',
       sortable: false,
       resizable: true,
-      minWidth: 200,
-      flex: 1,
+      minWidth: 250,
+      flex: 1.5,
       cellClass: 'flex items-center justify-center'
     },
     {

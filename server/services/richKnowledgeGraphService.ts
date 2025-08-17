@@ -53,7 +53,7 @@ export class RichKnowledgeGraphService {
   async generateRichMetadata(url: string, existingData: Partial<KnowledgeItemV2> = {}): Promise<AIFieldGenerationResult> {
     try {
       const prompt = `
-Analyze this knowledge item and generate comprehensive metadata:
+Analyze this knowledge item and generate COMPLETE comprehensive metadata. EVERY field must be populated:
 URL: ${url}
 Existing Name: ${existingData.name || 'Unknown'}
 Existing Category: ${existingData.category || 'Unknown'}
@@ -61,37 +61,52 @@ Existing Description: ${existingData.description || 'None'}
 Existing Tags: ${JSON.stringify(existingData.tags || [])}
 Existing Company: ${existingData.company || 'Unknown'}
 
-Please provide a JSON response with enriched metadata:
+IMPORTANT: Generate meaningful content for ALL fields. Never leave any field empty or null.
+
+Please provide a JSON response with fully populated metadata:
 {
-  "name": "clear, descriptive name",
-  "shortSummary": "1-2 sentence summary",
-  "fullDescription": "detailed description 2-3 paragraphs",
-  "type": "article|pdf|tool|tutorial|code|video|podcast|website|document|reference",
-  "topicCategory": "primary topic category",
-  "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"],
-  "functionality": "what this item does or provides",
-  "creatorAuthor": "creator or author if identifiable",
-  "organizationPublisher": "organization or publisher",
+  "name": "clear, descriptive name (REQUIRED)",
+  "shortSummary": "1-2 sentence summary describing the main purpose (REQUIRED)",
+  "fullDescription": "detailed description 2-3 paragraphs explaining what this is, how it works, and why it's useful (REQUIRED)",
+  "type": "article|pdf|tool|tutorial|code|video|podcast|website|document|reference (REQUIRED)",
+  "topicCategory": "primary topic category (REQUIRED)",
+  "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"] (EXACTLY 5 tags REQUIRED),
+  "functionality": "detailed explanation of what this item does or provides (REQUIRED)",
+  "creatorAuthor": "creator, author, or founding team (use 'Community' if open source, never null)",
+  "organizationPublisher": "organization, company, or publisher (use 'Independent' if individual, never null)",
   "linkedToolsCompanies": [
-    {"name": "Company Name", "type": "company", "url": "https://company.com", "confidence": 0.9}
-  ],
+    {"name": "Company/Tool Name", "type": "company|tool", "url": "https://example.com", "confidence": 0.9}
+  ] (at least 1 entity REQUIRED),
   "parentNodes": [
     {
       "dimension": "topic",
-      "path": ["Primary", "Secondary", "Tertiary"],
+      "path": ["Primary Category", "Secondary Category", "Specific Topic"],
       "level": 2,
       "confidence": 0.9
     },
     {
       "dimension": "organization",
-      "path": ["Company", "Product"],
-      "level": 1,
+      "path": ["Industry", "Company", "Product"],
+      "level": 2,
       "confidence": 0.8
+    },
+    {
+      "dimension": "functional",
+      "path": ["Use Case", "Application", "Feature"],
+      "level": 2,
+      "confidence": 0.85
+    },
+    {
+      "dimension": "temporal",
+      "path": ["Era", "Year", "Quarter"],
+      "level": 1,
+      "confidence": 0.7
     }
-  ],
+  ] (ALL 4 dimensions REQUIRED),
   "confidenceScores": {
     "name": 0.95,
-    "shortSummary": 0.8,
+    "shortSummary": 0.9,
+    "fullDescription": 0.85,
     "type": 0.9,
     "topicCategory": 0.85,
     "tags": 0.9,
@@ -102,11 +117,12 @@ Please provide a JSON response with enriched metadata:
 }
 
 Requirements:
-- Minimum 3 tags, maximum 5
-- Choose the most appropriate content type
-- Create multi-dimensional hierarchy coordinates
-- Identify linked entities with confidence scores
+- EXACTLY 5 tags required, all relevant and specific
+- ALL fields must have meaningful content
+- Create hierarchy coordinates for ALL 4 dimensions (topic, organization, functional, temporal)
+- At least 1 linked entity required
 - Provide confidence scores for all generated fields (0-1)
+- Never use null, empty strings, or placeholder values
 `;
 
       const response = await openai.chat.completions.create({
@@ -136,22 +152,39 @@ Requirements:
   async createRichKnowledgeItem(data: Partial<InsertKnowledgeItemV2>): Promise<KnowledgeItemV2> {
     let enrichedData = data;
     
-    // Generate AI metadata if URL is provided and required fields are missing
-    if (data.sourceUrl && (!data.name || !data.shortSummary || !data.tags || data.tags.length < 3)) {
+    // ALWAYS generate AI metadata if URL is provided to ensure ALL fields are populated
+    if (data.sourceUrl) {
       const aiResult = await this.generateRichMetadata(data.sourceUrl, data);
       enrichedData = {
         ...data,
+        // Always populate all fields with AI-generated content if not provided
         name: data.name || aiResult.name,
         shortSummary: data.shortSummary || aiResult.shortSummary,
         fullDescription: data.fullDescription || aiResult.fullDescription,
         type: data.type || aiResult.type,
         topicCategory: data.topicCategory || aiResult.topicCategory,
-        tags: data.tags && data.tags.length >= 3 ? data.tags : aiResult.tags,
+        tags: (data.tags && data.tags.length === 5) ? data.tags : aiResult.tags, // Ensure exactly 5 tags
         functionality: data.functionality || aiResult.functionality,
-        creatorAuthor: data.creatorAuthor || aiResult.creatorAuthor,
-        organizationPublisher: data.organizationPublisher || aiResult.organizationPublisher,
+        creatorAuthor: data.creatorAuthor || aiResult.creatorAuthor || 'Community',
+        organizationPublisher: data.organizationPublisher || aiResult.organizationPublisher || 'Independent',
         linkedToolsCompanies: data.linkedToolsCompanies || aiResult.linkedToolsCompanies,
         parentNodes: data.parentNodes || aiResult.parentNodes,
+        
+        // Populate additional fields
+        relevanceScore: data.relevanceScore || 0.85,
+        popularity: data.popularity || 0.5,
+        trendingStatus: data.trendingStatus || 'stable',
+        aiConfidenceScore: aiResult.confidenceScores.name || 0.9,
+        
+        // Status and tracking fields
+        status: data.status || 'active',
+        isActive: data.isActive !== undefined ? data.isActive : true,
+        isFavorite: data.isFavorite || false,
+        rating: data.rating || 3,
+        usageCount: data.usageCount || 0,
+        lastAccessed: data.lastAccessed || new Date(),
+        
+        // Metadata fields
         autoGeneratedFields: {
           aiGenerated: true,
           generatedAt: new Date().toISOString(),
