@@ -102,6 +102,15 @@ export const knowledgeItemsV2 = pgTable("knowledge_items_v2", {
   rating: integer("rating"),
   isFavorite: boolean("is_favorite").default(false),
   
+  // Enhanced user interaction and scoring fields
+  relevanceScore: real("relevance_score").default(0.5),
+  popularity: real("popularity").default(0.5),
+  trendingStatus: text("trending_status").default("stable"),
+  aiConfidenceScore: real("ai_confidence_score").default(0.0),
+  isActive: boolean("is_active").default(true),
+  usageCount: integer("usage_count").default(0),
+  lastAccessed: timestamp("last_accessed"),
+  
   // Hierarchy Support (enhanced)
   hierarchies: jsonb("hierarchies").$type<Record<string, any>>().default({}),
   primaryHierarchy: text("primary_hierarchy").default("topic"),
@@ -524,6 +533,14 @@ export const insertKnowledgeItemV2Schema = createInsertSchema(knowledgeItemsV2).
   notesComments: true,
   rating: true,
   isFavorite: true,
+  // Enhanced user interaction and scoring fields
+  relevanceScore: true,
+  popularity: true,
+  trendingStatus: true,
+  aiConfidenceScore: true,
+  isActive: true,
+  usageCount: true,
+  lastAccessed: true,
   hierarchies: true,
   primaryHierarchy: true,
   parentId: true,

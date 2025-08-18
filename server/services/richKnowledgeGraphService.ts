@@ -135,7 +135,7 @@ Requirements:
         max_tokens: 1500,
       });
 
-      const result = JSON.parse(response.choices[0].message.content);
+      const result = JSON.parse(response.choices[0].message.content || '{}');
       
       // Validate and clean the result
       return this.validateAndCleanAIResult(result, url, existingData);
@@ -150,7 +150,7 @@ Requirements:
    * Create a rich knowledge item with AI-generated metadata
    */
   async createRichKnowledgeItem(data: Partial<InsertKnowledgeItemV2>): Promise<KnowledgeItemV2> {
-    let enrichedData = data;
+    let enrichedData: any = data;
     
     // ALWAYS generate AI metadata if URL is provided to ensure ALL fields are populated
     if (data.sourceUrl) {
@@ -202,10 +202,12 @@ Requirements:
     }
 
     // Insert the rich knowledge item
-    const [insertedItem] = await db
+    const insertResult = await db
       .insert(knowledgeItemsV2)
-      .values(enrichedData)
+      .values(enrichedData as any)
       .returning();
+    
+    const insertedItem = insertResult[0];
 
     // Generate relationships if requested
     if (enrichedData.relatedTopics && enrichedData.relatedTopics.length > 0) {
@@ -537,8 +539,8 @@ Requirements:
       topicCategory: category,
       tags,
       functionality: `${category} resource`,
-      creatorAuthor: null,
-      organizationPublisher: this.extractDomainFromURL(url),
+      creatorAuthor: 'Unknown',
+      organizationPublisher: this.extractDomainFromURL(url) || 'Unknown',
       linkedToolsCompanies: [],
       parentNodes: [{
         dimension: 'topic',
@@ -565,12 +567,12 @@ Requirements:
     }
   }
 
-  private extractDomainFromURL(url: string): string | null {
+  private extractDomainFromURL(url: string): string {
     try {
       const urlObj = new URL(url);
       return urlObj.hostname;
     } catch {
-      return null;
+      return 'Unknown';
     }
   }
 
