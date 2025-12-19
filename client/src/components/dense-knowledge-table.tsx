@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { AgGridReact } from 'ag-grid-react';
 import { ColDef, GridOptions, ICellRendererParams, ModuleRegistry, AllCommunityModule, ValueFormatterParams } from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
@@ -577,3 +577,5 @@ export function DenseKnowledgeTable({
     </div>
   );
 }
+
+export default React.memo(DenseKnowledgeTable);

@@ -45,7 +45,7 @@ export class AICategorizer {
     
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        model: "gpt-4o-mini", // Using mini for faster categorization performance
         messages: [
           {
             role: "system",
@@ -279,7 +279,7 @@ Please create meaningful, semantic subcategories that will help users navigate a
     
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        model: "gpt-4o-mini", // Using mini for faster categorization performance
         messages: [
           {
             role: "system",
