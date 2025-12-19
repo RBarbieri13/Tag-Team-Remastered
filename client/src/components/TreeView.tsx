@@ -34,14 +34,14 @@ export default function TreeView({ data, selectedCategory, onCategorySelect }: T
 
     return Object.entries(data).map(([key, value]: [string, any]) => {
       const currentPath = [...parentPath, key];
-      const hasSubcategories = value.subcategories && Object.keys(value.subcategories).length > 0;
-      const itemCount = value.count || value.items?.length || 0;
+      const hasSubcategories = value?.subcategories && Object.keys(value.subcategories).length > 0;
+      const itemCount = value?.count || value?.items?.length || 0;
 
       return {
         id: currentPath.join('/'),
         label: key,
         count: itemCount,
-        children: hasSubcategories ? convertDataToNodes(value.subcategories, currentPath) : undefined,
+        children: hasSubcategories ? convertDataToNodes(value?.subcategories, currentPath) : undefined,
         level: parentPath.length
       };
     });

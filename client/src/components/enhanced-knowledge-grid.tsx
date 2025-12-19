@@ -1,4 +1,4 @@
-import { useMemo, useCallback, useState, useRef, useEffect } from 'react';
+import React, { useMemo, useCallback, useState, useRef, useEffect } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import { ColDef, GridOptions, GridReadyEvent, ModuleRegistry, AllCommunityModule, GridApi, ICellRendererParams, IServerSideGetRowsParams } from 'ag-grid-community';
 
@@ -639,3 +639,5 @@ export function EnhancedKnowledgeGrid({
     </div>
   );
 }
+
+export default React.memo(EnhancedKnowledgeGrid);

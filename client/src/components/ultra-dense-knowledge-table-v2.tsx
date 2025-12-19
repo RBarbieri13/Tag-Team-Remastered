@@ -622,3 +622,5 @@ export function UltraDenseKnowledgeTableV2({
     </div>
   );
 }
+
+export default React.memo(UltraDenseKnowledgeTableV2);
